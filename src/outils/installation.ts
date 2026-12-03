@@ -1,6 +1,8 @@
+import { Capacitor } from '@capacitor/core'
 import { useSyncExternalStore } from 'react'
 
-// Installation de l'app habitant depuis le navigateur (Chrome et Edge sur Windows, Mac, Linux et Android).
+// Installation de l'app depuis le navigateur (Chrome et Edge sur Windows, Mac, Linux et Android) :
+// l'app habitant, ou l'espace mairie dans sa version dédiée (VITE_VUE=mairie, dossier mairie/).
 // Le navigateur envoie « beforeinstallprompt » une seule fois, souvent avant l'affichage de l'écran qui porte
 // le bouton : on le garde ici dès le démarrage (import dans main.tsx).
 type InvitationInstallation = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> }
@@ -9,8 +11,9 @@ let invitation: InvitationInstallation | null = null
 const abonnes = new Set<() => void>()
 const prevenir = () => abonnes.forEach((f) => f())
 
-// Pas dans les applications Android/iOS (déjà installées) ni dans l'espace mairie (son propre bouton)
-const concerne = typeof window !== 'undefined' && !('Capacitor' in window) && import.meta.env.VITE_VUE !== 'mairie'
+// Pas dans les applications Android/iOS (déjà installées). Attention : window.Capacitor existe aussi sur le web
+// (bibliothèque embarquée pour les notifications natives), seul isNativePlatform() dit si on est dans l'appli.
+const concerne = typeof window !== 'undefined' && !Capacitor.isNativePlatform()
 
 if (concerne) {
   window.addEventListener('beforeinstallprompt', (e) => {
@@ -42,4 +45,9 @@ export async function installerApp() {
   await courante.userChoice.catch(() => undefined)
   invitation = null
   prevenir()
+}
+
+// true quand l'app est déjà ouverte dans sa propre fenêtre (installée)
+export function estInstallee() {
+  return typeof window !== 'undefined' && window.matchMedia?.('(display-mode: standalone)').matches
 }
