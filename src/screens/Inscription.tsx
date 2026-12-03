@@ -44,7 +44,7 @@ export default function Inscription() {
   return (
     <div className="ecran">
       <EnTeteRetour retour="/">
-        <h1 style={{ fontSize: 25 }}>Créer mon compte</h1>
+        <h1 style={{ fontSize: 30 }}>Créer mon compte</h1>
         <span className="texte-doux">1 minute · sans mot de passe</span>
       </EnTeteRetour>
 

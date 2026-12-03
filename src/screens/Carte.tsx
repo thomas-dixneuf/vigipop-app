@@ -128,7 +128,7 @@ export default function Carte() {
   return (
     <div className="ecran">
       <header style={{ padding: '20px 20px 4px', display: 'flex', flexDirection: 'column', gap: 4 }}>
-        <h1 style={{ fontSize: 25 }}>Carte</h1>
+        <h1 style={{ fontSize: 30 }}>Carte</h1>
         <span className="texte-doux">
           {enCrise ? 'Secours et lieux ouverts par la mairie, en direct' : 'Secours et lieux prévus par la mairie en cas de crise'}
         </span>

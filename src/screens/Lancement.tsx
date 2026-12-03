@@ -3,10 +3,9 @@ import BoutonDemo from '../components/BoutonDemo.tsx'
 import BoutonInstallerApp from '../components/BoutonInstallerApp.tsx'
 import Icone from '../components/Icone.tsx'
 import Logo from '../components/Logo.tsx'
-import Ondes from '../components/Ondes.tsx'
+import Anneaux from '../components/Ondes.tsx'
 import { useAppState } from '../state/AppState.tsx'
 
-const lienClair = { color: 'var(--bleu-clair)', fontSize: 15, fontWeight: 400, minHeight: 44, display: 'flex', alignItems: 'center', textUnderlineOffset: 4, textDecorationColor: 'rgba(178, 216, 222, 0.45)' } as const
 
 export default function Lancement() {
   const navigate = useNavigate()
@@ -16,22 +15,33 @@ export default function Lancement() {
   const propositionGeoloc = !urgenceSansCompte && !geoloc && !geolocProposee
   const compact = urgenceSansCompte || propositionGeoloc
   const haut = compact ? 32 : 96
-  const tailleLogo = compact ? 160 : 280
+  const tailleLogo = compact ? 160 : 260
+  // Accès d'urgence : écran sombre, plein et lisible, sans motif ; sinon l'écran de marque
+  const sombre = urgenceSansCompte
+  const lienClair = {
+    color: sombre ? 'var(--cyan)' : 'var(--bleu-nuit)',
+    fontSize: 15,
+    fontWeight: 600,
+    minHeight: 44,
+    display: 'flex',
+    alignItems: 'center',
+    textUnderlineOffset: 4,
+  } as const
 
   return (
     <div
-      className="ecran ecran--sombre"
+      className={`ecran ${sombre ? 'ecran--sombre' : 'ecran--marque'}`}
       style={{ position: 'relative', overflow: 'hidden', alignItems: 'center', justifyContent: 'space-between', padding: `${haut}px 28px 32px`, gap: 24 }}
     >
-      {/* Les ondes partent du logo ; pas en accès d'urgence (écran plein et lisible) */}
-      {!urgenceSansCompte && <Ondes x="50%" y={`${haut + tailleLogo / 2}px`} nombre={16} ecart={compact ? 26 : 32} />}
-      <div style={{ position: 'relative' }}>
+      {/* Les anneaux partent du logo */}
+      {!sombre && <Anneaux x="50%" y={`${haut + tailleLogo / 2}px`} rayon={compact ? 520 : 620} nombre={8} />}
+      <div className="apparait" style={{ position: 'relative', borderRadius: tailleLogo / 4, boxShadow: '0 30px 60px -24px rgba(14, 58, 82, 0.55)' }}>
         <Logo taille={tailleLogo} slogan />
       </div>
 
       {compteEfface && !utilisateur && (
         // Compte effacé après 3 ans sans ouverture de l'app et deux rappels (RGPD, migration 0016)
-        <section aria-labelledby="titre-compte-efface" style={{ width: '100%', background: 'var(--blanc)', color: 'var(--texte)', borderRadius: 16, padding: '20px 20px 16px', display: 'flex', flexDirection: 'column', gap: 10, boxShadow: '0 24px 60px -24px rgba(4, 24, 36, 0.6)' }}>
+        <section aria-labelledby="titre-compte-efface" style={{ width: '100%', background: 'var(--blanc)', color: 'var(--texte)', borderRadius: 22, padding: '22px 20px 18px', display: 'flex', flexDirection: 'column', gap: 10, boxShadow: 'var(--ombre)' }}>
           <h2 id="titre-compte-efface" style={{ fontSize: 21 }}>
             Votre compte a été effacé
           </h2>
@@ -63,7 +73,7 @@ export default function Lancement() {
         // Dès la première ouverture : refusable, et jamais un passage obligé (le 112 reste en dessous)
         <section
           aria-labelledby="titre-geoloc"
-          style={{ width: '100%', background: 'var(--blanc)', color: 'var(--texte)', borderRadius: 16, padding: '20px 20px 16px', display: 'flex', flexDirection: 'column', gap: 10, boxShadow: '0 24px 60px -24px rgba(4, 24, 36, 0.6)' }}
+          style={{ width: '100%', background: 'var(--blanc)', color: 'var(--texte)', borderRadius: 22, padding: '22px 20px 18px', display: 'flex', flexDirection: 'column', gap: 10, boxShadow: 'var(--ombre)' }}
         >
           <h2 id="titre-geoloc" style={{ fontSize: 21, lineHeight: 1.2 }}>
             Voir les secours de la ville où vous êtes ?
@@ -80,14 +90,14 @@ export default function Lancement() {
           </button>
         </section>
       ) : (
-        <p className="titre" style={{ textAlign: 'center', fontSize: 24, fontWeight: 400, lineHeight: 1.35, color: 'var(--blanc)', maxWidth: 320 }}>
+        <p className="titre apparait" style={{ textAlign: 'center', fontSize: 34, maxWidth: 340, animationDelay: '0.15s' }}>
           Signaler sa situation, trouver de l'aide, aider ses voisins.
         </p>
       )}
 
       <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'center' }}>
         {utilisateur ? (
-          <Link to="/accueil" className="bouton bouton--clair" style={{ width: '100%', fontSize: 18 }}>
+          <Link to="/accueil" className="bouton bouton--principal" style={{ width: '100%', fontSize: 18 }}>
             {utilisateur.prenom ? `Continuer, ${utilisateur.prenom}` : 'Continuer'}
           </Link>
         ) : urgenceSansCompte ? (
@@ -104,7 +114,7 @@ export default function Lancement() {
           </>
         ) : (
           <>
-            <Link to="/inscription" className="bouton bouton--clair" style={{ width: '100%', fontSize: 18 }}>
+            <Link to="/inscription" className="bouton bouton--principal" style={{ width: '100%', fontSize: 18 }}>
               Créer mon compte
             </Link>
             <Link to="/connexion" style={lienClair}>
@@ -132,10 +142,10 @@ export default function Lancement() {
         {/* Ordinateur ou Android ouvert dans Chrome / Edge : l'app s'installe comme un logiciel (pas en accès d'urgence) */}
         {!urgenceSansCompte && <BoutonInstallerApp style={{ ...lienClair, background: 'none', border: 'none', justifyContent: 'center' }} />}
         {/* Le 112 reste joignable même sans compte et sans crise déclarée */}
-        <a href="tel:112" style={{ ...lienClair, color: 'var(--blanc)', fontSize: 14, textDecoration: 'none', marginTop: 4 }}>
-          Danger immédiat ?&nbsp;<strong style={{ color: 'var(--consigne)' }}>Appelez le 112</strong>
+        <a href="tel:112" style={{ ...lienClair, color: sombre ? 'var(--blanc)' : 'var(--texte)', fontWeight: 500, fontSize: 14, textDecoration: 'none', marginTop: 4 }}>
+          Danger immédiat ?&nbsp;<strong style={{ color: sombre ? 'var(--consigne)' : 'var(--danger)' }}>Appelez le 112</strong>
         </a>
-        {!utilisateur && <BoutonDemo sombre />}
+        {!utilisateur && <BoutonDemo sombre={sombre} />}
       </div>
     </div>
   )

@@ -79,7 +79,7 @@ export default function MesInfos() {
   return (
     <div className="ecran">
       <EnTeteRetour retour="/profil">
-        <h1 style={{ fontSize: 25 }}>Mes informations</h1>
+        <h1 style={{ fontSize: 30 }}>Mes informations</h1>
         <span className="texte-doux">Vérifiez-les et corrigez-les à tout moment</span>
       </EnTeteRetour>
 

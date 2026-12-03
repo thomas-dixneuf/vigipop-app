@@ -28,7 +28,7 @@ export default function Notifications() {
   return (
     <div className="ecran">
       <EnTeteRetour retour="/accueil">
-        <h1 style={{ fontSize: 25 }}>Notifications</h1>
+        <h1 style={{ fontSize: 30 }}>Notifications</h1>
         <span className="texte-doux">Messages de la mairie et suivi de vos démarches</span>
       </EnTeteRetour>
 

@@ -1,51 +1,67 @@
-import type { ReactNode } from 'react'
-// Identité « Ondes » : le point du « i » de Vigipop qui émet, comme une alerte qui se propage.
-// Décoratif seulement (aria-hidden). Règles : trait fin, opacité faible, jamais derrière un paragraphe,
-// aucun motif en crise sauf la pulsation « en direct ».
+// Motif de la marque : les anneaux du point du « i » de Vigipop, une alerte qui se propage.
+// Grands anneaux pleins ton sur ton, recadrés ; ils respirent et une onde fine part du centre.
+// Décoratif seulement (aria-hidden). Jamais derrière un paragraphe, jamais en mode crise.
 
-type Centre = { x?: number | string; y?: number | string }
+type Props = {
+  // Centre : nombre = % de la largeur / hauteur, ou valeur CSS (« 236px »)
+  x?: number | string
+  y?: number | string
+  // Rayon de l'anneau extérieur, en px
+  rayon?: number
+  nombre?: number
+  // Couleurs alternées, de l'extérieur vers le centre
+  couleurs?: string[]
+  // Onde fine qui part du centre (couleur du trait), ou rien
+  emission?: string | false
+}
+
 const pos = (v: number | string) => (typeof v === 'number' ? `${v}%` : v)
 
-function Calque({ x = 50, y = 50, children }: Centre & { children: ReactNode }) {
+export default function Anneaux({
+  x = 50,
+  y = 50,
+  rayon = 420,
+  nombre = 7,
+  couleurs = ['#d3ecf3', '#e8f5f9'],
+  emission = 'var(--bleu-clair)',
+}: Props) {
+  const pas = rayon / nombre
   return (
-    <svg aria-hidden="true" focusable="false" className="ondes" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}>
+    <svg
+      aria-hidden="true"
+      focusable="false"
+      className="anneaux"
+      style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}
+    >
       <svg x={pos(x)} y={pos(y)} overflow="visible">
-        {children}
+        {Array.from({ length: nombre }, (_, i) => (
+          <circle
+            key={i}
+            className="anneau"
+            r={rayon - i * pas}
+            fill={couleurs[i % couleurs.length]}
+            style={{ animationDelay: `${-i * 0.35}s` }}
+          />
+        ))}
+        {emission && (
+          <>
+            <circle className="emission" r={rayon} fill="none" stroke={emission} strokeWidth={2} opacity={0} />
+            <circle className="emission" r={rayon} fill="none" stroke={emission} strokeWidth={2} opacity={0} />
+          </>
+        )}
       </svg>
     </svg>
   )
 }
 
-// Le signe complet (lancement, moments de marque)
-export default function Ondes({ x, y, nombre = 14, ecart = 30, couleur = 'var(--cyan)', opacite = 0.3 }: Centre & { nombre?: number; ecart?: number; couleur?: string; opacite?: number }) {
-  return (
-    <Calque x={x} y={y}>
-      {Array.from({ length: nombre }, (_, i) => (
-        <circle key={i} r={(i + 2) * ecart} fill="none" stroke={couleur} strokeWidth={1} opacity={+(opacite * (1 - i / (nombre + 1))).toFixed(3)} />
-      ))}
-    </Calque>
-  )
-}
-
-// Arc de coin : trois arcs recadrés dans un angle (en-têtes du quotidien)
-export function ArcDeCoin({ x = '100%', y = 0, rayon = 110, couleur = 'var(--bleu)', opacite = 0.3 }: Centre & { rayon?: number; couleur?: string; opacite?: number }) {
-  return (
-    <Calque x={x} y={y}>
-      {[1, 1.4, 1.8].map((k, i) => (
-        <circle key={k} r={rayon * k} fill="none" stroke={couleur} strokeWidth={1} opacity={+(opacite * (1 - i * 0.25)).toFixed(2)} />
-      ))}
-    </Calque>
-  )
-}
-
-// Pulsation : un point et deux ondes, seul motif gardé en crise (« en direct »)
+// Pulsation : un point et deux ondes (statut « en direct », seul motif gardé en crise)
 export function Pulsation({ couleur = 'currentColor', taille = 22 }: { couleur?: string; taille?: number }) {
   const c = taille / 2
   return (
-    <svg aria-hidden="true" focusable="false" width={taille} height={taille} viewBox={`0 0 ${taille} ${taille}`} className="pulsation" style={{ flexShrink: 0 }}>
-      <circle cx={c} cy={c} r={taille * 0.16} fill={couleur} />
-      <circle cx={c} cy={c} r={taille * 0.32} fill="none" stroke={couleur} strokeWidth={1.3} opacity={0.6} />
-      <circle cx={c} cy={c} r={taille * 0.47} fill="none" stroke={couleur} strokeWidth={1.1} opacity={0.3} />
+    <svg aria-hidden="true" focusable="false" width={taille} height={taille} viewBox={`0 0 ${taille} ${taille}`} className="pulsation" style={{ flexShrink: 0, overflow: 'visible' }}>
+      <circle cx={c} cy={c} r={taille * 0.18} fill={couleur} />
+      <circle cx={c} cy={c} r={taille * 0.42} fill="none" stroke={couleur} strokeWidth={1.6} />
+      <circle cx={c} cy={c} r={taille * 0.42} fill="none" stroke={couleur} strokeWidth={1.6} />
     </svg>
   )
 }

@@ -40,7 +40,7 @@ export default function Profil() {
   return (
     <div className="ecran">
       <header style={{ padding: '20px 20px 8px' }}>
-        <h1 style={{ fontSize: 25 }}>Mon profil</h1>
+        <h1 style={{ fontSize: 30 }}>Mon profil</h1>
       </header>
       <main className="contenu">
         {utilisateur ? (

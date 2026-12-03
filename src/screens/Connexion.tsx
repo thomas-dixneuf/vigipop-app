@@ -50,7 +50,7 @@ export default function Connexion() {
   return (
     <div className="ecran">
       <EnTeteRetour retour="/">
-        <h1 style={{ fontSize: 25 }}>Se connecter</h1>
+        <h1 style={{ fontSize: 30 }}>Se connecter</h1>
         <span className="texte-doux">Content de vous revoir</span>
       </EnTeteRetour>
 

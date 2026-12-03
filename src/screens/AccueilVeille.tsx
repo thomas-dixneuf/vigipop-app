@@ -6,7 +6,7 @@ import VisiteGuidee from '../components/VisiteGuidee.tsx'
 import { useAppState } from '../state/AppState.tsx'
 import EnTete from '../components/EnTete.tsx'
 import Icone from '../components/Icone.tsx'
-import { Pulsation } from '../components/Ondes.tsx'
+import Anneaux, { Pulsation } from '../components/Ondes.tsx'
 import { lieuxDemo, risques as risquesDemo } from '../data/fictif.ts'
 import { etatAlertes } from '../outils/alertes.ts'
 import { serveur } from '../services/serveur.ts'
@@ -32,7 +32,7 @@ export default function AccueilVeille() {
       {visiteAFaire && <VisiteGuidee />}
       <EnTete marque>
         {communeNonPartenaire ? (
-          <section data-visite="alerte" role="status" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <section data-visite="alerte" role="status" className="bloc bloc--blanc apparait" style={{ gap: 4, marginTop: 6 }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 15, fontWeight: 600, color: 'var(--bleu-nuit)' }}>
               <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: 4, background: 'var(--bleu-clair)' }} />
               {communeNonPartenaire} n'utilise pas encore Vigipop
@@ -43,11 +43,13 @@ export default function AccueilVeille() {
             </span>
           </section>
         ) : (
-          <section data-visite="alerte" role="status" style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
-            <Pulsation couleur="#2f8a63" taille={20} />
-            <span className="texte-doux" style={{ fontSize: 14, lineHeight: 1.5 }}>
-              <strong style={{ color: 'var(--bleu-nuit)', fontWeight: 600 }}>Aucune alerte en cours.</strong>{' '}
-              {communeVisitee ? `La mairie de ${communeVisitee.nom} vous préviendra ici en cas de crise.` : 'Votre mairie vous préviendra ici en cas de crise.'}
+          <section data-visite="alerte" role="status" className="bloc bloc--blanc apparait" style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: '14px 16px', marginTop: 6 }}>
+            <span style={{ width: 40, height: 40, flexShrink: 0, borderRadius: 20, background: 'var(--menthe-pale)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Pulsation couleur="#1f8a62" taille={18} />
+            </span>
+            <span className="texte-doux" style={{ fontSize: 13.5, lineHeight: 1.45 }}>
+              <strong style={{ display: 'block', color: 'var(--bleu-nuit)', fontWeight: 700, fontSize: 15 }}>Aucune alerte en cours</strong>
+              {communeVisitee ? `La mairie de ${communeVisitee.nom} vous préviendra ici.` : 'Votre mairie vous préviendra ici.'}
             </span>
           </section>
         )}
@@ -72,11 +74,17 @@ export default function AccueilVeille() {
           </section>
         )}
 
-        {/* Préparation : trois gestes simples, cochés au fur et à mesure (pas de jauge en pourcentage) */}
-        <section data-visite="preparation" aria-labelledby="titre-preparation" className="carte" style={{ padding: '18px 16px 8px', boxShadow: 'var(--ombre)' }}>
-          <h2 id="titre-preparation" style={{ fontSize: 20, margin: '0 0 6px' }}>
-            {prochaine ? 'Se préparer, en trois gestes' : 'Vous êtes prêt(e)'}
+        {/* Préparation : trois gestes, cochés au fur et à mesure */}
+        <section data-visite="preparation" aria-labelledby="titre-preparation" className="bloc bloc--nuit apparait" style={{ padding: '20px 18px 10px' }}>
+          <Anneaux x="100%" y="0%" rayon={170} nombre={5} couleurs={['rgba(134, 221, 255, 0.10)', 'rgba(134, 221, 255, 0.04)']} emission={false} />
+          <h2 id="titre-preparation" className="titre" style={{ fontSize: 26 }}>
+            {prochaine ? 'Se préparer' : 'Vous êtes prêt(e)'}
           </h2>
+          <span aria-hidden="true" style={{ display: 'flex', gap: 6, margin: '8px 0 4px' }}>
+            {etapes.map((e) => (
+              <span key={e.lien} style={{ flex: 1, height: 6, borderRadius: 3, background: e.faite ? 'var(--cyan)' : 'rgba(255, 255, 255, 0.18)' }} />
+            ))}
+          </span>
           <ol style={{ listStyle: 'none', margin: 0, padding: 0 }} aria-label={`${faites} sur ${etapes.length} faits`}>
             {etapes.map((e, i) => {
               const suivante = e === prochaine
@@ -85,35 +93,39 @@ export default function AccueilVeille() {
                   <span
                     aria-hidden="true"
                     style={{
-                      width: 26,
-                      height: 26,
+                      width: 28,
+                      height: 28,
                       flexShrink: 0,
-                      borderRadius: 13,
+                      borderRadius: 14,
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                       fontSize: 13,
-                      fontWeight: 600,
-                      background: e.faite ? 'var(--bleu-nuit)' : suivante ? 'var(--cyan)' : 'transparent',
-                      border: e.faite || suivante ? 'none' : '1px solid var(--bordure)',
-                      color: e.faite ? 'var(--blanc)' : 'var(--bleu-nuit)',
+                      fontWeight: 700,
+                      background: e.faite || suivante ? 'var(--cyan)' : 'transparent',
+                      border: e.faite || suivante ? 'none' : '1.5px solid rgba(255, 255, 255, 0.3)',
+                      color: 'var(--bleu-nuit)',
                     }}
                   >
-                    {e.faite ? <Icone nom="valide" taille={14} epaisseur={3} /> : i + 1}
+                    {e.faite ? <Icone nom="valide" taille={15} epaisseur={3} /> : <span style={{ color: suivante ? 'var(--bleu-nuit)' : 'var(--blanc)' }}>{i + 1}</span>}
                   </span>
-                  <span style={{ flex: 1, fontSize: 15, lineHeight: 1.4, color: e.faite ? 'var(--texte-doux)' : 'var(--texte)', fontWeight: suivante ? 600 : 400 }}>
+                  <span style={{ flex: 1, fontSize: 15, lineHeight: 1.35, color: e.faite ? 'var(--bleu-clair)' : 'var(--blanc)', fontWeight: suivante ? 700 : 500, textDecoration: e.faite ? 'line-through' : 'none', textDecorationColor: 'rgba(178, 216, 222, 0.5)' }}>
                     {e.texte}
                     {e.faite && <span className="sr-only"> (fait)</span>}
                   </span>
-                  {!e.faite && <Icone nom="chevron" taille={18} couleur="var(--texte-doux)" />}
+                  {!e.faite && (
+                    <span style={{ width: 32, height: 32, flexShrink: 0, borderRadius: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', background: suivante ? 'var(--cyan)' : 'transparent', color: suivante ? 'var(--bleu-nuit)' : 'var(--bleu-clair)' }}>
+                      <Icone nom="chevron" taille={18} epaisseur={2.2} />
+                    </span>
+                  )}
                 </>
               )
               return (
-                <li key={e.lien} style={{ borderTop: i ? '1px solid var(--filet)' : 'none' }}>
+                <li key={e.lien} style={{ borderTop: i ? '1px solid rgba(255, 255, 255, 0.1)' : 'none' }}>
                   {e.faite ? (
-                    <span style={{ display: 'flex', alignItems: 'center', gap: 12, minHeight: 52 }}>{contenu}</span>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 12, minHeight: 54 }}>{contenu}</span>
                   ) : (
-                    <Link to={e.lien} style={{ display: 'flex', alignItems: 'center', gap: 12, minHeight: 52, textDecoration: 'none' }}>
+                    <Link to={e.lien} style={{ display: 'flex', alignItems: 'center', gap: 12, minHeight: 54, textDecoration: 'none' }}>
                       {contenu}
                     </Link>
                   )}
@@ -122,7 +134,7 @@ export default function AccueilVeille() {
             })}
           </ol>
           {!prochaine && (
-            <Link to="/aider" className="texte-doux" style={{ display: 'flex', alignItems: 'center', minHeight: 44 }}>
+            <Link to="/aider" style={{ display: 'flex', alignItems: 'center', minHeight: 44, color: 'var(--cyan)', fontWeight: 600 }}>
               Modifier ce que je peux offrir
             </Link>
           )}
@@ -130,28 +142,34 @@ export default function AccueilVeille() {
 
         <BandeauVille proposer />
 
-        {risquesCommune.length > 0 && (
-          <section style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-            <h2 className="titre-section">{communeVisitee ? `Les risques à ${communeVisitee.nom}` : 'Les risques de ma commune'}</h2>
-            <p style={{ fontSize: 15, lineHeight: 1.6, color: 'var(--texte)' }}>{risquesCommune.join(' · ')}</p>
-          </section>
-        )}
-
-        {lieuxAccueil.length > 0 && (
-          <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <h2 className="titre-section">Lieux d'accueil prévus</h2>
-            <div className="liste">
-              {lieuxAccueil.map((l) => (
-                <Link key={l.id} to="/carte" className="ligne">
-                  <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                    <strong>{l.nom}</strong>
-                    <span className="texte-doux">{l.adresse || l.distance}</span>
-                  </span>
-                  <span className="chevron"><Icone nom="chevron" taille={18} /></span>
-                </Link>
-              ))}
-            </div>
-          </section>
+        {(risquesCommune.length > 0 || lieuxAccueil.length > 0) && (
+          <div style={{ display: 'grid', gridTemplateColumns: risquesCommune.length > 0 && lieuxAccueil.length > 0 ? '1fr 1fr' : '1fr', gap: 12 }}>
+            {risquesCommune.length > 0 && (
+              <section className="bloc bloc--doux apparait" aria-labelledby="titre-risques" style={{ minHeight: 150 }}>
+                <Anneaux x="105%" y="105%" rayon={110} nombre={4} couleurs={['rgba(255, 255, 255, 0.35)', 'rgba(255, 255, 255, 0.15)']} emission={false} />
+                <h2 id="titre-risques" style={{ fontFamily: 'var(--police)', fontSize: 13, fontWeight: 700, letterSpacing: 0, color: 'var(--bleu)' }}>
+                  {communeVisitee ? `Risques à ${communeVisitee.nom}` : 'Risques de ma commune'}
+                </h2>
+                <ul style={{ listStyle: 'none', margin: '4px 0 0', padding: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
+                  {risquesCommune.map((r) => (
+                    <li key={r} className="titre" style={{ fontSize: 19 }}>{r}</li>
+                  ))}
+                </ul>
+              </section>
+            )}
+            {lieuxAccueil.length > 0 && (
+              <Link to="/carte" className="bloc bloc--blanc apparait" aria-label={`Lieux d'accueil prévus : ${lieuxAccueil.map((l) => l.nom).join(', ')}. Voir sur la carte`} style={{ minHeight: 150, justifyContent: 'space-between' }}>
+                <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--bleu)' }}>Lieux d'accueil</span>
+                <span className="titre" style={{ fontSize: 30 }}>
+                  {lieuxAccueil.length} prévu{lieuxAccueil.length > 1 ? 's' : ''}
+                </span>
+                <span className="texte-doux" style={{ lineHeight: 1.4 }}>{lieuxAccueil.map((l) => l.nom).join(', ')}</span>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 13.5, fontWeight: 700, color: 'var(--bleu-nuit)' }}>
+                  Voir sur la carte <Icone nom="chevron" taille={16} epaisseur={2.4} />
+                </span>
+              </Link>
+            )}
+          </div>
         )}
 
         {/* Hors crise, pas de signalement : le 112 reste le bon réflexe */}

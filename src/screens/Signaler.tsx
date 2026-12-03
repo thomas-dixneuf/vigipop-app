@@ -91,7 +91,7 @@ export default function Signaler() {
   return (
     <div className="ecran">
       <EnTeteRetour retour="/accueil">
-        <h1 style={{ fontSize: 25 }}>{enCours ? 'Mettre à jour ma situation' : "J'ai besoin d'aide"}</h1>
+        <h1 style={{ fontSize: 30 }}>{enCours ? 'Mettre à jour ma situation' : "J'ai besoin d'aide"}</h1>
         <span className="texte-doux">3 questions · transmis à la cellule de crise de {commune}</span>
       </EnTeteRetour>
 

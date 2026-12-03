@@ -42,7 +42,7 @@ export default function Code() {
   return (
     <div className="ecran">
       <EnTeteRetour retour={modification ? '/profil/infos' : nouveauCompte ? '/inscription' : '/connexion'}>
-        <h1 style={{ fontSize: 25 }}>Code de vérification</h1>
+        <h1 style={{ fontSize: 30 }}>Code de vérification</h1>
         <span className="texte-doux">Envoyé {moyenCode} {parSms ? 'au' : 'à'} {identifiant(utilisateur)}</span>
       </EnTeteRetour>
 

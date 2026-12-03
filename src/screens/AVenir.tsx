@@ -16,7 +16,7 @@ export default function AVenir({ titre, onglet }: { titre: string; onglet?: 'car
             <Icone nom="retour" taille={20} epaisseur={2.4} />
           </Link>
         )}
-        <h1 style={{ fontSize: 25 }}>{titre}</h1>
+        <h1 style={{ fontSize: 30 }}>{titre}</h1>
       </header>
       <main className="contenu" style={{ justifyContent: 'center', alignItems: 'center', textAlign: 'center' }}>
         <p style={{ fontSize: 16, fontWeight: 600, color: 'var(--bleu-nuit)' }}>Bientôt disponible</p>

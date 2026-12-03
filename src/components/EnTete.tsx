@@ -2,10 +2,10 @@ import { Link } from 'react-router-dom'
 import { useAppState } from '../state/AppState.tsx'
 import Icone from './Icone.tsx'
 import Logo from './Logo.tsx'
-import { ArcDeCoin } from './Ondes.tsx'
+import Anneaux from './Ondes.tsx'
 import type { ReactNode } from 'react'
 
-// marque : bandeau bleu nuit avec les ondes (accueil en veille) ; children : ligne sous le nom de la commune
+// marque : bandeau bleu voile avec les anneaux (accueil en veille) ; children : ligne sous le nom de la commune
 export default function EnTete({ marque = false, children }: { marque?: boolean; children?: ReactNode }) {
   const { notifications, communeAffichee } = useAppState()
   const nonLues = notifications.filter((n) => !n.lue).length
@@ -15,7 +15,7 @@ export default function EnTete({ marque = false, children }: { marque?: boolean;
         <Logo taille={40} />
         <div style={{ display: 'flex', flexDirection: 'column' }}>
           <span className="texte-doux">Commune de</span>
-          <span className="titre" style={{ fontSize: marque ? 25 : 19, lineHeight: 1.15 }}>{communeAffichee}</span>
+          <span className="titre" style={{ fontSize: marque ? 32 : 20, lineHeight: 1.05 }}>{communeAffichee}</span>
         </div>
       </div>
       <Link
@@ -27,7 +27,8 @@ export default function EnTete({ marque = false, children }: { marque?: boolean;
           height: 44,
           borderRadius: 22,
           border: 'none',
-          background: 'transparent',
+          background: marque ? 'var(--blanc)' : 'transparent',
+          boxShadow: marque ? 'var(--ombre)' : 'none',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -64,7 +65,7 @@ export default function EnTete({ marque = false, children }: { marque?: boolean;
   if (!marque) return entete
   return (
     <div className="bandeau-marque">
-      <ArcDeCoin x="104%" y={-24} rayon={110} />
+      <Anneaux x="92%" y={-10} rayon={230} nombre={6} />
       {entete}
       {children && <div style={{ padding: '0 20px' }}>{children}</div>}
     </div>
