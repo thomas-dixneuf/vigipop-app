@@ -98,7 +98,7 @@ function Cadre({ children }: { children: React.ReactNode }) {
           <span style={{ fontWeight: 800, color: 'var(--bleu-nuit)' }}>Vigipop · Espace mairie</span>
         </div>
         {children}
-        <BoutonInstaller />
+        <BoutonInstaller aide />
       </div>
     </div>
   )
