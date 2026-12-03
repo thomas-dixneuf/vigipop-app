@@ -5,8 +5,9 @@ import Logo from './Logo.tsx'
 import Anneaux from './Ondes.tsx'
 import type { ReactNode } from 'react'
 
-// marque : bandeau bleu voile avec les anneaux (accueil en veille) ; children : ligne sous le nom de la commune
-export default function EnTete({ marque = false, children }: { marque?: boolean; children?: ReactNode }) {
+// marque : bandeau bleu voile avec les anneaux (accueil en veille) ; anneaux={false} en crise (pas de motif) ;
+// children : ligne sous le nom de la commune
+export default function EnTete({ marque = false, anneaux = true, children }: { marque?: boolean; anneaux?: boolean; children?: ReactNode }) {
   const { notifications, communeAffichee } = useAppState()
   const nonLues = notifications.filter((n) => !n.lue).length
   const entete = (
@@ -65,7 +66,7 @@ export default function EnTete({ marque = false, children }: { marque?: boolean;
   if (!marque) return entete
   return (
     <div className="bandeau-marque">
-      <Anneaux x="92%" y={-10} rayon={230} nombre={6} />
+      {anneaux && <Anneaux x="92%" y={-10} rayon={230} nombre={6} />}
       {entete}
       {children && <div style={{ padding: '0 20px' }}>{children}</div>}
     </div>

@@ -16,12 +16,12 @@
   --filet: #e9f1f4;
   --texte: #0f2c3d;
   --texte-doux: #4f6877;
-  /* L'orange est réservé aux gestes urgents, l'ambre aux consignes de crise */
+  /* L'orange est réservé aux gestes urgents ; les consignes de crise prennent le bleu clair, couleur d'accent de la marque */
   --urgence: #d9480f;
   --urgence-fonce: #a63a0b;
   --urgence-pale: #ffe8dc;
   --danger: #b42318;
-  --consigne: #ffd166;
+  --consigne: #b0dde6;
 
   --police: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --police-titre: 'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif;
