@@ -52,7 +52,7 @@ export default function Confirmation() {
   return (
     <div className="ecran">
       <header style={{ background: demande.envoyee ? 'var(--bleu)' : 'var(--bleu-nuit)', color: 'var(--blanc)', padding: '28px 20px 22px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <span style={{ width: 52, height: 52, borderRadius: 26, background: 'var(--bleu-nuit)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--cyan)' }}>
+        <span style={{ width: 52, height: 52, borderRadius: 26, background: 'var(--bleu-nuit)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--bleu-clair)' }}>
           <Icone nom={demande.envoyee ? 'valide' : 'alerte'} taille={28} epaisseur={2.8} />
         </span>
         <h1 style={{ fontSize: 25, fontWeight: 600, lineHeight: 1.15 }} aria-live="polite">
@@ -140,7 +140,7 @@ export default function Confirmation() {
         )}
 
         <button type="button" className="bouton bouton--principal" onClick={partager}>
-          <Icone nom="message" taille={20} couleur="var(--cyan)" />
+          <Icone nom="message" taille={20} couleur="var(--bleu-clair)" />
           Prévenir mes proches
         </button>
 

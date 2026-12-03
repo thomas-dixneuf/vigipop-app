@@ -40,7 +40,7 @@ export default function Mission() {
 
         {acceptee && (
           <p role="status" style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'var(--bleu)', color: 'var(--blanc)', borderRadius: 14, padding: '12px 14px', fontSize: 15, fontWeight: 600 }}>
-            <Icone nom="valide" taille={20} couleur="var(--cyan)" epaisseur={2.6} />
+            <Icone nom="valide" taille={20} couleur="var(--bleu-clair)" epaisseur={2.6} />
             Le coordinateur vous attend à {mission.rendezVous}.
           </p>
         )}

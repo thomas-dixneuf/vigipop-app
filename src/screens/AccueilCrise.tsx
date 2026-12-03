@@ -111,7 +111,7 @@ export default function AccueilCrise() {
           <button
             type="button"
             className="bouton apparait"
-            style={{ minHeight: 56, fontSize: 16, background: 'var(--menthe-pale)', color: 'var(--bleu-nuit)' }}
+            style={{ minHeight: 56, fontSize: 16, background: 'var(--bleu-doux)', color: 'var(--bleu-nuit)' }}
             onClick={declarerEnSecurite}
             disabled={enSecurite}
           >

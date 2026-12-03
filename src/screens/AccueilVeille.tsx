@@ -44,8 +44,8 @@ export default function AccueilVeille() {
           </section>
         ) : (
           <section data-visite="alerte" role="status" className="bloc bloc--blanc apparait" style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: '14px 16px', marginTop: 6 }}>
-            <span style={{ width: 40, height: 40, flexShrink: 0, borderRadius: 20, background: 'var(--menthe-pale)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Pulsation couleur="#1f8a62" taille={18} />
+            <span style={{ width: 40, height: 40, flexShrink: 0, borderRadius: 20, background: 'var(--bleu-voile)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Pulsation couleur="var(--bleu)" taille={18} />
             </span>
             <span className="texte-doux" style={{ fontSize: 13.5, lineHeight: 1.45 }}>
               <strong style={{ display: 'block', color: 'var(--bleu-nuit)', fontWeight: 700, fontSize: 15 }}>Aucune alerte en cours</strong>
@@ -82,7 +82,7 @@ export default function AccueilVeille() {
           </h2>
           <span aria-hidden="true" style={{ display: 'flex', gap: 6, margin: '8px 0 4px' }}>
             {etapes.map((e) => (
-              <span key={e.lien} style={{ flex: 1, height: 6, borderRadius: 3, background: e.faite ? 'var(--cyan)' : 'rgba(255, 255, 255, 0.18)' }} />
+              <span key={e.lien} style={{ flex: 1, height: 6, borderRadius: 3, background: e.faite ? 'var(--bleu-clair)' : 'rgba(255, 255, 255, 0.18)' }} />
             ))}
           </span>
           <ol style={{ listStyle: 'none', margin: 0, padding: 0 }} aria-label={`${faites} sur ${etapes.length} faits`}>
@@ -102,7 +102,7 @@ export default function AccueilVeille() {
                       justifyContent: 'center',
                       fontSize: 13,
                       fontWeight: 700,
-                      background: e.faite || suivante ? 'var(--cyan)' : 'transparent',
+                      background: e.faite || suivante ? 'var(--bleu-clair)' : 'transparent',
                       border: e.faite || suivante ? 'none' : '1.5px solid rgba(255, 255, 255, 0.3)',
                       color: 'var(--bleu-nuit)',
                     }}
@@ -114,7 +114,7 @@ export default function AccueilVeille() {
                     {e.faite && <span className="sr-only"> (fait)</span>}
                   </span>
                   {!e.faite && (
-                    <span style={{ width: 32, height: 32, flexShrink: 0, borderRadius: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', background: suivante ? 'var(--cyan)' : 'transparent', color: suivante ? 'var(--bleu-nuit)' : 'var(--bleu-clair)' }}>
+                    <span style={{ width: 32, height: 32, flexShrink: 0, borderRadius: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', background: suivante ? 'var(--bleu-clair)' : 'transparent', color: suivante ? 'var(--bleu-nuit)' : 'var(--bleu-clair)' }}>
                       <Icone nom="chevron" taille={18} epaisseur={2.2} />
                     </span>
                   )}
@@ -134,7 +134,7 @@ export default function AccueilVeille() {
             })}
           </ol>
           {!prochaine && (
-            <Link to="/aider" style={{ display: 'flex', alignItems: 'center', minHeight: 44, color: 'var(--cyan)', fontWeight: 600 }}>
+            <Link to="/aider" style={{ display: 'flex', alignItems: 'center', minHeight: 44, color: 'var(--bleu-clair)', fontWeight: 600 }}>
               Modifier ce que je peux offrir
             </Link>
           )}

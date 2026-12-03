@@ -104,7 +104,7 @@ export default function Carte() {
 
   const reperes: Repere[] = useMemo(
     () => [
-      ...trajets.flatMap((t) => (t.point ? [{ id: t.id, ...t.point, couleur: '#0e3a52', titre: `${t.bouton} · ${t.titre}` }] : [])),
+      ...trajets.flatMap((t) => (t.point ? [{ id: t.id, ...t.point, couleur: '#12384A', titre: `${t.bouton} · ${t.titre}` }] : [])),
       ...visibles.filter(estPlace).map((l) => ({
         id: l.id,
         lat: l.lat,
@@ -194,7 +194,7 @@ export default function Carte() {
             aria-label={t.bouton}
             className="carte"
             onClick={() => setSelection(t.id)}
-            style={{ display: 'flex', flexDirection: 'column', gap: 8, borderColor: 'var(--bleu)', borderWidth: 2, outline: selection === t.id ? '3px solid var(--cyan)' : 'none' }}
+            style={{ display: 'flex', flexDirection: 'column', gap: 8, borderColor: 'var(--bleu)', borderWidth: 2, outline: selection === t.id ? '3px solid var(--bleu-clair)' : 'none' }}
           >
             <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--bleu)' }}>{t.bouton}</span>
             <strong style={{ fontSize: 17, color: 'var(--bleu-nuit)', lineHeight: 1.3 }}>{t.titre}</strong>
@@ -234,7 +234,7 @@ export default function Carte() {
             )}
             {zonesRisque.length > 0 && (
               <span style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-                <span aria-hidden="true" style={{ width: 22, height: 14, borderRadius: 3, background: 'rgba(134,221,255,.35)', border: '2px dashed #0e3a52', flexShrink: 0 }} />
+                <span aria-hidden="true" style={{ width: 22, height: 14, borderRadius: 3, background: 'rgba(134,221,255,.35)', border: '2px dashed #12384A', flexShrink: 0 }} />
                 <span>
                   <strong style={{ color: 'var(--bleu-nuit)' }}>Pointillés bleus : zone exposée connue</strong>, toute l’année (pas forcément touchée
                   aujourd’hui)
@@ -265,7 +265,7 @@ export default function Carte() {
           <section aria-label="Risques connus de la commune" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             {zonesRisque.map((z) => (
               <div key={z.id} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 14, lineHeight: 1.4 }}>
-                <span aria-hidden="true" style={{ width: 14, height: 14, marginTop: 3, borderRadius: 3, background: 'rgba(134,221,255,.45)', border: '2px dashed #0e3a52', flexShrink: 0 }} />
+                <span aria-hidden="true" style={{ width: 14, height: 14, marginTop: 3, borderRadius: 3, background: 'rgba(134,221,255,.45)', border: '2px dashed #12384A', flexShrink: 0 }} />
                 <span>
                   <strong style={{ color: 'var(--bleu-nuit)' }}>
                     Zone exposée ({z.risque.toLowerCase()}) : {z.nom}
@@ -307,7 +307,7 @@ export default function Carte() {
                 id={`lieu-${l.id}`}
                 className="carte"
                 onClick={() => setSelection(l.id)}
-                style={{ display: 'flex', flexDirection: 'column', gap: 8, outline: selection === l.id ? '3px solid var(--cyan)' : 'none', opacity: enCrise && !l.ouvert ? 0.7 : 1 }}
+                style={{ display: 'flex', flexDirection: 'column', gap: 8, outline: selection === l.id ? '3px solid var(--bleu-clair)' : 'none', opacity: enCrise && !l.ouvert ? 0.7 : 1 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'flex-start' }}>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>

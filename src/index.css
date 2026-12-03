@@ -1,24 +1,21 @@
 /* Charte Vigipop : beaucoup de blanc, les bleus du logo en aplats, accents réservés à l'urgence */
 :root {
-  /* Couleurs du logo */
-  --bleu-nuit: #0e3a52;
-  --cyan: #86ddff;
-  --bleu-clair: #b2d8de;
-  /* Bleu Vigipop : la couleur qui fait agir (boutons, liens) */
-  --bleu: #1b5b7a;
-  --bleu-fonce: #154a64;
-  /* Bleus doux pour les aplats : blocs, en-têtes, anneaux */
-  --bleu-doux: #d7eef4;
-  --bleu-voile: #ebf6f9;
-  --fond: #ffffff;
+  /* Les quatre couleurs de la marque (04/12/2026) : Bleu Vigipop, Bleu clair, Blanc, Bleu profond */
+  --bleu: #1b5b78;
+  --bleu-clair: #b0dde6;
   --blanc: #ffffff;
+  --bleu-nuit: #12384a; /* Bleu profond */
+  --bleu-fonce: #154a62;
+  /* Teintes du bleu clair pour les aplats : blocs, en-têtes, anneaux */
+  --bleu-doux: #d5eef3;
+  --bleu-voile: #eaf6f9;
+  /* Cyan du point du « i » : seulement pour le focus clavier */
+  --cyan: #86ddff;
+  --fond: #ffffff;
   --bordure: #dbe8ed;
   --filet: #e9f1f4;
   --texte: #0f2c3d;
   --texte-doux: #4f6877;
-  /* Calme, en sécurité */
-  --menthe: #4fe3b5;
-  --menthe-pale: #dcf8ee;
   /* L'orange est réservé aux gestes urgents, l'ambre aux consignes de crise */
   --urgence: #d9480f;
   --urgence-fonce: #a63a0b;
@@ -94,7 +91,6 @@ h1, h2, .titre { font-family: var(--police-titre); font-weight: 800; color: var(
 .bloc--doux { background: var(--bleu-doux); }
 .bloc--voile { background: var(--bleu-voile); }
 .bloc--blanc { background: var(--blanc); box-shadow: var(--ombre); }
-.bloc--menthe { background: var(--menthe-pale); }
 .bloc .titre { font-size: 22px; }
 .bloc--nuit .titre { color: var(--blanc); }
 

@@ -4,7 +4,7 @@ export type Coordonnees = { lat: number; lng: number }
 
 // Couleur des repères par type de lieu (charte : l'orange reste réservé à l'urgence)
 export const couleurLieu: Record<LieuServeur['type'], string> = {
-  accueil: '#1b5b7a',
+  accueil: '#1B5B78',
   eau: '#2a8fbd',
   soins: '#b42318',
   autre: '#5b6b75',

@@ -76,7 +76,7 @@ export default function VisiteGuidee() {
             position: 'fixed',
             ...cadre,
             borderRadius: 22,
-            boxShadow: '0 0 0 4px var(--cyan), 0 0 0 9999px rgba(14, 58, 82, 0.72)',
+            boxShadow: '0 0 0 4px var(--bleu-clair), 0 0 0 9999px rgba(14, 58, 82, 0.72)',
             pointerEvents: 'none',
             transition: 'all 0.25s ease',
           }}
@@ -101,7 +101,7 @@ export default function VisiteGuidee() {
           boxShadow: '0 8px 24px rgba(15,42,56,0.35)',
         }}
       >
-        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--cyan)' }}>
+        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--bleu-clair)' }}>
           Visite guidée · {index + 1} / {etapes.length}
         </span>
         <h2 id="visite-titre" style={{ fontSize: 19, fontWeight: 600, lineHeight: 1.25 }}>

@@ -15,11 +15,11 @@ export default function Lancement() {
   const propositionGeoloc = !urgenceSansCompte && !geoloc && !geolocProposee
   const compact = urgenceSansCompte || propositionGeoloc
   const haut = compact ? 32 : 96
-  const tailleLogo = compact ? 160 : 260
+  const tailleLogo = compact ? 112 : 180
   // Accès d'urgence : écran sombre, plein et lisible, sans motif ; sinon l'écran de marque
   const sombre = urgenceSansCompte
   const lienClair = {
-    color: sombre ? 'var(--cyan)' : 'var(--bleu-nuit)',
+    color: sombre ? 'var(--bleu-clair)' : 'var(--bleu-nuit)',
     fontSize: 15,
     fontWeight: 600,
     minHeight: 44,
@@ -36,7 +36,7 @@ export default function Lancement() {
       {/* Les anneaux partent du logo */}
       {!sombre && <Anneaux x="50%" y={`${haut + tailleLogo / 2}px`} rayon={compact ? 520 : 620} nombre={8} />}
       <div className="apparait" style={{ position: 'relative', borderRadius: tailleLogo / 4, boxShadow: '0 30px 60px -24px rgba(14, 58, 82, 0.55)' }}>
-        <Logo taille={tailleLogo} slogan />
+        <Logo taille={tailleLogo} />
       </div>
 
       {compteEfface && !utilisateur && (
@@ -90,9 +90,17 @@ export default function Lancement() {
           </button>
         </section>
       ) : (
-        <p className="titre apparait" style={{ textAlign: 'center', fontSize: 34, maxWidth: 340, animationDelay: '0.15s' }}>
-          Signaler sa situation, trouver de l'aide, aider ses voisins.
-        </p>
+        <div className="apparait" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, animationDelay: '0.15s' }}>
+          {/* Signature de la marque */}
+          <p className="titre" style={{ textAlign: 'center', fontSize: 40, maxWidth: 320 }}>
+            Ensemble,
+            <br />
+            face à l'imprévu.
+          </p>
+          <p style={{ textAlign: 'center', fontSize: 16, lineHeight: 1.5, color: 'var(--texte-doux)', maxWidth: 300 }}>
+            Signaler sa situation, trouver de l'aide, aider ses voisins.
+          </p>
+        </div>
       )}
 
       <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'center' }}>

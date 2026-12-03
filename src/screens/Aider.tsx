@@ -64,7 +64,7 @@ export default function Aider() {
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    background: active ? 'var(--cyan)' : 'var(--blanc)',
+                    background: active ? 'var(--bleu-clair)' : 'var(--blanc)',
                     color: 'var(--bleu-nuit)',
                   }}
                 >
