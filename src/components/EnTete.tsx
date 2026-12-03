@@ -7,12 +7,12 @@ export default function EnTete() {
   const { notifications, communeAffichee } = useAppState()
   const nonLues = notifications.filter((n) => !n.lue).length
   return (
-    <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px 20px 12px' }}>
+    <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: 'calc(18px + env(safe-area-inset-top)) 20px 14px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-        <Logo />
+        <Logo taille={40} />
         <div style={{ display: 'flex', flexDirection: 'column' }}>
           <span className="texte-doux">Commune de</span>
-          <span style={{ fontSize: 16, fontWeight: 700 }}>{communeAffichee}</span>
+          <span className="titre" style={{ fontSize: 19, lineHeight: 1.15 }}>{communeAffichee}</span>
         </div>
       </div>
       <Link
@@ -23,22 +23,22 @@ export default function EnTete() {
           width: 44,
           height: 44,
           borderRadius: 22,
-          border: '1px solid var(--bordure)',
-          background: 'var(--blanc)',
+          border: 'none',
+          background: 'transparent',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          color: 'var(--bleu)',
+          color: 'var(--bleu-nuit)',
         }}
       >
-        <Icone nom="cloche" taille={20} epaisseur={2} />
+        <Icone nom="cloche" taille={22} epaisseur={1.7} />
         {nonLues > 0 && (
           <span
             aria-hidden="true"
             style={{
               position: 'absolute',
-              top: -4,
-              right: -4,
+              top: 4,
+              right: 4,
               minWidth: 20,
               height: 20,
               borderRadius: 10,
@@ -46,7 +46,7 @@ export default function EnTete() {
               border: '2px solid var(--fond)',
               color: 'var(--blanc)',
               fontSize: 11,
-              fontWeight: 800,
+              fontWeight: 600,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',

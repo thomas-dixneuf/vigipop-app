@@ -56,11 +56,11 @@ export default function Pourquoi() {
   return (
     <div className="ecran" style={{ padding: '24px 24px calc(32px + env(safe-area-inset-bottom))' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', minHeight: 44 }}>
-        <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--texte-doux)' }}>
+        <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--texte-doux)' }}>
           {numero} / {etapes.length}
         </span>
         {!derniere && (
-          <Link to="/accueil" style={{ fontSize: 15, fontWeight: 700, minHeight: 44, display: 'flex', alignItems: 'center' }}>
+          <Link to="/accueil" style={{ fontSize: 15, fontWeight: 600, minHeight: 44, display: 'flex', alignItems: 'center' }}>
             Passer
           </Link>
         )}
@@ -69,7 +69,7 @@ export default function Pourquoi() {
       <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 240 }}>{etape.illustration}</div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 28 }}>
-        <h1 style={{ fontSize: 28, fontWeight: 800, lineHeight: 1.2, color: 'var(--bleu-nuit)' }}>{etape.titre}</h1>
+        <h1 style={{ fontSize: 28, fontWeight: 600, lineHeight: 1.2, color: 'var(--bleu-nuit)' }}>{etape.titre}</h1>
         <p style={{ fontSize: 16, lineHeight: 1.55, color: '#3d5563' }}>{etape.texte}</p>
       </div>
 

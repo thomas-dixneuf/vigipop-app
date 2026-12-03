@@ -61,7 +61,7 @@ export default function PropositionHebergement() {
             className="carte"
             style={{ display: 'flex', flexDirection: 'column', gap: 10, borderColor: 'var(--bleu)', borderWidth: 2 }}
           >
-            <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, fontWeight: 800, color: 'var(--bleu)', textTransform: 'uppercase', letterSpacing: 0.8 }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 600, color: 'var(--bleu)' }}>
               <Icone nom="accueil" taille={16} epaisseur={2.4} />
               {p.statut === 'acceptee' ? 'Vous hébergez' : 'Demande de la mairie'}
             </span>
@@ -78,7 +78,7 @@ export default function PropositionHebergement() {
                   <button
                     type="button"
                     className="bouton"
-                    style={{ flex: 1, border: '2px solid var(--bordure)', background: 'var(--blanc)', color: 'var(--texte)', fontWeight: 700, fontSize: 16 }}
+                    style={{ flex: 1, border: '1px solid var(--bordure)', background: 'var(--blanc)', color: 'var(--texte)', fontWeight: 600, fontSize: 16 }}
                     onClick={() => void repondre(p.id, 'refusee')}
                   >
                     Je ne peux pas

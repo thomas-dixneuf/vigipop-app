@@ -5,7 +5,7 @@ import Icone from '../components/Icone.tsx'
 import Logo from '../components/Logo.tsx'
 import { useAppState } from '../state/AppState.tsx'
 
-const lienClair = { color: 'var(--cyan)', fontSize: 15, fontWeight: 700, minHeight: 44, display: 'flex', alignItems: 'center' } as const
+const lienClair = { color: 'var(--bleu-clair)', fontSize: 15, fontWeight: 400, minHeight: 44, display: 'flex', alignItems: 'center', textUnderlineOffset: 4, textDecorationColor: 'rgba(178, 216, 222, 0.45)' } as const
 
 export default function Lancement() {
   const navigate = useNavigate()
@@ -23,10 +23,10 @@ export default function Lancement() {
 
       {compteEfface && !utilisateur && (
         // Compte effacé après 3 ans sans ouverture de l'app et deux rappels (RGPD, migration 0016)
-        <section aria-labelledby="titre-compte-efface" style={{ width: '100%', background: 'var(--blanc)', color: 'var(--texte)', borderRadius: 16, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <strong id="titre-compte-efface" style={{ fontSize: 17, color: 'var(--bleu-nuit)' }}>
+        <section aria-labelledby="titre-compte-efface" style={{ width: '100%', background: 'var(--blanc)', color: 'var(--texte)', borderRadius: 16, padding: '20px 20px 16px', display: 'flex', flexDirection: 'column', gap: 10, boxShadow: '0 24px 60px -24px rgba(4, 24, 36, 0.6)' }}>
+          <h2 id="titre-compte-efface" style={{ fontSize: 21 }}>
             Votre compte a été effacé
-          </strong>
+          </h2>
           <span style={{ fontSize: 14, lineHeight: 1.4 }}>
             L'app n'avait pas été ouverte depuis 3 ans. Après deux rappels, votre compte a été effacé comme le prévoit notre
             politique de confidentialité (RGPD). En cas de crise, vous pouvez toujours demander de l'aide <strong>sans compte</strong>.
@@ -41,12 +41,12 @@ export default function Lancement() {
       )}
 
       {urgenceSansCompte ? (
-        <section role="alert" style={{ width: '100%', background: 'var(--blanc)', color: 'var(--texte)', borderRadius: 16, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, fontWeight: 800, color: 'var(--urgence)', textTransform: 'uppercase', letterSpacing: 0.8 }}>
+        <section role="alert" style={{ width: '100%', background: 'var(--blanc)', color: 'var(--texte)', borderRadius: 16, padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: 8, borderLeft: '4px solid var(--urgence)' }}>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 600, color: 'var(--urgence)' }}>
             <Icone nom="alerte" taille={16} epaisseur={2.4} />
             Mode crise activé par la mairie
           </span>
-          <span style={{ fontSize: 17, fontWeight: 800, color: 'var(--bleu-nuit)' }}>{alerte?.titre}</span>
+          <span className="titre" style={{ fontSize: 21, lineHeight: 1.2 }}>{alerte?.titre}</span>
           <span style={{ fontSize: 14, lineHeight: 1.4 }}>
             Vous pouvez demander de l'aide <strong>sans créer de compte</strong>.
           </span>
@@ -55,12 +55,12 @@ export default function Lancement() {
         // Dès la première ouverture : refusable, et jamais un passage obligé (le 112 reste en dessous)
         <section
           aria-labelledby="titre-geoloc"
-          style={{ width: '100%', background: 'var(--blanc)', color: 'var(--texte)', borderRadius: 16, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 8 }}
+          style={{ width: '100%', background: 'var(--blanc)', color: 'var(--texte)', borderRadius: 16, padding: '20px 20px 16px', display: 'flex', flexDirection: 'column', gap: 10, boxShadow: '0 24px 60px -24px rgba(4, 24, 36, 0.6)' }}
         >
-          <strong id="titre-geoloc" style={{ fontSize: 17, color: 'var(--bleu-nuit)', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Icone nom="pin" taille={18} /> Autoriser la localisation ?
-          </strong>
-          <span style={{ fontSize: 14, lineHeight: 1.4 }}>
+          <h2 id="titre-geoloc" style={{ fontSize: 21, lineHeight: 1.2 }}>
+            Voir les secours de la ville où vous êtes ?
+          </h2>
+          <span style={{ fontSize: 14, lineHeight: 1.55, color: 'var(--texte-doux)' }}>
             Vigipop vous montre les lieux d'accueil et les alertes de la commune où vous êtes, même en visite. Votre position sert
             seulement à trouver la commune : elle n'est jamais enregistrée.
           </span>
@@ -72,7 +72,7 @@ export default function Lancement() {
           </button>
         </section>
       ) : (
-        <p style={{ textAlign: 'center', fontSize: 17, lineHeight: 1.5, color: 'var(--bleu-voile)', maxWidth: 300 }}>
+        <p className="titre" style={{ textAlign: 'center', fontSize: 24, fontWeight: 400, lineHeight: 1.35, color: 'var(--blanc)', maxWidth: 320 }}>
           Signaler sa situation, trouver de l'aide, aider ses voisins.
         </p>
       )}
@@ -124,7 +124,7 @@ export default function Lancement() {
         {/* Ordinateur ou Android ouvert dans Chrome / Edge : l'app s'installe comme un logiciel (pas en accès d'urgence) */}
         {!urgenceSansCompte && <BoutonInstallerApp style={{ ...lienClair, background: 'none', border: 'none', justifyContent: 'center' }} />}
         {/* Le 112 reste joignable même sans compte et sans crise déclarée */}
-        <a href="tel:112" style={{ ...lienClair, color: 'var(--blanc)', fontWeight: 400, fontSize: 14 }}>
+        <a href="tel:112" style={{ ...lienClair, color: 'var(--blanc)', fontSize: 14, textDecoration: 'none', marginTop: 4 }}>
           Danger immédiat ?&nbsp;<strong style={{ color: 'var(--consigne)' }}>Appelez le 112</strong>
         </a>
         {!utilisateur && <BoutonDemo sombre />}

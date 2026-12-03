@@ -2,6 +2,12 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { HashRouter } from 'react-router-dom'
 import { registerSW } from 'virtual:pwa-register'
+// Polices embarquées (hors ligne) : Open Sans pour le texte, Source Serif 4 pour les titres
+import '@fontsource/open-sans/latin-400.css'
+import '@fontsource/open-sans/latin-600.css'
+import '@fontsource/open-sans/latin-700.css'
+import '@fontsource/source-serif-4/latin-400.css'
+import '@fontsource/source-serif-4/latin-600.css'
 import './index.css'
 // Garde l'invitation « Installer l'app » du navigateur dès le démarrage
 import './outils/installation.ts'

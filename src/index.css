@@ -1,36 +1,49 @@
 /* Charte Vigipop : couleurs du logo + accents réservés à l'urgence */
 :root {
+  /* Couleurs du logo (inchangées) */
   --bleu-nuit: #0e3a52;
-  --bleu: #1b5b7a;
   --cyan: #86ddff;
   --bleu-clair: #b2d8de;
-  --bleu-voile: #e6f2f5;
-  --fond: #f3f7f8;
-  --bordure: #d3e2e7;
-  --texte: #0f2a38;
-  --texte-doux: #4b6371;
+  /* Bleu pétrole : la couleur qui fait agir (boutons, liens) */
+  --bleu: #1b5b7a;
+  --bleu-fonce: #154a64;
+  /* Surfaces : beaucoup de blanc, des voiles très légers de la charte */
+  --bleu-voile: #eef6f8;
+  --fond: #fbfcfc;
   --blanc: #ffffff;
+  --bordure: #dfe8ec;
+  --filet: #ebf1f3;
+  --texte: #10293a;
+  --texte-doux: #536a77;
   /* L'orange est réservé aux gestes urgents, l'ambre aux consignes de crise */
   --urgence: #c2410c;
   --urgence-fonce: #9a3412;
-  --urgence-pale: #ffe4d6;
+  --urgence-pale: #ffe8dc;
   --danger: #b42318;
   --consigne: #ffd166;
 
-  --rayon: 16px;
-  font-family: 'Open Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --police: 'Open Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --police-titre: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --rayon: 14px;
+  --ombre: 0 1px 2px rgba(14, 58, 82, 0.04), 0 8px 24px -12px rgba(14, 58, 82, 0.12);
+  font-family: var(--police);
   color: var(--texte);
   background: var(--bleu-nuit);
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
+  font-feature-settings: 'kern', 'liga';
 }
 
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100dvh; }
-button, input { font: inherit; color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
+input, select, textarea { border-radius: 10px; }
 button { cursor: pointer; }
 a { color: var(--bleu); }
 h1, h2, p { margin: 0; }
+/* Titres : une police à empattement, posée et lisible, plutôt que du gras partout */
+h1, h2, .titre { font-family: var(--police-titre); font-weight: 600; color: var(--bleu-nuit); letter-spacing: -0.01em; }
+.surtitre { font-size: 13px; font-weight: 600; color: var(--bleu); }
 
 /* Cadre « téléphone » : plein écran sur mobile, centré sur ordinateur */
 .ecran {
@@ -41,38 +54,53 @@ h1, h2, p { margin: 0; }
   flex-direction: column;
   background: var(--fond);
 }
-.ecran--sombre { background: var(--bleu-nuit); color: var(--blanc); }
+.ecran--sombre {
+  color: var(--blanc);
+  /* Voiles de la charte derrière le logo, comme sur le site */
+  background:
+    radial-gradient(60% 40% at 85% 0%, rgba(134, 221, 255, 0.16), transparent 70%),
+    radial-gradient(50% 35% at 0% 100%, rgba(178, 216, 222, 0.12), transparent 70%),
+    var(--bleu-nuit);
+}
 
 .contenu {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 0 20px 20px;
+  gap: 16px;
+  padding: 4px 20px 28px;
 }
 
 .titre-section {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--texte-doux);
-  text-transform: uppercase;
-  letter-spacing: 0.6px;
+  font-family: var(--police-titre);
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--bleu-nuit);
+  margin-top: 6px;
 }
 .texte-doux { font-size: 13px; color: var(--texte-doux); }
 
 .carte {
   background: var(--blanc);
   border: 1px solid var(--bordure);
-  border-radius: 14px;
-  padding: 12px;
+  border-radius: var(--rayon);
+  padding: 14px 16px;
 }
 
+/* Liste groupée : une seule surface, des filets entre les lignes (plutôt que des cartes identiques) */
+.liste { background: var(--blanc); border: 1px solid var(--bordure); border-radius: var(--rayon); display: flex; flex-direction: column; overflow: hidden; }
+.liste > * + * { border-top: 1px solid var(--filet); }
+.ligne { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; min-height: 56px; text-decoration: none; color: var(--texte); }
+.ligne strong { font-weight: 600; color: var(--bleu-nuit); }
+.ligne .chevron { color: var(--texte-doux); flex-shrink: 0; }
+
 .bouton {
-  min-height: 56px;
-  border-radius: var(--rayon);
+  min-height: 54px;
+  border-radius: 12px;
   border: none;
-  font-size: 17px;
-  font-weight: 800;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.005em;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -81,28 +109,30 @@ h1, h2, p { margin: 0; }
   padding: 0 16px;
 }
 .bouton--principal { background: var(--bleu); color: var(--blanc); }
-.bouton--clair { background: var(--bleu-clair); color: var(--bleu-nuit); }
+.bouton--clair { background: var(--bleu-voile); color: var(--bleu-nuit); }
+.ecran--sombre .bouton--clair { background: var(--blanc); }
 .bouton--urgence { background: var(--urgence); color: var(--blanc); }
-.bouton--contour { background: var(--blanc); color: var(--bleu); border: 2px solid var(--bleu); }
+.bouton--contour { background: var(--blanc); color: var(--bleu); border: 1px solid var(--bleu); }
 .bouton:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .puce {
   min-height: 48px;
-  border-radius: 12px;
+  border-radius: 10px;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   padding: 0 14px;
   text-align: left;
   background: var(--blanc);
-  border: 2px solid var(--bordure);
+  border: 1px solid var(--bordure);
   color: var(--texte);
 }
-.puce[aria-pressed='true'] { background: var(--bleu); border-color: var(--bleu); color: var(--blanc); }
+/* Choisi : voile bleu et bord pétrole, plus calme qu'un aplat plein */
+.puce[aria-pressed='true'] { background: var(--bleu-voile); border-color: var(--bleu); color: var(--bleu-nuit); box-shadow: inset 0 0 0 1px var(--bleu); }
 
 :focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .bouton, .puce { transition: transform 0.08s ease; }
+  .bouton, .puce { transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease; }
   .bouton:active, .puce:active { transform: scale(0.98); }
 }
 
@@ -110,5 +140,7 @@ h1, h2, p { margin: 0; }
 .cadre-telephone .ecran { min-height: 100%; }
 
 /* Carte : mes trajets (hébergement, mission, personne aidée), au-dessus des lieux de la mairie */
-.puce--trajet { display: inline-flex; align-items: center; gap: 6px; border-color: var(--bleu-nuit); color: var(--bleu-nuit); font-weight: 800; }
-.puce--trajet[aria-pressed='true'] { background: var(--bleu-nuit); border-color: var(--bleu-nuit); color: var(--blanc); }
+.puce--trajet { display: inline-flex; align-items: center; gap: 6px; border-color: var(--bleu-nuit); color: var(--bleu-nuit); font-weight: 600; }
+.puce--trajet[aria-pressed='true'] { background: var(--bleu-nuit); border-color: var(--bleu-nuit); color: var(--blanc); box-shadow: none; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

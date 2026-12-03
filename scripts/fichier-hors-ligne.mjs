@@ -41,7 +41,7 @@ html = html.replace(scripts[0][0], '')
 html = html.replace('</body>', () => `<script type="module">${code}</script>\n  </body>`)
 // Pas de manifeste ni de service worker : ils ne fonctionnent pas depuis un fichier local
 html = html.replace(/<link rel="manifest"[^>]*>/, '').replace(/<script id="vite-plugin-pwa:register-sw"[^>]*><\/script>/, '')
-html = html.replace(/href="\.\/(favicon\.png|icon-192\.png)"/g, (_, f) => `href="${enDonnees(f)}"`)
+html = html.replace(/href="\.\/(favicon\.png|icon-192\.png|apple-touch-icon\.png)"/g, (_, f) => `href="${enDonnees(f)}"`)
 
 writeFileSync(sortie, html)
 console.log(`${sortie} : ${(Buffer.byteLength(html) / 1024 / 1024).toFixed(1)} Mo`)

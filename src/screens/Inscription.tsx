@@ -44,7 +44,7 @@ export default function Inscription() {
   return (
     <div className="ecran">
       <EnTeteRetour retour="/">
-        <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--bleu-nuit)' }}>Créer mon compte</h1>
+        <h1 style={{ fontSize: 25 }}>Créer mon compte</h1>
         <span className="texte-doux">1 minute · sans mot de passe</span>
       </EnTeteRetour>
 
@@ -79,7 +79,7 @@ export default function Inscription() {
         </label>
 
         {erreur && (
-          <p role="alert" style={{ color: 'var(--danger)', fontSize: 14, fontWeight: 700 }}>
+          <p role="alert" style={{ color: 'var(--danger)', fontSize: 14, fontWeight: 600 }}>
             {erreur}
           </p>
         )}
@@ -92,7 +92,7 @@ export default function Inscription() {
         </span>
         <p style={{ textAlign: 'center', fontSize: 15 }}>
           Déjà un compte ?{' '}
-          <Link to="/connexion" style={{ fontWeight: 800 }}>
+          <Link to="/connexion" style={{ fontWeight: 600 }}>
             Se connecter
           </Link>
         </p>

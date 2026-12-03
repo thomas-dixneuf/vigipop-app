@@ -17,9 +17,11 @@ export default function BarreNav() {
         bottom: 0,
         display: 'flex',
         justifyContent: 'space-around',
-        padding: '10px 12px calc(14px + env(safe-area-inset-bottom))',
-        background: 'var(--blanc)',
-        borderTop: '1px solid var(--bordure)',
+        padding: '8px 12px calc(12px + env(safe-area-inset-bottom))',
+        background: 'rgba(255, 255, 255, 0.92)',
+        WebkitBackdropFilter: 'blur(16px) saturate(1.4)',
+        backdropFilter: 'blur(16px) saturate(1.4)',
+        borderTop: '1px solid var(--filet)',
       }}
     >
       {onglets.map((o) => (
@@ -35,7 +37,8 @@ export default function BarreNav() {
             flexDirection: 'column',
             alignItems: 'center',
             gap: 4,
-            fontSize: 12,
+            fontSize: 11.5,
+            letterSpacing: 0.1,
             minWidth: 64,
             minHeight: 44,
           })}

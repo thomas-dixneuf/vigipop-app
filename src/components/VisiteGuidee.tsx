@@ -101,15 +101,15 @@ export default function VisiteGuidee() {
           boxShadow: '0 8px 24px rgba(15,42,56,0.35)',
         }}
       >
-        <span style={{ fontSize: 12, fontWeight: 800, color: 'var(--cyan)', textTransform: 'uppercase', letterSpacing: 0.8 }}>
+        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--cyan)' }}>
           Visite guidée · {index + 1} / {etapes.length}
         </span>
-        <h2 id="visite-titre" style={{ fontSize: 19, fontWeight: 800, lineHeight: 1.25 }}>
+        <h2 id="visite-titre" style={{ fontSize: 19, fontWeight: 600, lineHeight: 1.25 }}>
           {etape.titre}
         </h2>
         <p style={{ fontSize: 15, lineHeight: 1.5, color: 'var(--bleu-voile)' }}>{etape.texte}</p>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 4 }}>
-          <button type="button" onClick={terminerVisite} style={{ background: 'none', border: 'none', color: 'var(--bleu-clair)', fontSize: 15, fontWeight: 700, minHeight: 44, padding: 0 }}>
+          <button type="button" onClick={terminerVisite} style={{ background: 'none', border: 'none', color: 'var(--bleu-clair)', fontSize: 15, fontWeight: 600, minHeight: 44, padding: 0 }}>
             Passer
           </button>
           <button

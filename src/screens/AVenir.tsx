@@ -16,10 +16,10 @@ export default function AVenir({ titre, onglet }: { titre: string; onglet?: 'car
             <Icone nom="retour" taille={20} epaisseur={2.4} />
           </Link>
         )}
-        <h1 style={{ fontSize: 21, fontWeight: 800, color: 'var(--bleu-nuit)' }}>{titre}</h1>
+        <h1 style={{ fontSize: 25 }}>{titre}</h1>
       </header>
       <main className="contenu" style={{ justifyContent: 'center', alignItems: 'center', textAlign: 'center' }}>
-        <p style={{ fontSize: 16, fontWeight: 700, color: 'var(--bleu-nuit)' }}>Bientôt disponible</p>
+        <p style={{ fontSize: 16, fontWeight: 600, color: 'var(--bleu-nuit)' }}>Bientôt disponible</p>
         <p className="texte-doux" style={{ maxWidth: 280 }}>Cet écran arrive dans une prochaine version du prototype.</p>
       </main>
       {onglet && <BarreNav />}

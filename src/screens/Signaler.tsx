@@ -91,13 +91,13 @@ export default function Signaler() {
   return (
     <div className="ecran">
       <EnTeteRetour retour="/accueil">
-        <h1 style={{ fontSize: 21, fontWeight: 800, color: 'var(--bleu-nuit)' }}>{enCours ? 'Mettre à jour ma situation' : "J'ai besoin d'aide"}</h1>
+        <h1 style={{ fontSize: 25 }}>{enCours ? 'Mettre à jour ma situation' : "J'ai besoin d'aide"}</h1>
         <span className="texte-doux">3 questions · transmis à la cellule de crise de {commune}</span>
       </EnTeteRetour>
 
       <main className="contenu" style={{ gap: 18, paddingTop: 10 }}>
         <section style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <h2 style={{ fontSize: 15, fontWeight: 800, color: 'var(--bleu-nuit)' }}>1. Ma situation</h2>
+          <h2 style={{ fontSize: 19 }}>1. Ma situation</h2>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
             {situations.map((s) => (
               <button key={s.id} type="button" className="puce" aria-pressed={situation === s.id} onClick={() => setSituation(s.id)}>
@@ -108,7 +108,7 @@ export default function Signaler() {
           {situation === 'blesse' && (
             <a
               href="tel:112"
-              style={{ textDecoration: 'none', background: 'var(--danger)', color: 'var(--blanc)', borderRadius: 12, padding: '12px', fontSize: 15, fontWeight: 700 }}
+              style={{ textDecoration: 'none', background: 'var(--danger)', color: 'var(--blanc)', borderRadius: 12, padding: '12px', fontSize: 15, fontWeight: 600 }}
             >
               Blessé(e) : appelez d'abord le 112 →
             </a>
@@ -116,7 +116,7 @@ export default function Signaler() {
         </section>
 
         <section style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <h2 style={{ fontSize: 15, fontWeight: 800, color: 'var(--bleu-nuit)' }}>2. Ma position</h2>
+          <h2 style={{ fontSize: 19 }}>2. Ma position</h2>
           <div className="carte" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <span style={{ color: 'var(--bleu)' }}>
               <Icone nom="pin" taille={28} />
@@ -148,7 +148,7 @@ export default function Signaler() {
         </section>
 
         <section style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <h2 style={{ fontSize: 15, fontWeight: 800, color: 'var(--bleu-nuit)' }}>
+          <h2 style={{ fontSize: 19 }}>
             3. Mes besoins <span style={{ fontWeight: 400, color: 'var(--texte-doux)', fontSize: 13 }}>(plusieurs choix)</span>
           </h2>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
@@ -164,7 +164,7 @@ export default function Signaler() {
               <button type="button" aria-label="Retirer une personne" onClick={() => setPersonnes((n) => Math.max(1, n - 1))} style={compteur}>
                 −
               </button>
-              <span aria-live="polite" style={{ width: 32, textAlign: 'center', fontSize: 18, fontWeight: 800 }}>
+              <span aria-live="polite" style={{ width: 32, textAlign: 'center', fontSize: 18, fontWeight: 600 }}>
                 {personnes}
               </span>
               <button type="button" aria-label="Ajouter une personne" onClick={() => setPersonnes((n) => Math.min(20, n + 1))} style={compteur}>
@@ -179,7 +179,7 @@ export default function Signaler() {
         </section>
 
         <section style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <h2 style={{ fontSize: 15, fontWeight: 800, color: 'var(--bleu-nuit)' }}>
+          <h2 style={{ fontSize: 19 }}>
             4. Pour que la mairie vous rappelle{' '}
             {!utilisateur && <span style={{ fontWeight: 400, color: 'var(--texte-doux)', fontSize: 13 }}>(fortement conseillé)</span>}
           </h2>

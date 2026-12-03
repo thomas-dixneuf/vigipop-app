@@ -24,7 +24,6 @@ export default function AccueilVeille() {
     { faite: etatAlertes() === 'granted', texte: 'Activez les alertes sur ce téléphone', lien: '/notifications' },
   ]
   const faites = etapes.filter((e) => e.faite).length
-  const preparation = Math.round((faites / etapes.length) * 100)
   const prochaine = etapes.find((e) => !e.faite)
 
   return (
@@ -54,80 +53,100 @@ export default function AccueilVeille() {
         <BandeauVille proposer />
 
         {communeNonPartenaire ? (
-          <section data-visite="alerte" role="status" style={{ display: 'flex', alignItems: 'center', gap: 12, background: 'var(--bleu-voile)', borderRadius: 16, padding: '14px 16px' }}>
-            <span style={{ width: 40, height: 40, flexShrink: 0, borderRadius: 20, background: 'var(--blanc)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--bleu)' }}>
-              <Icone nom="bouclier" />
+          <section data-visite="alerte" role="status" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 15, fontWeight: 600, color: 'var(--bleu-nuit)' }}>
+              <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: 4, background: 'var(--texte-doux)' }} />
+              {communeNonPartenaire} n'utilise pas encore Vigipop
             </span>
-            <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-              <span style={{ fontSize: 16, fontWeight: 800, color: 'var(--bleu-nuit)' }}>{communeNonPartenaire} n'utilise pas encore Vigipop</span>
-              <span className="texte-doux" style={{ lineHeight: 1.4 }}>
-                Vous pouvez déjà préparer votre foyer et dire ce que vous pourriez offrir. Les lieux d'accueil s'afficheront ici dès que votre mairie
-                rejoindra Vigipop.
-              </span>
+            <span className="texte-doux" style={{ lineHeight: 1.5, paddingLeft: 16 }}>
+              Vous pouvez déjà préparer votre foyer et dire ce que vous pourriez offrir. Les lieux d'accueil s'afficheront ici dès que votre mairie
+              rejoindra Vigipop.
             </span>
           </section>
         ) : (
-          <section data-visite="alerte" style={{ display: 'flex', alignItems: 'center', gap: 12, background: 'var(--bleu-voile)', borderRadius: 16, padding: '14px 16px' }}>
-            <span style={{ width: 40, height: 40, borderRadius: 20, background: 'var(--blanc)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--bleu)' }}>
-              <Icone nom="bouclier" />
-            </span>
-            <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-              <span style={{ fontSize: 16, fontWeight: 800, color: 'var(--bleu-nuit)' }}>Aucune alerte en cours</span>
-              <span className="texte-doux">
-                {communeVisitee ? `La mairie de ${communeVisitee.nom} vous préviendra ici en cas de crise` : 'Votre mairie vous préviendra ici en cas de crise'}
-              </span>
+          <section data-visite="alerte" role="status" style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
+            <span aria-hidden="true" style={{ width: 8, height: 8, flexShrink: 0, borderRadius: 4, background: '#2f9e6e', transform: 'translateY(-1px)' }} />
+            <span className="texte-doux" style={{ fontSize: 14, lineHeight: 1.5 }}>
+              <strong style={{ color: 'var(--bleu-nuit)', fontWeight: 600 }}>Aucune alerte en cours.</strong>{' '}
+              {communeVisitee ? `La mairie de ${communeVisitee.nom} vous préviendra ici en cas de crise.` : 'Votre mairie vous préviendra ici en cas de crise.'}
             </span>
           </section>
         )}
 
-        <Link
-          to={prochaine?.lien ?? '/aider'}
-          data-visite="preparation"
-          style={{ textDecoration: 'none', color: 'var(--blanc)', background: 'var(--bleu)', borderRadius: 20, padding: 18, display: 'flex', flexDirection: 'column', gap: 10 }}
-        >
-          <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-            <span style={{ fontSize: 18, fontWeight: 800 }}>Ma préparation</span>
-            <span style={{ fontSize: 22, fontWeight: 800, color: 'var(--cyan)' }}>{preparation} %</span>
-          </span>
-          <span
-            role="progressbar"
-            aria-label="Ma préparation"
-            aria-valuenow={preparation}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            style={{ display: 'block', height: 8, borderRadius: 4, background: 'var(--bleu-nuit)', overflow: 'hidden' }}
-          >
-            <span style={{ display: 'block', width: `${preparation}%`, height: 8, background: 'var(--cyan)' }} />
-          </span>
-          <span style={{ fontSize: 14, color: 'var(--bleu-voile)', lineHeight: 1.4 }}>
-            {prochaine ? `Prochaine étape (${faites}/${etapes.length}) : ${prochaine.texte.toLowerCase()} →` : 'Vous êtes prêt(e). Vous pouvez modifier vos offres à tout moment →'}
-          </span>
-        </Link>
+        {/* Préparation : trois gestes simples, cochés au fur et à mesure (pas de jauge en pourcentage) */}
+        <section data-visite="preparation" aria-labelledby="titre-preparation" className="carte" style={{ padding: '18px 16px 8px', boxShadow: 'var(--ombre)' }}>
+          <h2 id="titre-preparation" style={{ fontSize: 20, margin: '0 0 6px' }}>
+            {prochaine ? 'Se préparer, en trois gestes' : 'Vous êtes prêt(e)'}
+          </h2>
+          <ol style={{ listStyle: 'none', margin: 0, padding: 0 }} aria-label={`${faites} sur ${etapes.length} faits`}>
+            {etapes.map((e, i) => {
+              const suivante = e === prochaine
+              const contenu = (
+                <>
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      width: 26,
+                      height: 26,
+                      flexShrink: 0,
+                      borderRadius: 13,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontSize: 13,
+                      fontWeight: 600,
+                      background: e.faite ? 'var(--bleu-nuit)' : suivante ? 'var(--cyan)' : 'transparent',
+                      border: e.faite || suivante ? 'none' : '1px solid var(--bordure)',
+                      color: e.faite ? 'var(--blanc)' : 'var(--bleu-nuit)',
+                    }}
+                  >
+                    {e.faite ? <Icone nom="valide" taille={14} epaisseur={3} /> : i + 1}
+                  </span>
+                  <span style={{ flex: 1, fontSize: 15, lineHeight: 1.4, color: e.faite ? 'var(--texte-doux)' : 'var(--texte)', fontWeight: suivante ? 600 : 400 }}>
+                    {e.texte}
+                    {e.faite && <span className="sr-only"> (fait)</span>}
+                  </span>
+                  {!e.faite && <Icone nom="chevron" taille={18} couleur="var(--texte-doux)" />}
+                </>
+              )
+              return (
+                <li key={e.lien} style={{ borderTop: i ? '1px solid var(--filet)' : 'none' }}>
+                  {e.faite ? (
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 12, minHeight: 52 }}>{contenu}</span>
+                  ) : (
+                    <Link to={e.lien} style={{ display: 'flex', alignItems: 'center', gap: 12, minHeight: 52, textDecoration: 'none' }}>
+                      {contenu}
+                    </Link>
+                  )}
+                </li>
+              )
+            })}
+          </ol>
+          {!prochaine && (
+            <Link to="/aider" className="texte-doux" style={{ display: 'flex', alignItems: 'center', minHeight: 44 }}>
+              Modifier ce que je peux offrir
+            </Link>
+          )}
+        </section>
 
         {risquesCommune.length > 0 && (
-          <section style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <section style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
             <h2 className="titre-section">{communeVisitee ? `Les risques à ${communeVisitee.nom}` : 'Les risques de ma commune'}</h2>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              {risquesCommune.map((r) => (
-                <span
-                  key={r}
-                  style={{ minHeight: 44, padding: '0 14px', borderRadius: 22, background: 'var(--blanc)', border: '1px solid var(--bordure)', color: 'var(--bleu-nuit)', fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center' }}
-                >
-                  {r}
-                </span>
-              ))}
-            </div>
+            <p style={{ fontSize: 15, lineHeight: 1.6, color: 'var(--texte)' }}>{risquesCommune.join(' · ')}</p>
           </section>
         )}
 
         {lieuxAccueil.length > 0 && (
-          <section style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <h2 className="titre-section">Lieux d'accueil prévus</h2>
-            <div style={{ display: 'flex', gap: 10 }}>
+            <div className="liste">
               {lieuxAccueil.map((l) => (
-                <Link key={l.id} to="/carte" className="carte" style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2, textDecoration: 'none', color: 'var(--texte)' }}>
-                  <span style={{ fontSize: 15, fontWeight: 700 }}>{l.nom}</span>
-                  <span className="texte-doux">{l.adresse || l.distance}</span>
+                <Link key={l.id} to="/carte" className="ligne">
+                  <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                    <strong>{l.nom}</strong>
+                    <span className="texte-doux">{l.adresse || l.distance}</span>
+                  </span>
+                  <span className="chevron"><Icone nom="chevron" taille={18} /></span>
                 </Link>
               ))}
             </div>
@@ -138,12 +157,12 @@ export default function AccueilVeille() {
         <a
           href="tel:112"
           data-visite="signaler"
-          className="carte"
-          style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 12, color: 'var(--texte)', fontSize: 14, lineHeight: 1.4 }}
+          style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 12, color: 'var(--texte-doux)', fontSize: 14, lineHeight: 1.45, minHeight: 44, padding: '4px 2px' }}
         >
-          <Icone nom="telephone" couleur="var(--danger)" epaisseur={2} />
+          <Icone nom="telephone" couleur="var(--danger)" epaisseur={1.8} />
           <span>
-            {communeNonPartenaire ? 'Vigipop ne couvre pas encore votre commune.' : `Pas de crise en cours ${communeVisitee ? 'ici' : 'sur votre commune'}.`} <strong style={{ color: 'var(--danger)' }}>En cas d'urgence, appelez le 112.</strong>
+            {communeNonPartenaire ? 'Vigipop ne couvre pas encore votre commune.' : `Pas de crise en cours ${communeVisitee ? 'ici' : 'sur votre commune'}.`} En cas d'urgence, appelez le{' '}
+            <strong style={{ color: 'var(--danger)', fontWeight: 700 }}>112</strong>.
           </span>
         </a>
 

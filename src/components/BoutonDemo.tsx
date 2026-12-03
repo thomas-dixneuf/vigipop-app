@@ -19,7 +19,7 @@ export default function BoutonDemo({ sombre = false }: { sombre?: boolean }) {
         background: 'transparent',
         color: sombre ? 'var(--bleu-clair)' : 'var(--texte-doux)',
         fontSize: 13,
-        fontWeight: 700,
+        fontWeight: 600,
       }}
     >
       Démo : {mode === 'veille' ? 'simuler une crise déclenchée par la mairie' : 'revenir en mode veille'}
