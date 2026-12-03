@@ -6,6 +6,7 @@ import BoutonDemo from '../components/BoutonDemo.tsx'
 import EnTete from '../components/EnTete.tsx'
 import HebergementTrouve from '../components/HebergementTrouve.tsx'
 import Icone from '../components/Icone.tsx'
+import { Pulsation } from '../components/Ondes.tsx'
 import PropositionHebergement from '../components/PropositionHebergement.tsx'
 import SollicitationEntraide from '../components/SollicitationEntraide.tsx'
 import AidantsTrouves from '../components/AidantsTrouves.tsx'
@@ -44,7 +45,7 @@ export default function AccueilCrise() {
         <section role="alert" style={{ background: 'var(--bleu-nuit)', color: 'var(--blanc)', borderRadius: 14, borderLeft: '4px solid var(--consigne)', padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: 8, boxShadow: 'var(--ombre)' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 600, color: 'var(--consigne)' }}>
-              <Icone nom="alerte" taille={16} epaisseur={2.4} />
+              <Pulsation couleur="var(--consigne)" taille={20} />
               Message de votre mairie
             </span>
             <span style={{ fontSize: 13, color: 'var(--bleu-clair)' }}>{alerte?.heure}</span>

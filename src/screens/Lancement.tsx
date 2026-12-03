@@ -3,6 +3,7 @@ import BoutonDemo from '../components/BoutonDemo.tsx'
 import BoutonInstallerApp from '../components/BoutonInstallerApp.tsx'
 import Icone from '../components/Icone.tsx'
 import Logo from '../components/Logo.tsx'
+import Ondes from '../components/Ondes.tsx'
 import { useAppState } from '../state/AppState.tsx'
 
 const lienClair = { color: 'var(--bleu-clair)', fontSize: 15, fontWeight: 400, minHeight: 44, display: 'flex', alignItems: 'center', textUnderlineOffset: 4, textDecorationColor: 'rgba(178, 216, 222, 0.45)' } as const
@@ -13,13 +14,20 @@ export default function Lancement() {
   // Sans compte, seul le mode crise ouvre l'app (accès d'urgence)
   const urgenceSansCompte = !utilisateur && mode === 'crise'
   const propositionGeoloc = !urgenceSansCompte && !geoloc && !geolocProposee
+  const compact = urgenceSansCompte || propositionGeoloc
+  const haut = compact ? 32 : 96
+  const tailleLogo = compact ? 160 : 280
 
   return (
     <div
       className="ecran ecran--sombre"
-      style={{ alignItems: 'center', justifyContent: 'space-between', padding: `${urgenceSansCompte || propositionGeoloc ? 32 : 96}px 28px 32px`, gap: 24 }}
+      style={{ position: 'relative', overflow: 'hidden', alignItems: 'center', justifyContent: 'space-between', padding: `${haut}px 28px 32px`, gap: 24 }}
     >
-      <Logo taille={urgenceSansCompte || propositionGeoloc ? 160 : 280} slogan />
+      {/* Les ondes partent du logo ; pas en accès d'urgence (écran plein et lisible) */}
+      {!urgenceSansCompte && <Ondes x="50%" y={`${haut + tailleLogo / 2}px`} nombre={16} ecart={compact ? 26 : 32} />}
+      <div style={{ position: 'relative' }}>
+        <Logo taille={tailleLogo} slogan />
+      </div>
 
       {compteEfface && !utilisateur && (
         // Compte effacé après 3 ans sans ouverture de l'app et deux rappels (RGPD, migration 0016)

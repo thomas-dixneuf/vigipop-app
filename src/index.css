@@ -110,7 +110,7 @@ h1, h2, .titre { font-family: var(--police-titre); font-weight: 600; color: var(
 }
 .bouton--principal { background: var(--bleu); color: var(--blanc); }
 .bouton--clair { background: var(--bleu-voile); color: var(--bleu-nuit); }
-.ecran--sombre .bouton--clair { background: var(--blanc); }
+
 .bouton--urgence { background: var(--urgence); color: var(--blanc); }
 .bouton--contour { background: var(--blanc); color: var(--bleu); border: 1px solid var(--bleu); }
 .bouton:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -144,3 +144,18 @@ h1, h2, .titre { font-family: var(--police-titre); font-weight: 600; color: var(
 .puce--trajet[aria-pressed='true'] { background: var(--bleu-nuit); border-color: var(--bleu-nuit); color: var(--blanc); box-shadow: none; }
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Identité « Ondes » : la pulsation respire lentement (jamais si l'utilisateur limite les animations) */
+@media (prefers-reduced-motion: no-preference) {
+  .pulsation circle + circle { animation: pulsation 2.4s ease-in-out infinite; }
+  .pulsation circle + circle + circle { animation-delay: 0.4s; }
+}
+@keyframes pulsation { 50% { opacity: 0.1; } }
+
+.ecran--sombre > :not(.ondes) { position: relative; }
+.ecran--sombre .bouton--clair { background: var(--cyan); color: var(--bleu-nuit); }
+
+/* En-tête de marque (veille) : duo Brume & Pétrole, arc de coin, puis le contenu remonte sur le bandeau */
+.bandeau-marque { position: relative; overflow: hidden; background: var(--bleu-voile); padding-bottom: 44px; }
+.bandeau-marque > :not(.ondes) { position: relative; }
+.bandeau-marque + .contenu { margin-top: -30px; position: relative; }

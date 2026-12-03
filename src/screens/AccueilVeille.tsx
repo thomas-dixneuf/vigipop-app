@@ -6,6 +6,7 @@ import VisiteGuidee from '../components/VisiteGuidee.tsx'
 import { useAppState } from '../state/AppState.tsx'
 import EnTete from '../components/EnTete.tsx'
 import Icone from '../components/Icone.tsx'
+import { Pulsation } from '../components/Ondes.tsx'
 import { lieuxDemo, risques as risquesDemo } from '../data/fictif.ts'
 import { etatAlertes } from '../outils/alertes.ts'
 import { serveur } from '../services/serveur.ts'
@@ -29,7 +30,28 @@ export default function AccueilVeille() {
   return (
     <div className="ecran">
       {visiteAFaire && <VisiteGuidee />}
-      <EnTete />
+      <EnTete marque>
+        {communeNonPartenaire ? (
+          <section data-visite="alerte" role="status" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 15, fontWeight: 600, color: 'var(--bleu-nuit)' }}>
+              <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: 4, background: 'var(--bleu-clair)' }} />
+              {communeNonPartenaire} n'utilise pas encore Vigipop
+            </span>
+            <span className="texte-doux" style={{ lineHeight: 1.5, paddingLeft: 16 }}>
+              Vous pouvez déjà préparer votre foyer et dire ce que vous pourriez offrir. Les lieux d'accueil s'afficheront ici dès que votre mairie
+              rejoindra Vigipop.
+            </span>
+          </section>
+        ) : (
+          <section data-visite="alerte" role="status" style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+            <Pulsation couleur="#2f8a63" taille={20} />
+            <span className="texte-doux" style={{ fontSize: 14, lineHeight: 1.5 }}>
+              <strong style={{ color: 'var(--bleu-nuit)', fontWeight: 600 }}>Aucune alerte en cours.</strong>{' '}
+              {communeVisitee ? `La mairie de ${communeVisitee.nom} vous préviendra ici en cas de crise.` : 'Votre mairie vous préviendra ici en cas de crise.'}
+            </span>
+          </section>
+        )}
+      </EnTete>
       <main className="contenu">
         {apresCrise && (
           <section role="alert" className="carte" style={{ display: 'flex', flexDirection: 'column', gap: 10, borderColor: 'var(--bleu)', borderWidth: 2 }}>
@@ -47,29 +69,6 @@ export default function AccueilVeille() {
             <button type="button" className="bouton bouton--contour" onClick={() => repondreApresCrise(false)}>
               Non, tout va bien
             </button>
-          </section>
-        )}
-
-        <BandeauVille proposer />
-
-        {communeNonPartenaire ? (
-          <section data-visite="alerte" role="status" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-            <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 15, fontWeight: 600, color: 'var(--bleu-nuit)' }}>
-              <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: 4, background: 'var(--texte-doux)' }} />
-              {communeNonPartenaire} n'utilise pas encore Vigipop
-            </span>
-            <span className="texte-doux" style={{ lineHeight: 1.5, paddingLeft: 16 }}>
-              Vous pouvez déjà préparer votre foyer et dire ce que vous pourriez offrir. Les lieux d'accueil s'afficheront ici dès que votre mairie
-              rejoindra Vigipop.
-            </span>
-          </section>
-        ) : (
-          <section data-visite="alerte" role="status" style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
-            <span aria-hidden="true" style={{ width: 8, height: 8, flexShrink: 0, borderRadius: 4, background: '#2f9e6e', transform: 'translateY(-1px)' }} />
-            <span className="texte-doux" style={{ fontSize: 14, lineHeight: 1.5 }}>
-              <strong style={{ color: 'var(--bleu-nuit)', fontWeight: 600 }}>Aucune alerte en cours.</strong>{' '}
-              {communeVisitee ? `La mairie de ${communeVisitee.nom} vous préviendra ici en cas de crise.` : 'Votre mairie vous préviendra ici en cas de crise.'}
-            </span>
           </section>
         )}
 
@@ -128,6 +127,8 @@ export default function AccueilVeille() {
             </Link>
           )}
         </section>
+
+        <BandeauVille proposer />
 
         {risquesCommune.length > 0 && (
           <section style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>

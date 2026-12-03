@@ -2,17 +2,20 @@ import { Link } from 'react-router-dom'
 import { useAppState } from '../state/AppState.tsx'
 import Icone from './Icone.tsx'
 import Logo from './Logo.tsx'
+import { ArcDeCoin } from './Ondes.tsx'
+import type { ReactNode } from 'react'
 
-export default function EnTete() {
+// marque : bandeau bleu nuit avec les ondes (accueil en veille) ; children : ligne sous le nom de la commune
+export default function EnTete({ marque = false, children }: { marque?: boolean; children?: ReactNode }) {
   const { notifications, communeAffichee } = useAppState()
   const nonLues = notifications.filter((n) => !n.lue).length
-  return (
+  const entete = (
     <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: 'calc(18px + env(safe-area-inset-top)) 20px 14px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
         <Logo taille={40} />
         <div style={{ display: 'flex', flexDirection: 'column' }}>
           <span className="texte-doux">Commune de</span>
-          <span className="titre" style={{ fontSize: 19, lineHeight: 1.15 }}>{communeAffichee}</span>
+          <span className="titre" style={{ fontSize: marque ? 25 : 19, lineHeight: 1.15 }}>{communeAffichee}</span>
         </div>
       </div>
       <Link
@@ -43,7 +46,7 @@ export default function EnTete() {
               height: 20,
               borderRadius: 10,
               background: 'var(--urgence)',
-              border: '2px solid var(--fond)',
+              border: `2px solid ${marque ? 'var(--bleu-voile)' : 'var(--fond)'}`,
               color: 'var(--blanc)',
               fontSize: 11,
               fontWeight: 600,
@@ -57,5 +60,13 @@ export default function EnTete() {
         )}
       </Link>
     </header>
+  )
+  if (!marque) return entete
+  return (
+    <div className="bandeau-marque">
+      <ArcDeCoin x="104%" y={-24} rayon={110} />
+      {entete}
+      {children && <div style={{ padding: '0 20px' }}>{children}</div>}
+    </div>
   )
 }
