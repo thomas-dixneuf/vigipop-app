@@ -41,7 +41,7 @@ export default function Notifieur() {
       annoncer.current({
         cle: `crise:${id}:${alerte.consigne}`,
         titre: dejaVue ? 'Nouvelle consigne de la mairie' : 'Mode crise activé par la mairie',
-        texte: dejaVue ? alerte.consigne : `${alerte.titre} — ${alerte.consigne}`,
+        texte: dejaVue ? alerte.consigne : `${alerte.titre}. ${alerte.consigne}`,
         lien: '/accueil',
         urgente: true,
       })

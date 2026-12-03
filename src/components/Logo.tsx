@@ -3,7 +3,7 @@ export default function Logo({ taille = 48, slogan = false }: { taille?: number;
   return (
     <img
       src={slogan ? './logo-slogan.png' : './logo.png'}
-      alt={slogan ? "Vigipop — Organiser l'imprévisible" : 'Vigipop'}
+      alt={slogan ? "Vigipop, organiser l'imprévisible" : 'Vigipop'}
       width={taille}
       height={taille}
       style={{ borderRadius: taille / 4, display: 'block' }}
