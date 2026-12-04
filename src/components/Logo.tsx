@@ -1,4 +1,4 @@
-// Logo officiel Vigipop (public/logo.png, public/logo-slogan.png)
+// Logo officiel Vigipop, carré arrondi (public/logo.png = logos/vigipop-logo-arrondi.png ; public/logo-slogan.png)
 export default function Logo({ taille = 48, slogan = false }: { taille?: number; slogan?: boolean }) {
   return (
     <img
@@ -6,7 +6,7 @@ export default function Logo({ taille = 48, slogan = false }: { taille?: number;
       alt={slogan ? "Vigipop, ensemble face à l'imprévu" : 'Vigipop'}
       width={taille}
       height={taille}
-      style={{ borderRadius: taille / 4, display: 'block' }}
+      style={{ display: 'block' }}
     />
   )
 }
