@@ -65,7 +65,7 @@ export default function EnTete({ marque = false, anneaux = true, children }: { m
   )
   if (!marque) return entete
   return (
-    <div className="bandeau-marque">
+    <div className={anneaux ? 'bandeau-marque' : 'bandeau-marque bandeau-marque--degrade'}>
       {anneaux && <Anneaux x="92%" y={-10} rayon={230} nombre={6} />}
       {entete}
       {children && <div style={{ padding: '0 20px' }}>{children}</div>}

@@ -92,17 +92,17 @@ export default function AccueilCrise() {
         <Link to="/signaler" className="bloc apparait" style={{ ...grosBouton, background: 'var(--urgence)', color: 'var(--blanc)' }}>
           <span style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
             <span className="titre" style={{ fontSize: 26, color: 'inherit' }}>{demandeOuverte ? 'Mettre à jour ma situation' : "J'ai besoin d'aide"}</span>
-            <span style={{ fontSize: 14, color: 'var(--urgence-pale)' }}>
+            <span style={{ fontSize: 14, color: 'var(--blanc)', fontWeight: 600 }}>
               {demandeOuverte ? 'Situation ou besoins qui évoluent' : 'Signaler ma situation en 30 secondes'}
             </span>
           </span>
           <span style={{ ...pastille, background: 'rgba(255,255,255,0.2)' }}><Icone nom="chevron" taille={22} /></span>
         </Link>
 
-        <Link to={disponible ? '/mission' : '/aider'} className="bloc apparait" style={{ ...grosBouton, background: 'var(--bleu-doux)', color: 'var(--bleu-nuit)' }}>
+        <Link to={disponible ? '/mission' : '/aider'} className="bloc apparait" style={{ ...grosBouton, background: 'var(--bleu-clair)', color: 'var(--bleu-nuit)' }}>
           <span style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
             <span className="titre" style={{ fontSize: 26, color: 'inherit' }}>{mission === 'acceptee' ? 'Ma mission' : 'Je veux aider'}</span>
-            <span style={{ fontSize: 14, color: 'var(--texte-doux)' }}>
+            <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--bleu-fonce)' }}>
               {mission === 'acceptee'
                 ? 'Acceptée · voir le rendez-vous'
                 : disponible
@@ -119,7 +119,7 @@ export default function AccueilCrise() {
           <button
             type="button"
             className="bouton bouton--contour apparait"
-            style={{ minHeight: 56, fontSize: 16 }}
+            style={{ minHeight: 56, fontSize: 16, borderWidth: 2, borderColor: 'var(--bleu)' }}
             onClick={declarerEnSecurite}
             disabled={enSecurite}
           >
