@@ -81,7 +81,7 @@ export default function MonFoyer() {
               >
                 −
               </button>
-              <span aria-live="polite" style={{ width: 32, textAlign: 'center', fontSize: 18, fontWeight: 800 }}>
+              <span aria-live="polite" style={{ width: 32, textAlign: 'center', fontSize: 18, fontWeight: 600 }}>
                 {brouillon.personnes}
               </span>
               <button

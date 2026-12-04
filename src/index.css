@@ -1,36 +1,49 @@
-/* Charte Vigipop : couleurs du logo + accents réservés à l'urgence */
+/* Charte Vigipop : beaucoup de blanc, les bleus du logo en aplats, accents réservés à l'urgence */
 :root {
-  --bleu-nuit: #0e3a52;
-  --bleu: #1b5b7a;
-  --cyan: #86ddff;
-  --bleu-clair: #b2d8de;
-  --bleu-voile: #e6f2f5;
-  --fond: #f3f7f8;
-  --bordure: #d3e2e7;
-  --texte: #0f2a38;
-  --texte-doux: #4b6371;
+  /* Les quatre couleurs de la marque (04/12/2026) : Bleu Vigipop, Bleu clair, Blanc, Bleu profond */
+  --bleu: #1b5b78;
+  --bleu-clair: #b0dde6;
   --blanc: #ffffff;
-  /* L'orange est réservé aux gestes urgents, l'ambre aux consignes de crise */
-  --urgence: #c2410c;
-  --urgence-fonce: #9a3412;
-  --urgence-pale: #ffe4d6;
+  --bleu-nuit: #12384a; /* Bleu profond */
+  --bleu-fonce: #154a62;
+  /* Teintes du bleu clair pour les aplats : blocs, en-têtes, anneaux */
+  --bleu-doux: #d5eef3;
+  --bleu-voile: #eaf6f9;
+  /* Cyan du point du « i » : seulement pour le focus clavier */
+  --cyan: #86ddff;
+  --fond: #ffffff;
+  --bordure: #dbe8ed;
+  --filet: #e9f1f4;
+  --texte: #0f2c3d;
+  --texte-doux: #4f6877;
+  /* L'orange est réservé aux gestes urgents ; les consignes de crise prennent le bleu clair, couleur d'accent de la marque */
+  --urgence: #d9480f;
+  --urgence-fonce: #a63a0b;
+  --urgence-pale: #ffe8dc;
   --danger: #b42318;
-  --consigne: #ffd166;
+  --consigne: #b0dde6;
 
-  --rayon: 16px;
-  font-family: 'Open Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --police: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --police-titre: 'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --rayon: 18px;
+  --ombre: 0 1px 2px rgba(14, 58, 82, 0.05), 0 14px 30px -16px rgba(14, 58, 82, 0.22);
+  font-family: var(--police);
   color: var(--texte);
-  background: var(--bleu-nuit);
+  background: var(--bleu-voile);
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
 
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100dvh; }
-button, input { font: inherit; color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
+input, select, textarea { border-radius: 12px; }
 button { cursor: pointer; }
 a { color: var(--bleu); }
 h1, h2, p { margin: 0; }
+/* Titres : Bricolage Grotesque, ronde et franche, serrée */
+h1, h2, .titre { font-family: var(--police-titre); font-weight: 800; color: var(--bleu-nuit); letter-spacing: -0.025em; line-height: 1.05; }
+.surtitre { font-size: 13px; font-weight: 700; color: var(--bleu); }
 
 /* Cadre « téléphone » : plein écran sur mobile, centré sur ordinateur */
 .ecran {
@@ -41,74 +54,139 @@ h1, h2, p { margin: 0; }
   flex-direction: column;
   background: var(--fond);
 }
-.ecran--sombre { background: var(--bleu-nuit); color: var(--blanc); }
+.ecran--sombre { color: var(--blanc); background: var(--bleu-nuit); }
+/* Écran de marque (lancement) : bleu voile, anneaux du logo */
+.ecran--marque { position: relative; overflow: hidden; background: var(--bleu-voile); color: var(--texte); }
+.ecran--marque > :not(.anneaux) { position: relative; }
 
 .contenu {
   flex: 1;
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding: 0 20px 20px;
+  padding: 4px 16px 28px;
 }
 
 .titre-section {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--texte-doux);
-  text-transform: uppercase;
-  letter-spacing: 0.6px;
+  font-family: var(--police-titre);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--bleu-nuit);
+  margin: 10px 4px 0;
 }
 .texte-doux { font-size: 13px; color: var(--texte-doux); }
 
 .carte {
   background: var(--blanc);
   border: 1px solid var(--bordure);
-  border-radius: 14px;
-  padding: 12px;
+  border-radius: var(--rayon);
+  padding: 16px;
 }
+
+/* Bloc : un aplat de couleur, grand rayon, sans bordure */
+.bloc { position: relative; overflow: hidden; border-radius: 22px; padding: 18px; text-decoration: none; color: var(--bleu-nuit); display: flex; flex-direction: column; gap: 6px; }
+.bloc > :not(.anneaux) { position: relative; }
+.bloc--nuit { background: var(--bleu-nuit); color: var(--blanc); }
+.bloc--doux { background: var(--bleu-doux); }
+.bloc--voile { background: var(--bleu-voile); }
+.bloc--blanc { background: var(--blanc); box-shadow: var(--ombre); }
+.bloc .titre { font-size: 22px; }
+.bloc--nuit .titre { color: var(--blanc); }
+
+/* Liste groupée : une seule surface, des filets entre les lignes */
+.liste { background: var(--blanc); border-radius: var(--rayon); display: flex; flex-direction: column; overflow: hidden; box-shadow: var(--ombre); }
+.liste > * + * { border-top: 1px solid var(--filet); }
+.ligne { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; min-height: 58px; text-decoration: none; color: var(--texte); }
+.ligne strong { font-weight: 700; color: var(--bleu-nuit); }
+.ligne .chevron { color: var(--bleu); flex-shrink: 0; }
 
 .bouton {
   min-height: 56px;
-  border-radius: var(--rayon);
+  border-radius: 16px;
   border: none;
-  font-size: 17px;
-  font-weight: 800;
+  font-size: 16px;
+  font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
   text-decoration: none;
-  padding: 0 16px;
+  padding: 0 18px;
 }
-.bouton--principal { background: var(--bleu); color: var(--blanc); }
-.bouton--clair { background: var(--bleu-clair); color: var(--bleu-nuit); }
+.bouton--principal { background: var(--bleu-nuit); color: var(--blanc); }
+.bouton--clair { background: var(--bleu-doux); color: var(--bleu-nuit); }
 .bouton--urgence { background: var(--urgence); color: var(--blanc); }
-.bouton--contour { background: var(--blanc); color: var(--bleu); border: 2px solid var(--bleu); }
-.bouton:disabled { opacity: 0.5; cursor: not-allowed; }
+.bouton--contour { background: var(--blanc); color: var(--bleu-nuit); border: 1.5px solid var(--bleu-clair); }
+.bouton:disabled { opacity: 0.45; cursor: not-allowed; }
 
 .puce {
   min-height: 48px;
-  border-radius: 12px;
-  font-size: 14px;
-  font-weight: 700;
-  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 14.5px;
+  font-weight: 600;
+  padding: 0 18px;
   text-align: left;
   background: var(--blanc);
-  border: 2px solid var(--bordure);
+  border: 1.5px solid var(--bordure);
   color: var(--texte);
 }
-.puce[aria-pressed='true'] { background: var(--bleu); border-color: var(--bleu); color: var(--blanc); }
+.puce[aria-pressed='true'] { background: var(--bleu-nuit); border-color: var(--bleu-nuit); color: var(--blanc); }
 
 :focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
-
-@media (prefers-reduced-motion: no-preference) {
-  .bouton, .puce { transition: transform 0.08s ease; }
-  .bouton:active, .puce:active { transform: scale(0.98); }
-}
 
 /* Vue de démonstration côte à côte : l'app tient dans le cadre du téléphone */
 .cadre-telephone .ecran { min-height: 100%; }
 
 /* Carte : mes trajets (hébergement, mission, personne aidée), au-dessus des lieux de la mairie */
-.puce--trajet { display: inline-flex; align-items: center; gap: 6px; border-color: var(--bleu-nuit); color: var(--bleu-nuit); font-weight: 800; }
+.puce--trajet { display: inline-flex; align-items: center; gap: 6px; border-color: var(--bleu-nuit); color: var(--bleu-nuit); font-weight: 700; }
 .puce--trajet[aria-pressed='true'] { background: var(--bleu-nuit); border-color: var(--bleu-nuit); color: var(--blanc); }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* En-tête de marque (veille) : bleu voile et anneaux, puis le contenu remonte sur le bandeau */
+.bandeau-marque { position: relative; overflow: hidden; background: var(--bleu-voile); padding-bottom: 40px; }
+.bandeau-marque > :not(.anneaux) { position: relative; }
+.bandeau-marque + .contenu { margin-top: -26px; position: relative; }
+/* En crise (pas d'anneaux) : dégradé du bleu clair vers le blanc, avec un halo de Bleu Vigipop en haut à droite */
+.bandeau-marque--degrade {
+  background:
+    radial-gradient(90% 120% at 100% 0%, rgba(27, 91, 120, 0.5) 0%, rgba(27, 91, 120, 0) 75%),
+    linear-gradient(180deg, var(--bleu-clair) 0%, var(--bleu-clair) 35%, var(--bleu-voile) 80%, var(--fond) 100%);
+  padding-bottom: 56px;
+}
+
+/* Repère « Crise en cours » dans l'en-tête : rouge danger, comme le 112 (l'orange reste aux gestes) */
+.pastille-crise { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 14px 0 10px; border-radius: 999px; background: var(--danger); color: var(--blanc); font-size: 14px; font-weight: 700; box-shadow: 0 6px 16px -8px rgba(180, 35, 24, 0.7); }
+
+/* ===== Mouvement : les motifs vivent, sans jamais gêner (désactivé si l'utilisateur limite les animations) ===== */
+@media (prefers-reduced-motion: no-preference) {
+  .bouton, .puce, .bloc, .ligne { transition: transform 0.12s ease, background-color 0.2s ease, box-shadow 0.2s ease; }
+  .bouton:active, .puce:active, a.bloc:active { transform: scale(0.97); }
+  @media (hover: hover) {
+    a.bloc:hover, .ligne:hover { transform: translateY(-2px); }
+    .bouton:hover { filter: brightness(1.06); }
+  }
+
+  /* Anneaux : chaque anneau respire, décalé du précédent, comme une onde qui part du centre */
+  .anneaux .anneau { transform-box: fill-box; transform-origin: center; animation: anneau 5s ease-in-out infinite; }
+  /* Une onde fine part du centre toutes les 4 s et s'efface */
+  .anneaux .emission { transform-box: fill-box; transform-origin: center; animation: emission 4s cubic-bezier(0.2, 0.6, 0.3, 1) infinite; }
+  .anneaux .emission + .emission { animation-delay: 2s; }
+
+  /* Entrée : les blocs arrivent l'un après l'autre à l'ouverture de l'écran (une seule fois) */
+  .apparait { animation: apparait 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .apparait:nth-child(2) { animation-delay: 0.06s; }
+  .apparait:nth-child(3) { animation-delay: 0.12s; }
+  .apparait:nth-child(4) { animation-delay: 0.18s; }
+  .apparait:nth-child(5) { animation-delay: 0.24s; }
+  .apparait:nth-child(n + 6) { animation-delay: 0.3s; }
+
+  /* Pulsation : un point qui émet (statut en direct) */
+  .pulsation circle + circle { transform-box: fill-box; transform-origin: center; animation: pulsation 2.4s ease-out infinite; }
+  .pulsation circle + circle + circle { animation-delay: 0.6s; }
+}
+@keyframes anneau { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }
+@keyframes emission { 0% { transform: scale(0.15); opacity: 0.7; } 100% { transform: scale(1); opacity: 0; } }
+@keyframes apparait { from { opacity: 0; transform: translateY(14px); } }
+@keyframes pulsation { 0% { transform: scale(0.6); opacity: 0.8; } 100% { transform: scale(1.25); opacity: 0; } }

@@ -104,7 +104,7 @@ export default function Carte() {
 
   const reperes: Repere[] = useMemo(
     () => [
-      ...trajets.flatMap((t) => (t.point ? [{ id: t.id, ...t.point, couleur: '#0e3a52', titre: `${t.bouton} · ${t.titre}` }] : [])),
+      ...trajets.flatMap((t) => (t.point ? [{ id: t.id, ...t.point, couleur: '#12384A', titre: `${t.bouton} · ${t.titre}` }] : [])),
       ...visibles.filter(estPlace).map((l) => ({
         id: l.id,
         lat: l.lat,
@@ -128,7 +128,7 @@ export default function Carte() {
   return (
     <div className="ecran">
       <header style={{ padding: '20px 20px 4px', display: 'flex', flexDirection: 'column', gap: 4 }}>
-        <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--bleu-nuit)' }}>Carte</h1>
+        <h1 style={{ fontSize: 30 }}>Carte</h1>
         <span className="texte-doux">
           {enCrise ? 'Secours et lieux ouverts par la mairie, en direct' : 'Secours et lieux prévus par la mairie en cas de crise'}
         </span>
@@ -194,9 +194,9 @@ export default function Carte() {
             aria-label={t.bouton}
             className="carte"
             onClick={() => setSelection(t.id)}
-            style={{ display: 'flex', flexDirection: 'column', gap: 8, borderColor: 'var(--bleu)', borderWidth: 2, outline: selection === t.id ? '3px solid var(--cyan)' : 'none' }}
+            style={{ display: 'flex', flexDirection: 'column', gap: 8, borderColor: 'var(--bleu)', borderWidth: 2, outline: selection === t.id ? '3px solid var(--bleu-clair)' : 'none' }}
           >
-            <span style={{ fontSize: 12, fontWeight: 800, color: 'var(--bleu)', textTransform: 'uppercase', letterSpacing: 0.8 }}>{t.bouton}</span>
+            <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--bleu)' }}>{t.bouton}</span>
             <strong style={{ fontSize: 17, color: 'var(--bleu-nuit)', lineHeight: 1.3 }}>{t.titre}</strong>
             <span style={{ fontSize: 14 }}>
               {t.detail}
@@ -207,7 +207,7 @@ export default function Carte() {
                 <Icone nom="itineraire" taille={18} /> Itinéraire
               </a>
             ) : (
-              <span style={{ fontSize: 14, fontWeight: 700 }}>La cellule de crise vous appelle pour vous donner l'adresse.</span>
+              <span style={{ fontSize: 14, fontWeight: 600 }}>La cellule de crise vous appelle pour vous donner l'adresse.</span>
             )}
             {t.telephone && (
               <a href={`tel:${t.telephone.replace(/[\s.-]/g, '')}`} className="bouton bouton--contour" style={{ minHeight: 44, fontSize: 15 }}>
@@ -215,7 +215,7 @@ export default function Carte() {
               </a>
             )}
             {t.lien && (
-              <Link to={t.lien} style={{ textAlign: 'center', fontWeight: 700, minHeight: 44, padding: 10 }}>
+              <Link to={t.lien} style={{ textAlign: 'center', fontWeight: 600, minHeight: 44, padding: 10 }}>
                 Voir le détail de la mission
               </Link>
             )}
@@ -234,7 +234,7 @@ export default function Carte() {
             )}
             {zonesRisque.length > 0 && (
               <span style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-                <span aria-hidden="true" style={{ width: 22, height: 14, borderRadius: 3, background: 'rgba(134,221,255,.35)', border: '2px dashed #0e3a52', flexShrink: 0 }} />
+                <span aria-hidden="true" style={{ width: 22, height: 14, borderRadius: 3, background: 'rgba(134,221,255,.35)', border: '2px dashed #12384A', flexShrink: 0 }} />
                 <span>
                   <strong style={{ color: 'var(--bleu-nuit)' }}>Pointillés bleus : zone exposée connue</strong>, toute l’année (pas forcément touchée
                   aujourd’hui)
@@ -265,7 +265,7 @@ export default function Carte() {
           <section aria-label="Risques connus de la commune" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             {zonesRisque.map((z) => (
               <div key={z.id} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 14, lineHeight: 1.4 }}>
-                <span aria-hidden="true" style={{ width: 14, height: 14, marginTop: 3, borderRadius: 3, background: 'rgba(134,221,255,.45)', border: '2px dashed #0e3a52', flexShrink: 0 }} />
+                <span aria-hidden="true" style={{ width: 14, height: 14, marginTop: 3, borderRadius: 3, background: 'rgba(134,221,255,.45)', border: '2px dashed #12384A', flexShrink: 0 }} />
                 <span>
                   <strong style={{ color: 'var(--bleu-nuit)' }}>
                     Zone exposée ({z.risque.toLowerCase()}) : {z.nom}
@@ -307,7 +307,7 @@ export default function Carte() {
                 id={`lieu-${l.id}`}
                 className="carte"
                 onClick={() => setSelection(l.id)}
-                style={{ display: 'flex', flexDirection: 'column', gap: 8, outline: selection === l.id ? '3px solid var(--cyan)' : 'none', opacity: enCrise && !l.ouvert ? 0.7 : 1 }}
+                style={{ display: 'flex', flexDirection: 'column', gap: 8, outline: selection === l.id ? '3px solid var(--bleu-clair)' : 'none', opacity: enCrise && !l.ouvert ? 0.7 : 1 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'flex-start' }}>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
@@ -323,7 +323,7 @@ export default function Carte() {
                   </div>
                   <span style={{ textAlign: 'right', flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
                     {enCrise && (
-                      <span style={{ fontSize: 13, fontWeight: 800, color: l.ouvert ? 'var(--bleu)' : 'var(--texte-doux)' }}>{l.ouvert ? 'Ouvert' : 'Fermé'}</span>
+                      <span style={{ fontSize: 13, fontWeight: 600, color: l.ouvert ? 'var(--bleu)' : 'var(--texte-doux)' }}>{l.ouvert ? 'Ouvert' : 'Fermé'}</span>
                     )}
                     <span className="texte-doux">{metres !== null ? distanceLisible(metres) : l.distance}</span>
                     {l.places !== null && <span className="texte-doux">{l.places} places</span>}

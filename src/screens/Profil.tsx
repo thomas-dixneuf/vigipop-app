@@ -16,7 +16,7 @@ const ligne = {
   textDecoration: 'none',
   color: 'var(--texte)',
   fontSize: 15,
-  fontWeight: 700,
+  fontWeight: 600,
   background: 'none',
   border: 'none',
   width: '100%',
@@ -40,7 +40,7 @@ export default function Profil() {
   return (
     <div className="ecran">
       <header style={{ padding: '20px 20px 8px' }}>
-        <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--bleu-nuit)' }}>Mon profil</h1>
+        <h1 style={{ fontSize: 30 }}>Mon profil</h1>
       </header>
       <main className="contenu">
         {utilisateur ? (
@@ -51,13 +51,13 @@ export default function Profil() {
             style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 16, textDecoration: 'none', color: 'var(--texte)' }}
           >
             <span style={{ display: 'flex', flexDirection: 'column', gap: 2, flex: 1, minWidth: 0 }}>
-              <span style={{ fontSize: 18, fontWeight: 800 }}>{[utilisateur.prenom, utilisateur.nom].filter(Boolean).join(' ') || 'Mon compte'}</span>
+              <span style={{ fontSize: 18, fontWeight: 600 }}>{[utilisateur.prenom, utilisateur.nom].filter(Boolean).join(' ') || 'Mon compte'}</span>
               <span className="texte-doux">
                 {utilisateur.telephone} · {utilisateur.commune || communeAffichee}
               </span>
-              <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--bleu)', marginTop: 4 }}>Voir et modifier mes informations</span>
+              <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--bleu)', marginTop: 4 }}>Voir et modifier mes informations</span>
             </span>
-            <Icone nom="fleche" taille={18} />
+            <Icone nom="chevron" taille={18} couleur="var(--texte-doux)" />
           </Link>
         ) : (
           <section className="carte" style={{ display: 'flex', flexDirection: 'column', gap: 12, padding: 16 }}>
@@ -67,7 +67,7 @@ export default function Profil() {
             <Link to="/inscription" className="bouton bouton--principal">
               Créer mon compte
             </Link>
-            <Link to="/connexion" style={{ textAlign: 'center', fontWeight: 700, minHeight: 44 }}>
+            <Link to="/connexion" style={{ textAlign: 'center', fontWeight: 600, minHeight: 44 }}>
               J'ai déjà un compte
             </Link>
           </section>
@@ -76,18 +76,18 @@ export default function Profil() {
         <section className="carte" style={{ padding: 0, borderRadius: 16 }}>
           <Link to="/aider" style={{ ...ligne, borderBottom: mode === 'veille' ? '1px solid var(--bleu-voile)' : 'none' }}>
             Mes types d'aide (ce que je peux offrir)
-            <Icone nom="fleche" taille={18} />
+            <Icone nom="chevron" taille={18} couleur="var(--texte-doux)" />
           </Link>
           {mode === 'veille' && (
             <button type="button" onClick={revoirVisite} style={ligne}>
               Revoir la visite guidée
-              <Icone nom="fleche" taille={18} />
+              <Icone nom="chevron" taille={18} couleur="var(--texte-doux)" />
             </button>
           )}
         </section>
 
         <section className="carte" aria-labelledby="titre-localisation" style={{ display: 'flex', flexDirection: 'column', gap: 12, padding: 16 }}>
-          <h2 id="titre-localisation" style={{ fontSize: 16, fontWeight: 800, color: 'var(--bleu-nuit)' }}>
+          <h2 id="titre-localisation" style={{ fontSize: 16, fontWeight: 600, color: 'var(--bleu-nuit)' }}>
             Localisation
           </h2>
           <label style={interrupteur}>
@@ -121,7 +121,7 @@ export default function Profil() {
 
         {installable && (
           <section className="carte" aria-labelledby="titre-installer" style={{ display: 'flex', flexDirection: 'column', gap: 12, padding: 16 }}>
-            <h2 id="titre-installer" style={{ fontSize: 16, fontWeight: 800, color: 'var(--bleu-nuit)' }}>
+            <h2 id="titre-installer" style={{ fontSize: 16, fontWeight: 600, color: 'var(--bleu-nuit)' }}>
               Installer Vigipop
             </h2>
             <span className="texte-doux">
@@ -144,7 +144,7 @@ export default function Profil() {
               simulerCompteEfface()
               navigate('/')
             }}
-            style={{ alignSelf: 'center', minHeight: 44, padding: '0 16px', borderRadius: 22, border: '1px dashed var(--texte-doux)', background: 'transparent', color: 'var(--texte-doux)', fontSize: 13, fontWeight: 700 }}
+            style={{ alignSelf: 'center', minHeight: 44, padding: '0 16px', borderRadius: 22, border: '1px dashed var(--texte-doux)', background: 'transparent', color: 'var(--texte-doux)', fontSize: 13, fontWeight: 600 }}
           >
             Démo : compte effacé après 3 ans sans ouverture
           </button>

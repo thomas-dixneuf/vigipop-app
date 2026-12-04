@@ -40,7 +40,7 @@ export default function ChampAdresse({ onChoix, onTexte, valeurInitiale = '', ve
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-      <label style={app ? libelle : { display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 700 }}>
+      <label style={app ? libelle : { display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 600 }}>
         {libelleChamp ?? (commune ? 'Commune' : 'Adresse')}
         <input
           className={app ? undefined : 'mairie-champ'}
@@ -89,7 +89,7 @@ export default function ChampAdresse({ onChoix, onTexte, valeurInitiale = '', ve
         </span>
       )}
       {choisie === null && texte.trim().length >= 2 && (
-        <span role={obligatoire ? 'alert' : undefined} style={{ fontSize: 13, fontWeight: 700, color: obligatoire ? 'var(--danger)' : 'var(--texte-doux)' }}>
+        <span role={obligatoire ? 'alert' : undefined} style={{ fontSize: 13, fontWeight: 600, color: obligatoire ? 'var(--danger)' : 'var(--texte-doux)' }}>
           {suggestions.length > 0
             ? `Touchez ${commune ? 'votre commune' : 'votre adresse'} dans la liste pour la valider.`
             : obligatoire

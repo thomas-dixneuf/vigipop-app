@@ -96,9 +96,12 @@ les secours et l'alerte officielle (FR-Alert), elle ne les remplace jamais.
 - Accessibilité : zones tactiles ≥ 44 px, vrais `<button>` et `<a>`, contrastes AA.
 
 ## Charte
-Variables dans `src/index.css`. Bleu nuit `#0E3A52`, cyan `#86DDFF`, bleu clair `#B2D8DE`.
-L'**orange** (`--urgence`) est réservé aux gestes urgents ; l'**ambre** (`--consigne`) aux
-consignes de crise. Police Open Sans (repli système).
+Variables dans `src/index.css`. Quatre couleurs (04/12/2026) : Bleu Vigipop `#1B5B78`, Bleu clair `#B0DDE6` (accent), Blanc, Bleu profond `#12384A` ; beaucoup de blanc
+et de bleus doux (`--bleu-voile`, `--bleu-doux`) en aplats (`.bloc`). L'**orange** (`--urgence`) est réservé aux
+gestes urgents ; le **rouge** (`--danger`) au 112 et au repère « Crise en cours » de l'accueil en crise ; le **bleu clair** (`--consigne`, #B0DDE6) aux consignes de crise (plus d'ambre, choix de Thomas, 04/12/2026) ; pas de violet. Polices embarquées (`@fontsource`) :
+**Bricolage Grotesque** 800 pour les titres, **Plus Jakarta Sans** pour le texte (choix de Thomas, 04/12/2026).
+Motif : les **anneaux** du point du « i » (`src/components/Ondes.tsx`), animés doucement, jamais derrière un paragraphe
+ni en mode crise (seule la pulsation reste) ; animations coupées si l'utilisateur limite les animations.
 Logos dans `public/` : `logo.png` (recadré, petites tailles), `logo-slogan.png` (lancement),
 `icon-192.png` / `icon-512.png` (icône de l'app). Sources 2000 px dans les assets de la maquette.
 

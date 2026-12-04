@@ -6,6 +6,7 @@ import BoutonDemo from '../components/BoutonDemo.tsx'
 import EnTete from '../components/EnTete.tsx'
 import HebergementTrouve from '../components/HebergementTrouve.tsx'
 import Icone from '../components/Icone.tsx'
+import { Pulsation } from '../components/Ondes.tsx'
 import PropositionHebergement from '../components/PropositionHebergement.tsx'
 import SollicitationEntraide from '../components/SollicitationEntraide.tsx'
 import AidantsTrouves from '../components/AidantsTrouves.tsx'
@@ -23,22 +24,18 @@ const libelleStatut = {
 
 const grosBouton = {
   textDecoration: 'none',
-  borderRadius: 20,
-  padding: '16px 18px',
+  borderRadius: 22,
+  padding: '20px 20px',
   display: 'flex',
+  flexDirection: 'row',
   alignItems: 'center',
+  justifyContent: 'space-between',
   gap: 14,
-  minHeight: 80,
+  minHeight: 92,
 } as const
 
-const pastille = {
-  width: 48,
-  height: 48,
-  borderRadius: 24,
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-} as const
+// Rond qui porte la flèche des gros boutons
+const pastille = { width: 40, height: 40, borderRadius: 20, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' } as const
 
 export default function AccueilCrise() {
   const { demande, enSecurite, declarerEnSecurite, annulerEnSecurite, disponible, mission, missionServeur, alerte, lieux } = useAppState()
@@ -47,20 +44,31 @@ export default function AccueilCrise() {
 
   return (
     <div className="ecran">
-      <EnTete />
+      <EnTete marque anneaux={false}>
+        {/* Repère d'urgence : rouge danger, comme le 112, avec la pulsation */}
+        <span className="pastille-crise">
+          <Pulsation couleur="var(--blanc)" taille={16} />
+          Crise en cours
+        </span>
+      </EnTete>
       <main className="contenu" style={{ gap: 12 }}>
-        <section role="alert" style={{ background: 'var(--bleu-nuit)', color: 'var(--blanc)', borderRadius: 16, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, fontWeight: 800, color: 'var(--consigne)', textTransform: 'uppercase', letterSpacing: 0.8 }}>
-              <Icone nom="alerte" taille={16} epaisseur={2.4} />
-              Mode crise activé
-            </span>
-            <span style={{ fontSize: 12, color: 'var(--bleu-clair)' }}>Mairie · {alerte?.heure}</span>
+        <section role="alert" className="apparait" style={{ background: 'var(--bleu-nuit)', color: 'var(--blanc)', borderRadius: 24, padding: 8, display: 'flex', flexDirection: 'column', gap: 8, boxShadow: 'var(--ombre)' }}>
+          <div style={{ padding: '12px 12px 4px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 600, color: 'var(--bleu-clair)' }}>
+                <Pulsation couleur="var(--bleu-clair)" taille={20} />
+                Message de votre mairie
+              </span>
+              <span style={{ fontSize: 13, color: 'var(--bleu-clair)' }}>{alerte?.heure}</span>
+            </div>
+            <div className="titre" style={{ fontSize: 28, color: 'var(--blanc)' }}>{alerte?.titre}</div>
           </div>
-          <div style={{ fontSize: 18, fontWeight: 800, lineHeight: 1.25 }}>{alerte?.titre}</div>
-          <div style={{ fontSize: 14, lineHeight: 1.4, color: 'var(--bleu-voile)' }}>
-            <strong style={{ color: 'var(--consigne)' }}>Consigne :</strong> {alerte?.consigne}
-          </div>
+          {alerte?.consigne && (
+            <div style={{ background: 'var(--bleu-clair)', color: 'var(--bleu-nuit)', borderRadius: 18, padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 2 }}>
+              <span style={{ fontSize: 13, fontWeight: 700 }}>Consigne</span>
+              <span style={{ fontSize: 15.5, lineHeight: 1.45, fontWeight: 600 }}>{alerte.consigne}</span>
+            </div>
+          )}
         </section>
 
         <BandeauVille proposer />
@@ -74,7 +82,7 @@ export default function AccueilCrise() {
               <strong style={{ color: 'var(--bleu-nuit)' }}>Ma demande {demande.reference}</strong>
               <span className="texte-doux">{demande.envoyee ? libelleStatut[demande.statut] : 'En attente de réseau'}</span>
             </span>
-            <Icone nom="fleche" taille={20} />
+            <Icone nom="chevron" taille={20} couleur="var(--texte-doux)" />
           </Link>
         )}
         {demande?.envoyee && <HebergementTrouve demande={demande.id} recherche={demande.besoins.includes('heb') && demande.statut !== 'close'} />}
@@ -82,30 +90,25 @@ export default function AccueilCrise() {
           <AidantsTrouves demande={demande.id} besoins={demande.besoins.filter((b): b is BesoinEntraide => b === 'transport' || b === 'materiel')} />
         )}
         {!demande && (
-          <h1 style={{ margin: '2px 0 0', fontSize: 22, fontWeight: 800, lineHeight: 1.2, color: 'var(--bleu-nuit)' }}>
+          <h1 style={{ margin: '8px 4px 2px', fontSize: 30 }}>
             {enSecurite ? 'Merci, vous êtes en sécurité.' : 'Êtes-vous en sécurité ?'}
           </h1>
         )}
 
-        <Link to="/signaler" style={{ ...grosBouton, background: 'var(--urgence)', color: 'var(--blanc)' }}>
-          <span style={{ ...pastille, background: 'var(--urgence-fonce)' }}>
-            <Icone nom="sos" taille={24} />
-          </span>
-          <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <span style={{ fontSize: 20, fontWeight: 800 }}>{demandeOuverte ? 'Mettre à jour ma situation' : "J'ai besoin d'aide"}</span>
-            <span style={{ fontSize: 14, color: 'var(--urgence-pale)' }}>
+        <Link to="/signaler" className="bloc apparait" style={{ ...grosBouton, background: 'var(--urgence)', color: 'var(--blanc)' }}>
+          <span style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+            <span className="titre" style={{ fontSize: 26, color: 'inherit' }}>{demandeOuverte ? 'Mettre à jour ma situation' : "J'ai besoin d'aide"}</span>
+            <span style={{ fontSize: 14, color: 'var(--blanc)', fontWeight: 600 }}>
               {demandeOuverte ? 'Situation ou besoins qui évoluent' : 'Signaler ma situation en 30 secondes'}
             </span>
           </span>
+          <span style={{ ...pastille, background: 'rgba(255,255,255,0.2)' }}><Icone nom="chevron" taille={22} /></span>
         </Link>
 
-        <Link to={disponible ? '/mission' : '/aider'} style={{ ...grosBouton, background: 'var(--bleu-clair)', color: 'var(--bleu-nuit)' }}>
-          <span style={{ ...pastille, background: 'var(--blanc)', color: 'var(--bleu)' }}>
-            <Icone nom="main" taille={24} />
-          </span>
-          <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <span style={{ fontSize: 20, fontWeight: 800 }}>{mission === 'acceptee' ? 'Ma mission' : 'Je veux aider'}</span>
-            <span style={{ fontSize: 14, color: '#1b4a60' }}>
+        <Link to={disponible ? '/mission' : '/aider'} className="bloc apparait" style={{ ...grosBouton, background: 'var(--bleu-clair)', color: 'var(--bleu-nuit)' }}>
+          <span style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+            <span className="titre" style={{ fontSize: 26, color: 'inherit' }}>{mission === 'acceptee' ? 'Ma mission' : 'Je veux aider'}</span>
+            <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--bleu-fonce)' }}>
               {mission === 'acceptee'
                 ? 'Acceptée · voir le rendez-vous'
                 : disponible
@@ -115,13 +118,14 @@ export default function AccueilCrise() {
                   : 'Me rendre disponible pour une mission'}
             </span>
           </span>
+          <span style={{ ...pastille, background: 'var(--blanc)', color: 'var(--bleu)' }}><Icone nom="chevron" taille={22} /></span>
         </Link>
 
         {!demande && (
           <button
             type="button"
-            className="bouton bouton--contour"
-            style={{ minHeight: 52, fontSize: 16 }}
+            className="bouton bouton--contour apparait"
+            style={{ minHeight: 56, fontSize: 16, borderWidth: 2, borderColor: 'var(--bleu)' }}
             onClick={declarerEnSecurite}
             disabled={enSecurite}
           >
@@ -135,15 +139,21 @@ export default function AccueilCrise() {
 
         <section style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <h2 className="titre-section">Ouvert maintenant</h2>
-          <div style={{ display: 'flex', gap: 10 }}>
-            {ouverts.length === 0 && <p className="texte-doux">Aucun lieu ouvert pour l'instant.</p>}
-            {ouverts.slice(0, 2).map((o) => (
-              <Link key={o.id} to="/carte" className="carte" style={{ textDecoration: 'none', color: 'var(--texte)', flex: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
-                <span style={{ fontSize: 15, fontWeight: 700 }}>{libelleLieu[o.type]}</span>
-                <span className="texte-doux">{o.nom} · {o.distance}</span>
-              </Link>
-            ))}
-          </div>
+          {ouverts.length === 0 ? (
+            <p className="texte-doux">Aucun lieu ouvert pour l'instant.</p>
+          ) : (
+            <div className="liste">
+              {ouverts.slice(0, 3).map((o) => (
+                <Link key={o.id} to="/carte" className="ligne">
+                  <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                    <strong>{libelleLieu[o.type]}</strong>
+                    <span className="texte-doux">{o.nom} · {o.distance}</span>
+                  </span>
+                  <span className="chevron"><Icone nom="chevron" taille={18} /></span>
+                </Link>
+              ))}
+            </div>
+          )}
         </section>
 
         <BoutonDemo />

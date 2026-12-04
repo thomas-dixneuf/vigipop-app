@@ -73,7 +73,7 @@ export default function SollicitationEntraide() {
             className="carte"
             style={{ display: 'flex', flexDirection: 'column', gap: 10, borderColor: 'var(--bleu)', borderWidth: 2 }}
           >
-            <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, fontWeight: 800, color: 'var(--bleu)', textTransform: 'uppercase', letterSpacing: 0.8 }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 600, color: 'var(--bleu)' }}>
               <Icone nom={s.besoin === 'transport' ? 'itineraire' : 'main'} taille={16} epaisseur={2.4} />
               {s.statut === 'acceptee' ? (s.besoin === 'transport' ? 'Transport accepté' : 'Matériel accepté') : 'Un habitant proche a besoin de vous'}
             </span>
@@ -93,7 +93,7 @@ export default function SollicitationEntraide() {
                   <button
                     type="button"
                     className="bouton"
-                    style={{ flex: 1, border: '2px solid var(--bordure)', background: 'var(--blanc)', color: 'var(--texte)', fontWeight: 700, fontSize: 16 }}
+                    style={{ flex: 1, border: '1px solid var(--bordure)', background: 'var(--blanc)', color: 'var(--texte)', fontWeight: 600, fontSize: 16 }}
                     onClick={() => void repondre(s.id, 'refusee')}
                   >
                     Je ne peux pas

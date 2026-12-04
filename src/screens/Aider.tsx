@@ -25,7 +25,7 @@ export default function Aider() {
   return (
     <div className="ecran">
       <EnTeteRetour retour="/accueil">
-        <h1 style={{ fontSize: 21, fontWeight: 800, color: 'var(--bleu-nuit)' }}>Ce que je peux offrir</h1>
+        <h1 style={{ fontSize: 32 }}>Ce que je peux offrir</h1>
         <span className="texte-doux">Mobilisé uniquement si la mairie vous sollicite</span>
       </EnTeteRetour>
 
@@ -35,7 +35,7 @@ export default function Aider() {
           proposera que des missions de ces types.
         </p>
 
-        <section aria-label="Mes types d'aide" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <section aria-label="Mes types d'aide" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
           {ressources.map((r) => {
             const active = actives.includes(r.id)
             return (
@@ -44,17 +44,15 @@ export default function Aider() {
                 type="button"
                 aria-pressed={active}
                 onClick={() => basculerRessource(r.id)}
+                className="bloc apparait"
                 style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 12,
-                  minHeight: 64,
-                  padding: '12px 14px',
-                  borderRadius: 16,
+                  minHeight: 118,
+                  justifyContent: 'space-between',
                   textAlign: 'left',
-                  border: `2px solid ${active ? 'var(--bleu)' : 'var(--bordure)'}`,
-                  background: active ? 'var(--bleu-voile)' : 'var(--blanc)',
-                  color: 'var(--texte)',
+                  border: 'none',
+                  padding: 16,
+                  background: active ? 'var(--bleu-nuit)' : 'var(--bleu-voile)',
+                  color: active ? 'var(--blanc)' : 'var(--bleu-nuit)',
                 }}
               >
                 <span
@@ -62,22 +60,20 @@ export default function Aider() {
                   style={{
                     width: 28,
                     height: 28,
-                    borderRadius: 8,
-                    flexShrink: 0,
+                    borderRadius: 14,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    border: `2px solid ${active ? 'var(--bleu)' : '#8da3ae'}`,
-                    background: active ? 'var(--bleu)' : 'var(--blanc)',
-                    color: 'var(--blanc)',
+                    background: active ? 'var(--bleu-clair)' : 'var(--blanc)',
+                    color: 'var(--bleu-nuit)',
                   }}
                 >
                   {active && <Icone nom="valide" taille={16} epaisseur={3} />}
                 </span>
-                <span style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
-                  <span style={{ fontSize: 16, fontWeight: 700 }}>{r.label}</span>
-                  <span className="texte-doux">
-                    {r.id === 'heb' ? `${accueil.places} place${accueil.places > 1 ? 's' : ''} · chez moi` : `Par exemple : ${r.detail}`}
+                <span style={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 }}>
+                  <span className="titre" style={{ fontSize: 19, color: 'inherit' }}>{r.label}</span>
+                  <span style={{ fontSize: 12.5, lineHeight: 1.35, color: active ? 'var(--bleu-clair)' : 'var(--texte-doux)' }}>
+                    {r.id === 'heb' ? `${accueil.places} place${accueil.places > 1 ? 's' : ''} · chez moi` : r.detail}
                   </span>
                 </span>
               </button>
@@ -99,7 +95,7 @@ export default function Aider() {
               >
                 −
               </button>
-              <span aria-live="polite" style={{ fontSize: 18, fontWeight: 800, minWidth: 90, textAlign: 'center' }}>
+              <span aria-live="polite" style={{ fontSize: 18, fontWeight: 600, minWidth: 90, textAlign: 'center' }}>
                 {accueil.places} place{accueil.places > 1 ? 's' : ''}
               </span>
               <button
@@ -113,7 +109,7 @@ export default function Aider() {
                 +
               </button>
             </div>
-            <span style={{ fontSize: 14, fontWeight: 700 }}>Adresse du logement où vous accueilleriez</span>
+            <span style={{ fontSize: 14, fontWeight: 600 }}>Adresse du logement où vous accueilleriez</span>
             <ChampAdresse
               variante="app"
               valeurInitiale={accueil.adresse}

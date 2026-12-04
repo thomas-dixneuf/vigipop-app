@@ -28,7 +28,7 @@ export default function Notifications() {
   return (
     <div className="ecran">
       <EnTeteRetour retour="/accueil">
-        <h1 style={{ fontSize: 21, fontWeight: 800, color: 'var(--bleu-nuit)' }}>Notifications</h1>
+        <h1 style={{ fontSize: 30 }}>Notifications</h1>
         <span className="texte-doux">Messages de la mairie et suivi de vos démarches</span>
       </EnTeteRetour>
 
@@ -67,7 +67,7 @@ export default function Notifications() {
               <button
                 type="button"
                 onClick={() => effacerNotifications()}
-                style={{ minHeight: 44, padding: '0 12px', border: 'none', background: 'transparent', color: 'var(--bleu)', fontWeight: 700, fontSize: 14 }}
+                style={{ minHeight: 44, padding: '0 12px', border: 'none', background: 'transparent', color: 'var(--bleu)', fontWeight: 600, fontSize: 14 }}
               >
                 Tout effacer
               </button>
@@ -112,7 +112,7 @@ function LigneNotification({ notification: n, nouvelle, onEffacer }: { notificat
     <li style={{ position: 'relative', borderRadius: 16, background: 'var(--bordure)', overflow: 'hidden' }}>
       <span
         aria-hidden="true"
-        style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: decalage < 0 ? 'flex-end' : 'flex-start', padding: '0 18px', fontWeight: 700, color: 'var(--texte)' }}
+        style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: decalage < 0 ? 'flex-end' : 'flex-start', padding: '0 18px', fontWeight: 600, color: 'var(--texte)' }}
       >
         Effacer
       </span>

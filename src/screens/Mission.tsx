@@ -27,7 +27,7 @@ export default function Mission() {
   return (
     <div className="ecran">
       <EnTeteRetour retour="/accueil">
-        <span style={{ fontSize: 12, fontWeight: 800, color: 'var(--bleu)', textTransform: 'uppercase', letterSpacing: 0.8 }}>
+        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--bleu)' }}>
           {acceptee ? 'Mission acceptée' : 'Nouvelle mission'}
         </span>
         <span style={{ fontSize: 14, color: 'var(--texte-doux)' }}>Coordinateur · Mairie de {commune}</span>
@@ -36,11 +36,11 @@ export default function Mission() {
       <main className="contenu" style={{ paddingTop: 10 }}>
         <PropositionHebergement />
         <SollicitationEntraide />
-        <h1 style={{ fontSize: 25, fontWeight: 800, lineHeight: 1.2, color: 'var(--bleu-nuit)' }}>{mission.titre}</h1>
+        <h1 style={{ fontSize: 25, fontWeight: 600, lineHeight: 1.2, color: 'var(--bleu-nuit)' }}>{mission.titre}</h1>
 
         {acceptee && (
-          <p role="status" style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'var(--bleu)', color: 'var(--blanc)', borderRadius: 14, padding: '12px 14px', fontSize: 15, fontWeight: 700 }}>
-            <Icone nom="valide" taille={20} couleur="var(--cyan)" epaisseur={2.6} />
+          <p role="status" style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'var(--bleu)', color: 'var(--blanc)', borderRadius: 14, padding: '12px 14px', fontSize: 15, fontWeight: 600 }}>
+            <Icone nom="valide" taille={20} couleur="var(--bleu-clair)" epaisseur={2.6} />
             Le coordinateur vous attend à {mission.rendezVous}.
           </p>
         )}
@@ -48,26 +48,26 @@ export default function Mission() {
         <section className="carte" style={{ padding: 0, borderRadius: 16, display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
           <div style={{ ...cellule, borderRight: separateur, borderBottom: separateur }}>
             <span className="texte-doux">Rendez-vous</span>
-            <span style={{ fontSize: 17, fontWeight: 800 }}>{mission.rendezVous}</span>
+            <span style={{ fontSize: 17, fontWeight: 600 }}>{mission.rendezVous}</span>
           </div>
           <div style={{ ...cellule, borderBottom: separateur }}>
             <span className="texte-doux">Durée estimée</span>
-            <span style={{ fontSize: 17, fontWeight: 800 }}>{mission.duree}</span>
+            <span style={{ fontSize: 17, fontWeight: 600 }}>{mission.duree}</span>
           </div>
           <div style={{ ...cellule, borderRight: separateur }}>
             <span className="texte-doux">Équipe</span>
-            <span style={{ fontSize: 17, fontWeight: 800 }}>{mission.equipe}</span>
+            <span style={{ fontSize: 17, fontWeight: 600 }}>{mission.equipe}</span>
           </div>
           <div style={cellule}>
             <span className="texte-doux">Votre ressource</span>
-            <span style={{ fontSize: 17, fontWeight: 800 }}>{mission.ressource}</span>
+            <span style={{ fontSize: 17, fontWeight: 600 }}>{mission.ressource}</span>
           </div>
         </section>
 
         <section className="carte" style={{ padding: '14px 16px', borderRadius: 16, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
             <span className="texte-doux">Point de rendez-vous</span>
-            <span style={{ fontSize: 16, fontWeight: 800, color: 'var(--bleu-nuit)' }}>{mission.lieu}</span>
+            <span style={{ fontSize: 16, fontWeight: 600, color: 'var(--bleu-nuit)' }}>{mission.lieu}</span>
             <span className="texte-doux">Demandez {mission.coordinateur}, coordinateur</span>
           </div>
           <Link
@@ -81,7 +81,7 @@ export default function Mission() {
         </section>
 
         <section style={{ background: 'var(--bleu-nuit)', borderRadius: 16, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <span style={{ fontSize: 14, fontWeight: 800, color: 'var(--consigne)' }}>Consignes de sécurité</span>
+          <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--consigne)' }}>Consignes de sécurité</span>
           <span style={{ fontSize: 14, lineHeight: 1.45, color: 'var(--bleu-voile)' }}>{mission.consignes}</span>
         </section>
 
@@ -105,7 +105,7 @@ export default function Mission() {
           </>
         ) : (
           <>
-            <button type="button" className="bouton" style={{ flex: 1, border: '2px solid var(--bordure)', background: 'var(--blanc)', color: 'var(--texte)', fontWeight: 700, fontSize: 16 }} onClick={refuser}>
+            <button type="button" className="bouton" style={{ flex: 1, border: '1px solid var(--bordure)', background: 'var(--blanc)', color: 'var(--texte)', fontWeight: 600, fontSize: 16 }} onClick={refuser}>
               Refuser cette mission
             </button>
             <button
@@ -132,7 +132,7 @@ function EnAttenteDeMission({ hebergeurSeul }: { hebergeurSeul: boolean }) {
   return (
     <div className="ecran">
       <EnTeteRetour retour="/accueil">
-        <span style={{ fontSize: 12, fontWeight: 800, color: 'var(--bleu)', textTransform: 'uppercase', letterSpacing: 0.8 }}>
+        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--bleu)' }}>
           Vous êtes disponible
         </span>
         <span style={{ fontSize: 14, color: 'var(--texte-doux)' }}>Coordinateur · Mairie de {commune}</span>
@@ -157,7 +157,7 @@ function EnAttenteDeMission({ hebergeurSeul }: { hebergeurSeul: boolean }) {
         <button type="button" className="bouton bouton--contour" onClick={seRendreIndisponible}>
           Je ne suis plus disponible
         </button>
-        <Link to="/accueil" style={{ textAlign: 'center', fontWeight: 700, padding: 12, minHeight: 44 }}>
+        <Link to="/accueil" style={{ textAlign: 'center', fontWeight: 600, padding: 12, minHeight: 44 }}>
           Retour à l'accueil
         </Link>
       </main>

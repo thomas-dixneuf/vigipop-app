@@ -2,17 +2,21 @@ import { Link } from 'react-router-dom'
 import { useAppState } from '../state/AppState.tsx'
 import Icone from './Icone.tsx'
 import Logo from './Logo.tsx'
+import Anneaux from './Ondes.tsx'
+import type { ReactNode } from 'react'
 
-export default function EnTete() {
+// marque : bandeau bleu voile avec les anneaux (accueil en veille) ; anneaux={false} en crise (pas de motif) ;
+// children : ligne sous le nom de la commune
+export default function EnTete({ marque = false, anneaux = true, children }: { marque?: boolean; anneaux?: boolean; children?: ReactNode }) {
   const { notifications, communeAffichee } = useAppState()
   const nonLues = notifications.filter((n) => !n.lue).length
-  return (
-    <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px 20px 12px' }}>
+  const entete = (
+    <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: 'calc(18px + env(safe-area-inset-top)) 20px 14px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-        <Logo />
+        <Logo taille={40} />
         <div style={{ display: 'flex', flexDirection: 'column' }}>
           <span className="texte-doux">Commune de</span>
-          <span style={{ fontSize: 16, fontWeight: 700 }}>{communeAffichee}</span>
+          <span className="titre" style={{ fontSize: marque ? 32 : 20, lineHeight: 1.05 }}>{communeAffichee}</span>
         </div>
       </div>
       <Link
@@ -23,30 +27,31 @@ export default function EnTete() {
           width: 44,
           height: 44,
           borderRadius: 22,
-          border: '1px solid var(--bordure)',
-          background: 'var(--blanc)',
+          border: 'none',
+          background: marque ? 'var(--blanc)' : 'transparent',
+          boxShadow: marque ? 'var(--ombre)' : 'none',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          color: 'var(--bleu)',
+          color: 'var(--bleu-nuit)',
         }}
       >
-        <Icone nom="cloche" taille={20} epaisseur={2} />
+        <Icone nom="cloche" taille={22} epaisseur={1.7} />
         {nonLues > 0 && (
           <span
             aria-hidden="true"
             style={{
               position: 'absolute',
-              top: -4,
-              right: -4,
+              top: 4,
+              right: 4,
               minWidth: 20,
               height: 20,
               borderRadius: 10,
               background: 'var(--urgence)',
-              border: '2px solid var(--fond)',
+              border: `2px solid ${marque ? 'var(--bleu-voile)' : 'var(--fond)'}`,
               color: 'var(--blanc)',
               fontSize: 11,
-              fontWeight: 800,
+              fontWeight: 600,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -57,5 +62,13 @@ export default function EnTete() {
         )}
       </Link>
     </header>
+  )
+  if (!marque) return entete
+  return (
+    <div className={anneaux ? 'bandeau-marque' : 'bandeau-marque bandeau-marque--degrade'}>
+      {anneaux && <Anneaux x="92%" y={-10} rayon={230} nombre={6} />}
+      {entete}
+      {children && <div style={{ padding: '0 20px' }}>{children}</div>}
+    </div>
   )
 }

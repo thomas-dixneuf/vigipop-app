@@ -8,12 +8,12 @@ const petitBouton = {
   alignSelf: 'flex-start',
   minHeight: 44,
   padding: '0 14px',
-  borderRadius: 22,
-  border: '2px solid var(--bleu)',
+  borderRadius: 10,
+  border: '1px solid var(--bleu)',
   background: 'var(--blanc)',
   color: 'var(--bleu)',
   fontSize: 14,
-  fontWeight: 700,
+  fontWeight: 600,
 } as const
 
 // Services de la ville où l'on se trouve : proposition d'activer la localisation, ville visitée,
@@ -35,17 +35,16 @@ export default function BandeauVille({ proposer = false }: { proposer?: boolean 
           alignItems: 'center',
           gap: 8,
           minHeight: 44,
-          padding: '0 14px',
-          borderRadius: 22,
-          border: '1px solid var(--bordure)',
-          background: 'var(--blanc)',
-          color: 'var(--bleu-nuit)',
+          padding: 0,
+          border: 'none',
+          background: 'transparent',
+          color: 'var(--texte-doux)',
           fontSize: 14,
-          fontWeight: 700,
+          fontWeight: 400,
         }}
       >
         <Icone nom="pin" taille={16} />
-        En visite ailleurs ? <span style={{ color: 'var(--bleu)', textDecoration: 'underline' }}>Activer la localisation</span>
+        En visite ailleurs ? <span style={{ color: 'var(--bleu)', fontWeight: 600, textDecoration: 'underline', textUnderlineOffset: 3 }}>Activer la localisation</span>
       </button>
     )
   }

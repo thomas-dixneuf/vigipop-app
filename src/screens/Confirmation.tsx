@@ -52,10 +52,10 @@ export default function Confirmation() {
   return (
     <div className="ecran">
       <header style={{ background: demande.envoyee ? 'var(--bleu)' : 'var(--bleu-nuit)', color: 'var(--blanc)', padding: '28px 20px 22px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <span style={{ width: 52, height: 52, borderRadius: 26, background: 'var(--bleu-nuit)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--cyan)' }}>
+        <span style={{ width: 52, height: 52, borderRadius: 26, background: 'var(--bleu-nuit)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--bleu-clair)' }}>
           <Icone nom={demande.envoyee ? 'valide' : 'alerte'} taille={28} epaisseur={2.8} />
         </span>
-        <h1 style={{ fontSize: 25, fontWeight: 800, lineHeight: 1.15 }} aria-live="polite">
+        <h1 style={{ fontSize: 25, fontWeight: 600, lineHeight: 1.15 }} aria-live="polite">
           {demande.envoyee ? 'Demande transmise' : 'Demande enregistrée'}
         </h1>
         <p style={{ fontSize: 15, lineHeight: 1.45, color: 'var(--bleu-voile)' }}>
@@ -88,7 +88,7 @@ export default function Confirmation() {
 
         {!demande.envoyee && (
           <section className="carte" style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <span style={{ fontSize: 16, fontWeight: 800, color: 'var(--bleu-nuit)' }}>Internet ne passe pas ? Essayez par SMS</span>
+            <span style={{ fontSize: 16, fontWeight: 600, color: 'var(--bleu-nuit)' }}>Internet ne passe pas ? Essayez par SMS</span>
             <span className="texte-doux" style={{ lineHeight: 1.4 }}>
               Un SMS passe souvent quand Internet est coupé. Le message est déjà rédigé, il suffit de l'envoyer.
               {numeroSms ? '' : ' Choisissez la personne à qui l\'envoyer.'}
@@ -110,13 +110,13 @@ export default function Confirmation() {
             <span className="texte-doux">Centre d'accueil ouvert le plus proche</span>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                <span style={{ fontSize: 17, fontWeight: 800, color: 'var(--bleu-nuit)' }}>{centre.nom}</span>
+                <span style={{ fontSize: 17, fontWeight: 600, color: 'var(--bleu-nuit)' }}>{centre.nom}</span>
                 <span style={{ fontSize: 14, color: 'var(--texte-doux)' }}>
                   {centre.distance} · {centre.details}
                 </span>
               </div>
               {centre.places !== null && (
-                <span style={{ background: 'var(--bleu-voile)', color: 'var(--bleu-nuit)', borderRadius: 8, padding: '4px 8px', fontSize: 13, fontWeight: 700, whiteSpace: 'nowrap' }}>
+                <span style={{ background: 'var(--bleu-voile)', color: 'var(--bleu-nuit)', borderRadius: 8, padding: '4px 8px', fontSize: 13, fontWeight: 600, whiteSpace: 'nowrap' }}>
                   {centre.places} places
                 </span>
               )}
@@ -129,7 +129,7 @@ export default function Confirmation() {
 
         {!utilisateur && (
           <section className="carte" style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <span style={{ fontSize: 16, fontWeight: 800, color: 'var(--bleu-nuit)' }}>Pour que les autorités puissent vous recontacter</span>
+            <span style={{ fontSize: 16, fontWeight: 600, color: 'var(--bleu-nuit)' }}>Pour que les autorités puissent vous recontacter</span>
             <span className="texte-doux" style={{ lineHeight: 1.4 }}>
               Créez votre compte en une étape : vos informations sont déjà remplies.
             </span>
@@ -140,14 +140,14 @@ export default function Confirmation() {
         )}
 
         <button type="button" className="bouton bouton--principal" onClick={partager}>
-          <Icone nom="message" taille={20} couleur="var(--cyan)" />
+          <Icone nom="message" taille={20} couleur="var(--bleu-clair)" />
           Prévenir mes proches
         </button>
 
-        <Link to="/signaler" style={{ textAlign: 'center', fontSize: 15, fontWeight: 700, padding: 12, minHeight: 44 }}>
+        <Link to="/signaler" style={{ textAlign: 'center', fontSize: 15, fontWeight: 600, padding: 12, minHeight: 44 }}>
           Mettez à jour votre situation et vos besoins en cas d'évolution
         </Link>
-        <Link to="/accueil" style={{ textAlign: 'center', fontSize: 15, fontWeight: 700, padding: 4, minHeight: 44 }}>
+        <Link to="/accueil" style={{ textAlign: 'center', fontSize: 15, fontWeight: 600, padding: 4, minHeight: 44 }}>
           Retour à l'accueil
         </Link>
       </main>

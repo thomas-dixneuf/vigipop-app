@@ -79,13 +79,13 @@ export default function MesInfos() {
   return (
     <div className="ecran">
       <EnTeteRetour retour="/profil">
-        <h1 style={{ fontSize: 21, fontWeight: 800, color: 'var(--bleu-nuit)' }}>Mes informations</h1>
+        <h1 style={{ fontSize: 30 }}>Mes informations</h1>
         <span className="texte-doux">Vérifiez-les et corrigez-les à tout moment</span>
       </EnTeteRetour>
 
       <main className="contenu" style={{ paddingTop: 12 }}>
         {enregistre && !edition && (
-          <p role="status" style={{ background: 'var(--bleu-voile)', color: 'var(--bleu-nuit)', borderRadius: 12, padding: '10px 14px', fontSize: 14, fontWeight: 700 }}>
+          <p role="status" style={{ background: 'var(--bleu-voile)', color: 'var(--bleu-nuit)', borderRadius: 12, padding: '10px 14px', fontSize: 14, fontWeight: 600 }}>
             ✓ Informations enregistrées
           </p>
         )}
@@ -129,7 +129,7 @@ export default function MesInfos() {
               </span>
             )}
             {erreurCode && (
-              <span role="alert" style={{ color: 'var(--danger)', fontSize: 14, fontWeight: 700 }}>
+              <span role="alert" style={{ color: 'var(--danger)', fontSize: 14, fontWeight: 600 }}>
                 {erreurCode}
               </span>
             )}
@@ -201,7 +201,7 @@ export default function MesInfos() {
                 <strong>C'est définitif.</strong> Une demande d'aide en cours sera aussi supprimée : en cas d'urgence, appelez le 112.
               </p>
               {erreurSuppression && (
-                <span role="alert" style={{ color: 'var(--danger)', fontSize: 14, fontWeight: 700 }}>
+                <span role="alert" style={{ color: 'var(--danger)', fontSize: 14, fontWeight: 600 }}>
                   {erreurSuppression}
                 </span>
               )}

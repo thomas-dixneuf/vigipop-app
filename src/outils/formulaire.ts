@@ -3,14 +3,14 @@ import type { TypeCode } from '../services/codeConnexion.ts'
 
 export const champ = {
   height: 52,
-  border: '2px solid var(--bordure)',
-  borderRadius: 12,
+  border: '1px solid var(--bordure)',
+  borderRadius: 10,
   padding: '0 14px',
   fontSize: 16,
   background: 'var(--blanc)',
 } as const
 
-export const libelle = { display: 'flex', flexDirection: 'column', gap: 6, fontSize: 14, fontWeight: 700 } as const
+export const libelle = { display: 'flex', flexDirection: 'column', gap: 6, fontSize: 14, fontWeight: 600, color: 'var(--bleu-nuit)' } as const
 
 // Numéro mobile français : 06 / 07, ou +33 6 / +33 7
 // Mobile français (06, 07 ou +33) ; dans un autre pays, un numéro de 6 à 15 chiffres, avec ou sans indicatif

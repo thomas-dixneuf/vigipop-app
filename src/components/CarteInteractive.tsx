@@ -72,7 +72,7 @@ export default function CarteInteractive({ reperes, centre, position, selection,
     // les zones de risque (permanentes) sous les zones à éviter (crise en cours)
     for (const z of zonesRisque) {
       L.polygon(z.points, {
-        color: '#0e3a52',
+        color: '#12384A',
         weight: attenuerRisques ? 1.5 : 2,
         opacity: attenuerRisques ? 0.6 : 1,
         dashArray: '6 5',

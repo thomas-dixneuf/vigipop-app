@@ -50,7 +50,7 @@ export default function Connexion() {
   return (
     <div className="ecran">
       <EnTeteRetour retour="/">
-        <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--bleu-nuit)' }}>Se connecter</h1>
+        <h1 style={{ fontSize: 30 }}>Se connecter</h1>
         <span className="texte-doux">Content de vous revoir</span>
       </EnTeteRetour>
 
@@ -68,7 +68,7 @@ export default function Connexion() {
         />
 
         {erreur && (
-          <p role="alert" style={{ color: 'var(--danger)', fontSize: 14, fontWeight: 700 }}>
+          <p role="alert" style={{ color: 'var(--danger)', fontSize: 14, fontWeight: 600 }}>
             {erreur}
           </p>
         )}
@@ -81,7 +81,7 @@ export default function Connexion() {
         </span>
         <p style={{ textAlign: 'center', fontSize: 15 }}>
           Pas encore de compte ?{' '}
-          <Link to="/inscription" style={{ fontWeight: 800 }}>
+          <Link to="/inscription" style={{ fontWeight: 600 }}>
             Créer un compte
           </Link>
         </p>

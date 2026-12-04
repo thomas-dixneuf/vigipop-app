@@ -92,7 +92,7 @@ export default function HebergementTrouve({ demande, recherche }: { demande: str
 
   return (
     <section aria-label="Hébergement trouvé" className="carte" style={{ display: 'flex', flexDirection: 'column', gap: 10, borderColor: 'var(--bleu)', borderWidth: 2 }}>
-      <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, fontWeight: 800, color: 'var(--bleu)', textTransform: 'uppercase', letterSpacing: 0.8 }}>
+      <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 600, color: 'var(--bleu)' }}>
         <Icone nom="accueil" taille={16} epaisseur={2.4} />
         Hébergement trouvé
       </span>

@@ -42,12 +42,12 @@ export default function Code() {
   return (
     <div className="ecran">
       <EnTeteRetour retour={modification ? '/profil/infos' : nouveauCompte ? '/inscription' : '/connexion'}>
-        <h1 style={{ fontSize: 21, fontWeight: 800, color: 'var(--bleu-nuit)' }}>Code de vérification</h1>
+        <h1 style={{ fontSize: 30 }}>Code de vérification</h1>
         <span className="texte-doux">Envoyé {moyenCode} {parSms ? 'au' : 'à'} {identifiant(utilisateur)}</span>
       </EnTeteRetour>
 
       <form onSubmit={(e) => void verifier(e)} className="contenu" style={{ paddingTop: 20, gap: 16 }}>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 14, fontWeight: 700 }}>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 14, fontWeight: 600 }}>
           Code à 6 chiffres
           <input
             type="text"
@@ -58,12 +58,12 @@ export default function Code() {
             onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
             placeholder="••••••"
             autoFocus
-            style={{ height: 64, border: '2px solid var(--bordure)', borderRadius: 14, textAlign: 'center', fontSize: 30, fontWeight: 800, letterSpacing: 12, background: 'var(--blanc)' }}
+            style={{ height: 64, border: '1px solid var(--bordure)', borderRadius: 12, textAlign: 'center', fontSize: 30, fontWeight: 600, letterSpacing: 12, background: 'var(--blanc)' }}
           />
         </label>
 
         {erreur && (
-          <p role="alert" style={{ color: 'var(--danger)', fontSize: 14, fontWeight: 700 }}>
+          <p role="alert" style={{ color: 'var(--danger)', fontSize: 14, fontWeight: 600 }}>
             {erreur}
           </p>
         )}
@@ -81,7 +81,7 @@ export default function Code() {
             if ('erreur' in resultat) return setErreur(resultat.erreur)
             setRenvoye(true)
           }}
-          disabled={renvoye} style={{ alignSelf: 'center', minHeight: 44, background: 'none', border: 'none', color: 'var(--bleu)', fontWeight: 700, fontSize: 15 }}>
+          disabled={renvoye} style={{ alignSelf: 'center', minHeight: 44, background: 'none', border: 'none', color: 'var(--bleu)', fontWeight: 600, fontSize: 15 }}>
           {renvoye ? 'Nouveau code envoyé' : "Je n'ai rien reçu, renvoyer le code"}
         </button>
 

@@ -3,9 +3,9 @@ import BoutonDemo from '../components/BoutonDemo.tsx'
 import BoutonInstallerApp from '../components/BoutonInstallerApp.tsx'
 import Icone from '../components/Icone.tsx'
 import Logo from '../components/Logo.tsx'
+import Anneaux from '../components/Ondes.tsx'
 import { useAppState } from '../state/AppState.tsx'
 
-const lienClair = { color: 'var(--cyan)', fontSize: 15, fontWeight: 700, minHeight: 44, display: 'flex', alignItems: 'center' } as const
 
 export default function Lancement() {
   const navigate = useNavigate()
@@ -13,20 +13,38 @@ export default function Lancement() {
   // Sans compte, seul le mode crise ouvre l'app (accès d'urgence)
   const urgenceSansCompte = !utilisateur && mode === 'crise'
   const propositionGeoloc = !urgenceSansCompte && !geoloc && !geolocProposee
+  const compact = urgenceSansCompte || propositionGeoloc
+  const haut = compact ? 32 : 96
+  const tailleLogo = compact ? 112 : 180
+  // Accès d'urgence : écran sombre, plein et lisible, sans motif ; sinon l'écran de marque
+  const sombre = urgenceSansCompte
+  const lienClair = {
+    color: sombre ? 'var(--bleu-clair)' : 'var(--bleu-nuit)',
+    fontSize: 15,
+    fontWeight: 600,
+    minHeight: 44,
+    display: 'flex',
+    alignItems: 'center',
+    textUnderlineOffset: 4,
+  } as const
 
   return (
     <div
-      className="ecran ecran--sombre"
-      style={{ alignItems: 'center', justifyContent: 'space-between', padding: `${urgenceSansCompte || propositionGeoloc ? 32 : 96}px 28px 32px`, gap: 24 }}
+      className={`ecran ${sombre ? 'ecran--sombre' : 'ecran--marque'}`}
+      style={{ position: 'relative', overflow: 'hidden', alignItems: 'center', justifyContent: 'space-between', padding: `${haut}px 28px 32px`, gap: 24 }}
     >
-      <Logo taille={urgenceSansCompte || propositionGeoloc ? 160 : 280} slogan />
+      {/* Les anneaux partent du logo */}
+      {!sombre && <Anneaux x="50%" y={`${haut + tailleLogo / 2}px`} rayon={compact ? 520 : 620} nombre={8} />}
+      <div className="apparait" style={{ position: 'relative', borderRadius: tailleLogo / 4, boxShadow: '0 30px 60px -24px rgba(14, 58, 82, 0.55)' }}>
+        <Logo taille={tailleLogo} />
+      </div>
 
       {compteEfface && !utilisateur && (
         // Compte effacé après 3 ans sans ouverture de l'app et deux rappels (RGPD, migration 0016)
-        <section aria-labelledby="titre-compte-efface" style={{ width: '100%', background: 'var(--blanc)', color: 'var(--texte)', borderRadius: 16, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <strong id="titre-compte-efface" style={{ fontSize: 17, color: 'var(--bleu-nuit)' }}>
+        <section aria-labelledby="titre-compte-efface" style={{ width: '100%', background: 'var(--blanc)', color: 'var(--texte)', borderRadius: 22, padding: '22px 20px 18px', display: 'flex', flexDirection: 'column', gap: 10, boxShadow: 'var(--ombre)' }}>
+          <h2 id="titre-compte-efface" style={{ fontSize: 21 }}>
             Votre compte a été effacé
-          </strong>
+          </h2>
           <span style={{ fontSize: 14, lineHeight: 1.4 }}>
             L'app n'avait pas été ouverte depuis 3 ans. Après deux rappels, votre compte a été effacé comme le prévoit notre
             politique de confidentialité (RGPD). En cas de crise, vous pouvez toujours demander de l'aide <strong>sans compte</strong>.
@@ -41,12 +59,12 @@ export default function Lancement() {
       )}
 
       {urgenceSansCompte ? (
-        <section role="alert" style={{ width: '100%', background: 'var(--blanc)', color: 'var(--texte)', borderRadius: 16, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, fontWeight: 800, color: 'var(--urgence)', textTransform: 'uppercase', letterSpacing: 0.8 }}>
+        <section role="alert" style={{ width: '100%', background: 'var(--blanc)', color: 'var(--texte)', borderRadius: 16, padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: 8, borderLeft: '4px solid var(--urgence)' }}>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 600, color: 'var(--urgence)' }}>
             <Icone nom="alerte" taille={16} epaisseur={2.4} />
             Mode crise activé par la mairie
           </span>
-          <span style={{ fontSize: 17, fontWeight: 800, color: 'var(--bleu-nuit)' }}>{alerte?.titre}</span>
+          <span className="titre" style={{ fontSize: 21, lineHeight: 1.2 }}>{alerte?.titre}</span>
           <span style={{ fontSize: 14, lineHeight: 1.4 }}>
             Vous pouvez demander de l'aide <strong>sans créer de compte</strong>.
           </span>
@@ -55,12 +73,12 @@ export default function Lancement() {
         // Dès la première ouverture : refusable, et jamais un passage obligé (le 112 reste en dessous)
         <section
           aria-labelledby="titre-geoloc"
-          style={{ width: '100%', background: 'var(--blanc)', color: 'var(--texte)', borderRadius: 16, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 8 }}
+          style={{ width: '100%', background: 'var(--blanc)', color: 'var(--texte)', borderRadius: 22, padding: '22px 20px 18px', display: 'flex', flexDirection: 'column', gap: 10, boxShadow: 'var(--ombre)' }}
         >
-          <strong id="titre-geoloc" style={{ fontSize: 17, color: 'var(--bleu-nuit)', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Icone nom="pin" taille={18} /> Autoriser la localisation ?
-          </strong>
-          <span style={{ fontSize: 14, lineHeight: 1.4 }}>
+          <h2 id="titre-geoloc" style={{ fontSize: 21, lineHeight: 1.2 }}>
+            Voir les secours de la ville où vous êtes ?
+          </h2>
+          <span style={{ fontSize: 14, lineHeight: 1.55, color: 'var(--texte-doux)' }}>
             Vigipop vous montre les lieux d'accueil et les alertes de la commune où vous êtes, même en visite. Votre position sert
             seulement à trouver la commune : elle n'est jamais enregistrée.
           </span>
@@ -72,14 +90,22 @@ export default function Lancement() {
           </button>
         </section>
       ) : (
-        <p style={{ textAlign: 'center', fontSize: 17, lineHeight: 1.5, color: 'var(--bleu-voile)', maxWidth: 300 }}>
-          Signaler sa situation, trouver de l'aide, aider ses voisins.
-        </p>
+        <div className="apparait" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, animationDelay: '0.15s' }}>
+          {/* Signature de la marque */}
+          <p className="titre" style={{ textAlign: 'center', fontSize: 40, maxWidth: 320 }}>
+            Ensemble,
+            <br />
+            face à l'imprévu.
+          </p>
+          <p style={{ textAlign: 'center', fontSize: 16, lineHeight: 1.5, color: 'var(--texte-doux)', maxWidth: 300 }}>
+            Signaler sa situation, trouver de l'aide, aider ses voisins.
+          </p>
+        </div>
       )}
 
       <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'center' }}>
         {utilisateur ? (
-          <Link to="/accueil" className="bouton bouton--clair" style={{ width: '100%', fontSize: 18 }}>
+          <Link to="/accueil" className="bouton bouton--principal" style={{ width: '100%', fontSize: 18 }}>
             {utilisateur.prenom ? `Continuer, ${utilisateur.prenom}` : 'Continuer'}
           </Link>
         ) : urgenceSansCompte ? (
@@ -96,7 +122,7 @@ export default function Lancement() {
           </>
         ) : (
           <>
-            <Link to="/inscription" className="bouton bouton--clair" style={{ width: '100%', fontSize: 18 }}>
+            <Link to="/inscription" className="bouton bouton--principal" style={{ width: '100%', fontSize: 18 }}>
               Créer mon compte
             </Link>
             <Link to="/connexion" style={lienClair}>
@@ -124,10 +150,10 @@ export default function Lancement() {
         {/* Ordinateur ou Android ouvert dans Chrome / Edge : l'app s'installe comme un logiciel (pas en accès d'urgence) */}
         {!urgenceSansCompte && <BoutonInstallerApp style={{ ...lienClair, background: 'none', border: 'none', justifyContent: 'center' }} />}
         {/* Le 112 reste joignable même sans compte et sans crise déclarée */}
-        <a href="tel:112" style={{ ...lienClair, color: 'var(--blanc)', fontWeight: 400, fontSize: 14 }}>
-          Danger immédiat ?&nbsp;<strong style={{ color: 'var(--consigne)' }}>Appelez le 112</strong>
+        <a href="tel:112" style={{ ...lienClair, color: sombre ? 'var(--blanc)' : 'var(--texte)', fontWeight: 500, fontSize: 14, textDecoration: 'none', marginTop: 4 }}>
+          Danger immédiat ?&nbsp;<strong style={{ color: sombre ? 'var(--consigne)' : 'var(--danger)' }}>Appelez le 112</strong>
         </a>
-        {!utilisateur && <BoutonDemo sombre />}
+        {!utilisateur && <BoutonDemo sombre={sombre} />}
       </div>
     </div>
   )
