@@ -32,8 +32,18 @@ export default function Lancement() {
       className={`ecran ${sombre ? 'ecran--sombre' : 'ecran--marque'}`}
       style={{ position: 'relative', overflow: 'hidden', alignItems: 'center', justifyContent: 'space-between', padding: `${haut}px 28px 32px`, gap: 24 }}
     >
-      {/* Les anneaux partent du logo */}
-      {!sombre && <Anneaux x="50%" y={`${haut + tailleLogo / 2}px`} rayon={compact ? 520 : 620} nombre={8} />}
+      {/* Les anneaux entourent le logo, sans passer sous les textes ; l'onde part du bord du logo */}
+      {!sombre && (
+        <Anneaux
+          x="50%"
+          y={`${haut + tailleLogo / 2}px`}
+          rayon={Math.round(tailleLogo * 1.5)}
+          nombre={3}
+          couleurs={['#dcf0f5', '#cde8ef', '#bfe1ea']}
+          emission="var(--bleu)"
+          depart={tailleLogo / 2}
+        />
+      )}
       <div className="apparait" style={{ position: 'relative', borderRadius: tailleLogo / 4, boxShadow: '0 30px 60px -24px rgba(14, 58, 82, 0.55)' }}>
         <Logo taille={tailleLogo} />
       </div>
