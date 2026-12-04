@@ -1,5 +1,5 @@
 // Motif de la marque : les anneaux du point du « i » de Vigipop, une alerte qui se propage.
-// Grands anneaux pleins ton sur ton, recadrés ; ils respirent et une onde fine part du centre.
+// Grands anneaux pleins ton sur ton, fixes ; une onde fine part du centre et s'efface.
 // Décoratif seulement (aria-hidden). Jamais derrière un paragraphe, jamais en mode crise.
 
 type Props = {
@@ -13,10 +13,15 @@ type Props = {
   couleurs?: string[]
   // Onde fine qui part du centre (couleur du trait), ou rien
   emission?: string | false
+  // Rayon de départ de l'onde (bord du logo), en px
+  depart?: number
 }
 
 const pos = (v: number | string) => (typeof v === 'number' ? `${v}%` : v)
+const mouvementReduit = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
+// Anneaux fixes, nets et réguliers ; seule une onde fine part du centre et s'efface (animation SVG,
+// identique sur tous les navigateurs et dans les applis Android / iOS)
 export default function Anneaux({
   x = 50,
   y = 50,
@@ -24,8 +29,10 @@ export default function Anneaux({
   nombre = 7,
   couleurs = ['#d3ecf3', '#e8f5f9'],
   emission = 'var(--bleu-clair)',
+  depart = 0,
 }: Props) {
   const pas = rayon / nombre
+  const animer = emission && !mouvementReduit()
   return (
     <svg
       aria-hidden="true"
@@ -35,20 +42,15 @@ export default function Anneaux({
     >
       <svg x={pos(x)} y={pos(y)} overflow="visible">
         {Array.from({ length: nombre }, (_, i) => (
-          <circle
-            key={i}
-            className="anneau"
-            r={rayon - i * pas}
-            fill={couleurs[i % couleurs.length]}
-            style={{ animationDelay: `${-i * 0.35}s` }}
-          />
+          <circle key={i} r={rayon - i * pas} fill={couleurs[i % couleurs.length]} />
         ))}
-        {emission && (
-          <>
-            <circle className="emission" r={rayon} fill="none" stroke={emission} strokeWidth={2} opacity={0} />
-            <circle className="emission" r={rayon} fill="none" stroke={emission} strokeWidth={2} opacity={0} />
-          </>
-        )}
+        {animer &&
+          [0, 2].map((retard) => (
+            <circle key={retard} r={depart} fill="none" stroke={emission} strokeWidth={2.5} opacity={0}>
+              <animate attributeName="r" from={depart} to={rayon} dur="4s" begin={`${retard}s`} repeatCount="indefinite" calcMode="spline" keyTimes="0;1" keySplines="0.2 0.6 0.3 1" />
+              <animate attributeName="opacity" values="0.9;0" dur="4s" begin={`${retard}s`} repeatCount="indefinite" />
+            </circle>
+          ))}
       </svg>
     </svg>
   )
