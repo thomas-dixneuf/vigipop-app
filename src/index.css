@@ -156,8 +156,8 @@ h1, h2, .titre { font-family: var(--police-titre); font-weight: 800; color: var(
   padding-bottom: 56px;
 }
 
-/* Repère « Crise en cours » dans l'en-tête */
-.pastille-crise { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 14px 0 10px; border-radius: 999px; background: var(--urgence); color: var(--blanc); font-size: 14px; font-weight: 700; box-shadow: 0 6px 16px -8px rgba(217, 72, 15, 0.7); }
+/* Repère « Crise en cours » dans l'en-tête : rouge danger, comme le 112 (l'orange reste aux gestes) */
+.pastille-crise { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 14px 0 10px; border-radius: 999px; background: var(--danger); color: var(--blanc); font-size: 14px; font-weight: 700; box-shadow: 0 6px 16px -8px rgba(180, 35, 24, 0.7); }
 
 /* ===== Mouvement : les motifs vivent, sans jamais gêner (désactivé si l'utilisateur limite les animations) ===== */
 @media (prefers-reduced-motion: no-preference) {

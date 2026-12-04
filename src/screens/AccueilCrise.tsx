@@ -45,7 +45,7 @@ export default function AccueilCrise() {
   return (
     <div className="ecran">
       <EnTete marque anneaux={false}>
-        {/* Repère d'urgence : la seule touche d'orange hors des gestes urgents, avec la pulsation */}
+        {/* Repère d'urgence : rouge danger, comme le 112, avec la pulsation */}
         <span className="pastille-crise">
           <Pulsation couleur="var(--blanc)" taille={16} />
           Crise en cours
