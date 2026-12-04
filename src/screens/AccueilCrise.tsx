@@ -44,7 +44,13 @@ export default function AccueilCrise() {
 
   return (
     <div className="ecran">
-      <EnTete marque anneaux={false} />
+      <EnTete marque anneaux={false}>
+        {/* Repère d'urgence : la seule touche d'orange hors des gestes urgents, avec la pulsation */}
+        <span className="pastille-crise">
+          <Pulsation couleur="var(--blanc)" taille={16} />
+          Crise en cours
+        </span>
+      </EnTete>
       <main className="contenu" style={{ gap: 12 }}>
         <section role="alert" className="apparait" style={{ background: 'var(--bleu-nuit)', color: 'var(--blanc)', borderRadius: 24, padding: 8, display: 'flex', flexDirection: 'column', gap: 8, boxShadow: 'var(--ombre)' }}>
           <div style={{ padding: '12px 12px 4px', display: 'flex', flexDirection: 'column', gap: 8 }}>
