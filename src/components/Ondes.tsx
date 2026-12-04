@@ -1,5 +1,5 @@
 // Motif de la marque : les anneaux du point du « i » de Vigipop, une alerte qui se propage.
-// Grands anneaux pleins ton sur ton, fixes ; une onde fine part du centre et s'efface.
+// Grands anneaux pleins ton sur ton, fixes. Ils n'animent qu'à l'ouverture de l'app (rideau, puis anneaux qui jaillissent).
 // Décoratif seulement (aria-hidden). Jamais derrière un paragraphe, jamais en mode crise.
 
 type Props = {
@@ -11,28 +11,18 @@ type Props = {
   nombre?: number
   // Couleurs alternées, de l'extérieur vers le centre
   couleurs?: string[]
-  // Onde fine qui part du centre (couleur du trait), ou rien
-  emission?: string | false
-  // Rayon de départ de l'onde (bord du logo), en px
-  depart?: number
+  // Ouverture de l'app : les anneaux jaillissent du centre l'un après l'autre, puis restent immobiles
+  entree?: { debut: number; rayonDepart?: number }
 }
 
 const pos = (v: number | string) => (typeof v === 'number' ? `${v}%` : v)
-const mouvementReduit = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+export const mouvementReduit = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
-// Anneaux fixes, nets et réguliers ; seule une onde fine part du centre et s'efface (animation SVG,
-// identique sur tous les navigateurs et dans les applis Android / iOS)
-export default function Anneaux({
-  x = 50,
-  y = 50,
-  rayon = 420,
-  nombre = 7,
-  couleurs = ['#d3ecf3', '#e8f5f9'],
-  emission = 'var(--bleu-clair)',
-  depart = 0,
-}: Props) {
+// Anneaux fixes, nets et réguliers. Seule animation : leur arrivée à l'ouverture (animation SVG native,
+// identique sur ordinateur et dans les applis Android / iOS ; rien si l'utilisateur limite les animations)
+export default function Anneaux({ x = 50, y = 50, rayon = 420, nombre = 7, couleurs = ['#d3ecf3', '#e8f5f9'], entree }: Props) {
   const pas = rayon / nombre
-  const animer = emission && !mouvementReduit()
+  const animer = entree && !mouvementReduit()
   return (
     <svg
       aria-hidden="true"
@@ -41,16 +31,43 @@ export default function Anneaux({
       style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}
     >
       <svg x={pos(x)} y={pos(y)} overflow="visible">
-        {Array.from({ length: nombre }, (_, i) => (
-          <circle key={i} r={rayon - i * pas} fill={couleurs[i % couleurs.length]} />
-        ))}
-        {animer &&
-          [0, 2].map((retard) => (
-            <circle key={retard} r={depart} fill="none" stroke={emission} strokeWidth={2.5} opacity={0}>
-              <animate attributeName="r" from={depart} to={rayon} dur="4s" begin={`${retard}s`} repeatCount="indefinite" calcMode="spline" keyTimes="0;1" keySplines="0.2 0.6 0.3 1" />
-              <animate attributeName="opacity" values="0.9;0" dur="4s" begin={`${retard}s`} repeatCount="indefinite" />
+        {Array.from({ length: nombre }, (_, i) => {
+          const r = rayon - i * pas
+          // Le plus petit part en premier : l'onde se propage du centre vers l'extérieur
+          const ordre = nombre - 1 - i
+          const r0 = entree?.rayonDepart ?? 0
+          return (
+            <circle key={i} r={animer ? r0 : r} fill={couleurs[i % couleurs.length]}>
+              {animer && (
+                <animate
+                  attributeName="r"
+                  values={`${r0};${(r * 1.12).toFixed(1)};${(r * 0.97).toFixed(1)};${r}`}
+                  keyTimes="0;0.55;0.8;1"
+                  dur="0.9s"
+                  begin={`${(entree.debut + ordre * 0.12).toFixed(2)}s`}
+                  fill="freeze"
+                  calcMode="spline"
+                  keySplines="0.2 0.7 0.3 1;0.4 0 0.6 1;0.4 0 0.6 1"
+                />
+              )}
             </circle>
-          ))}
+          )
+        })}
+      </svg>
+    </svg>
+  )
+}
+
+// Rideau d'ouverture : un aplat Bleu Vigipop couvre l'écran puis se resserre dans le logo
+export function Rideau({ x, y, rayonFinal }: { x: number | string; y: number | string; rayonFinal: number }) {
+  if (mouvementReduit()) return null
+  return (
+    <svg aria-hidden="true" focusable="false" className="anneaux rideau" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 5 }}>
+      <svg x={pos(x)} y={pos(y)} overflow="visible">
+        <circle r={1400} fill="var(--bleu)">
+          <animate attributeName="r" values={`1400;${rayonFinal}`} dur="0.75s" begin="0.15s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.7 0 0.3 1" />
+          <animate attributeName="opacity" values="1;0" dur="0.2s" begin="0.85s" fill="freeze" />
+        </circle>
       </svg>
     </svg>
   )

@@ -76,7 +76,7 @@ export default function AccueilVeille() {
 
         {/* Préparation : trois gestes, cochés au fur et à mesure */}
         <section data-visite="preparation" aria-labelledby="titre-preparation" className="bloc bloc--nuit apparait" style={{ padding: '20px 18px 10px' }}>
-          <Anneaux x="100%" y="0%" rayon={170} nombre={5} couleurs={['rgba(134, 221, 255, 0.10)', 'rgba(134, 221, 255, 0.04)']} emission={false} />
+          <Anneaux x="100%" y="0%" rayon={170} nombre={5} couleurs={['rgba(134, 221, 255, 0.10)', 'rgba(134, 221, 255, 0.04)']} />
           <h2 id="titre-preparation" className="titre" style={{ fontSize: 26 }}>
             {prochaine ? 'Se préparer' : 'Vous êtes prêt(e)'}
           </h2>
@@ -146,7 +146,7 @@ export default function AccueilVeille() {
           <div style={{ display: 'grid', gridTemplateColumns: risquesCommune.length > 0 && lieuxAccueil.length > 0 ? '1fr 1fr' : '1fr', gap: 12 }}>
             {risquesCommune.length > 0 && (
               <section className="bloc bloc--doux apparait" aria-labelledby="titre-risques" style={{ minHeight: 150 }}>
-                <Anneaux x="105%" y="105%" rayon={110} nombre={4} couleurs={['rgba(255, 255, 255, 0.35)', 'rgba(255, 255, 255, 0.15)']} emission={false} />
+                <Anneaux x="105%" y="105%" rayon={110} nombre={4} couleurs={['rgba(255, 255, 255, 0.35)', 'rgba(255, 255, 255, 0.15)']} />
                 <h2 id="titre-risques" style={{ fontFamily: 'var(--police)', fontSize: 13, fontWeight: 700, letterSpacing: 0, color: 'var(--bleu)' }}>
                   {communeVisitee ? `Risques à ${communeVisitee.nom}` : 'Risques de ma commune'}
                 </h2>

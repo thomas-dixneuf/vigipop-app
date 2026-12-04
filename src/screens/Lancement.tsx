@@ -2,7 +2,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import BoutonDemo from '../components/BoutonDemo.tsx'
 import BoutonInstallerApp from '../components/BoutonInstallerApp.tsx'
 import Logo from '../components/Logo.tsx'
-import Anneaux, { Pulsation } from '../components/Ondes.tsx'
+import Anneaux, { Pulsation, Rideau } from '../components/Ondes.tsx'
 import { useAppState } from '../state/AppState.tsx'
 
 
@@ -32,7 +32,7 @@ export default function Lancement() {
       className={`ecran ${sombre ? 'ecran--sombre' : 'ecran--marque'}`}
       style={{ position: 'relative', overflow: 'hidden', alignItems: 'center', justifyContent: 'space-between', padding: `${haut}px 28px 32px`, gap: 24 }}
     >
-      {/* Les anneaux entourent le logo, sans passer sous les textes ; l'onde part du bord du logo */}
+      {/* Ouverture : l'aplat bleu se resserre dans le logo, le logo rebondit, les anneaux jaillissent puis s'arrêtent */}
       {!sombre && (
         <Anneaux
           x="50%"
@@ -40,11 +40,11 @@ export default function Lancement() {
           rayon={Math.round(tailleLogo * 1.5)}
           nombre={3}
           couleurs={['#dcf0f5', '#cde8ef', '#bfe1ea']}
-          emission="var(--bleu)"
-          depart={tailleLogo / 2}
+          entree={{ debut: 0.7, rayonDepart: tailleLogo / 2 }}
         />
       )}
-      <div className="apparait" style={{ position: 'relative', borderRadius: tailleLogo / 4, boxShadow: '0 30px 60px -24px rgba(14, 58, 82, 0.55)' }}>
+      {!sombre && <Rideau x="50%" y={`${haut + tailleLogo / 2}px`} rayonFinal={tailleLogo / 2} />}
+      <div className={sombre ? 'apparait' : 'logo-entree'} style={{ position: 'relative', zIndex: 6, borderRadius: tailleLogo / 4, boxShadow: '0 30px 60px -24px rgba(14, 58, 82, 0.55)' }}>
         <Logo taille={tailleLogo} />
       </div>
 

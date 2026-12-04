@@ -177,9 +177,18 @@ h1, h2, .titre { font-family: var(--police-titre); font-weight: 800; color: var(
   .apparait:nth-child(5) { animation-delay: 0.24s; }
   .apparait:nth-child(n + 6) { animation-delay: 0.3s; }
 
+  /* Ouverture de l'app (écran de lancement) : le logo rebondit pendant que le rideau bleu se resserre,
+     puis le reste de l'écran arrive, une fois ; ensuite plus rien ne bouge */
+  .logo-entree { animation: logo-entree 1s cubic-bezier(0.3, 0.7, 0.2, 1) 0.2s both; }
+  .ecran--marque > :not(.anneaux):not(.logo-entree) { animation: apparait 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: 1s; }
+  .ecran--marque > :not(.anneaux):not(.logo-entree) ~ :not(.anneaux) { animation-delay: 1.08s; }
+  .ecran--marque > :not(.anneaux):not(.logo-entree) ~ :not(.anneaux) ~ :not(.anneaux) { animation-delay: 1.16s; }
+  .ecran--marque > :not(.anneaux):not(.logo-entree) ~ :not(.anneaux) ~ :not(.anneaux) ~ :not(.anneaux) { animation-delay: 1.24s; }
+
   /* Pulsation : un point qui émet (statut en direct) */
   .pulsation circle + circle { transform-box: fill-box; transform-origin: center; animation: pulsation 2.4s ease-out infinite; }
   .pulsation circle + circle + circle { animation-delay: 0.6s; }
 }
+@keyframes logo-entree { 0% { transform: scale(0.55) rotate(-10deg); } 55% { transform: scale(1.1) rotate(3deg); } 80% { transform: scale(0.97) rotate(-1deg); } 100% { transform: scale(1) rotate(0); } }
 @keyframes apparait { from { opacity: 0; transform: translateY(14px); } }
 @keyframes pulsation { 0% { transform: scale(0.6); opacity: 0.8; } 100% { transform: scale(1.25); opacity: 0; } }
