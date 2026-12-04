@@ -1,15 +1,14 @@
-import { Link, useNavigate } from 'react-router-dom'
-import BoutonDemo from '../components/BoutonDemo.tsx'
+import { Link } from 'react-router-dom'
 import BoutonInstallerApp from '../components/BoutonInstallerApp.tsx'
 import Icone from '../components/Icone.tsx'
 import Logo from '../components/Logo.tsx'
 import Anneaux, { Pulsation, Rideau } from '../components/Ondes.tsx'
+import { serveur } from '../services/serveur.ts'
 import { useAppState } from '../state/AppState.tsx'
 
 
 export default function Lancement() {
-  const navigate = useNavigate()
-  const { utilisateur, mode, alerte, geoloc, activerGeoloc, geolocProposee, repondreGeoloc, compteEfface, oublierCompteEfface } = useAppState()
+  const { utilisateur, mode, alerte, geoloc, geolocProposee, repondreGeoloc, compteEfface, oublierCompteEfface, basculerMode } = useAppState()
   // Sans compte, seul le mode crise ouvre l'app (accès d'urgence)
   const urgenceSansCompte = !utilisateur && mode === 'crise'
   const propositionGeoloc = !urgenceSansCompte && !geoloc && !geolocProposee
@@ -46,7 +45,10 @@ export default function Lancement() {
       )}
       {!sombre && <Rideau x="50%" y={`${haut + tailleLogo / 2}px`} rayonFinal={tailleLogo / 2} />}
       <div className={sombre ? 'apparait' : 'logo-entree'} style={{ position: 'relative', zIndex: 6, borderRadius: tailleLogo / 4, boxShadow: '0 30px 60px -24px rgba(14, 58, 82, 0.55)' }}>
-        <Logo taille={tailleLogo} />
+        {/* Démonstration seulement (sans serveur) : un double toucher sur le logo simule la crise, sans bouton visible */}
+        <div onDoubleClick={serveur ? undefined : basculerMode}>
+          <Logo taille={tailleLogo} />
+        </div>
       </div>
 
       {compteEfface && !utilisateur && (
@@ -139,29 +141,11 @@ export default function Lancement() {
             <Link to="/connexion" style={{ ...lienClair, marginTop: -4 }}>
               J'ai déjà un compte
             </Link>
-            {/* Sans compte, à tout moment : deux tuiles, à part des liens de compte */}
-            <div style={{ width: '100%', display: 'grid', gridTemplateColumns: !geoloc && geolocProposee ? '1fr 1fr' : '1fr', gap: 10, marginTop: 6 }}>
-              <Link to="/carte" className="bloc bloc--blanc tuile-lancement">
-                <span className="tuile-lancement__icone"><Icone nom="carte" taille={22} /></span>
-                <strong>Carte des secours</strong>
-                <span className="texte-doux">Sans compte</span>
-              </Link>
-              {/* De passage, ou sa ville n'a pas Vigipop : la carte montre les services de la ville où l'on est */}
-              {!geoloc && geolocProposee && (
-                <button
-                  type="button"
-                  className="bloc bloc--blanc tuile-lancement"
-                  onClick={() => {
-                    activerGeoloc(true)
-                    navigate('/carte')
-                  }}
-                >
-                  <span className="tuile-lancement__icone"><Icone nom="pin" taille={22} /></span>
-                  <strong>De passage ?</strong>
-                  <span className="texte-doux">Services de la ville où je suis</span>
-                </button>
-              )}
-            </div>
+            {/* Sans compte, à tout moment : un bouton à contour, distinct des liens de compte ; « De passage ? » est proposé sur la carte */}
+            <Link to="/carte" className="bouton bouton--contour" style={{ width: '100%', marginTop: 4 }}>
+              <Icone nom="carte" taille={20} />
+              Voir la carte des secours
+            </Link>
           </>
         )}
 
@@ -171,7 +155,6 @@ export default function Lancement() {
         <a href="tel:112" style={{ ...lienClair, color: sombre ? 'var(--blanc)' : 'var(--texte)', fontWeight: 500, fontSize: 14, textDecoration: 'none', marginTop: 4 }}>
           Danger immédiat ?&nbsp;<strong style={{ color: sombre ? 'var(--consigne)' : 'var(--danger)' }}>Appelez le 112</strong>
         </a>
-        {!utilisateur && <BoutonDemo sombre={sombre} />}
       </div>
     </div>
   )
