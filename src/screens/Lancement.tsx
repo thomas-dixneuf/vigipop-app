@@ -1,14 +1,14 @@
-import { Link, useNavigate } from 'react-router-dom'
-import BoutonDemo from '../components/BoutonDemo.tsx'
+import { Link } from 'react-router-dom'
 import BoutonInstallerApp from '../components/BoutonInstallerApp.tsx'
+import Icone from '../components/Icone.tsx'
 import Logo from '../components/Logo.tsx'
-import Anneaux, { Pulsation } from '../components/Ondes.tsx'
+import Anneaux, { Pulsation, Rideau } from '../components/Ondes.tsx'
+import { serveur } from '../services/serveur.ts'
 import { useAppState } from '../state/AppState.tsx'
 
 
 export default function Lancement() {
-  const navigate = useNavigate()
-  const { utilisateur, mode, alerte, geoloc, activerGeoloc, geolocProposee, repondreGeoloc, compteEfface, oublierCompteEfface } = useAppState()
+  const { utilisateur, mode, alerte, geoloc, geolocProposee, repondreGeoloc, compteEfface, oublierCompteEfface, basculerMode } = useAppState()
   // Sans compte, seul le mode crise ouvre l'app (accès d'urgence)
   const urgenceSansCompte = !utilisateur && mode === 'crise'
   const propositionGeoloc = !urgenceSansCompte && !geoloc && !geolocProposee
@@ -32,7 +32,7 @@ export default function Lancement() {
       className={`ecran ${sombre ? 'ecran--sombre' : 'ecran--marque'}`}
       style={{ position: 'relative', overflow: 'hidden', alignItems: 'center', justifyContent: 'space-between', padding: `${haut}px 28px 32px`, gap: 24 }}
     >
-      {/* Les anneaux entourent le logo, sans passer sous les textes ; l'onde part du bord du logo */}
+      {/* Ouverture : l'aplat bleu se resserre dans le logo, le logo rebondit, les anneaux jaillissent puis s'arrêtent */}
       {!sombre && (
         <Anneaux
           x="50%"
@@ -40,12 +40,15 @@ export default function Lancement() {
           rayon={Math.round(tailleLogo * 1.5)}
           nombre={3}
           couleurs={['#dcf0f5', '#cde8ef', '#bfe1ea']}
-          emission="var(--bleu)"
-          depart={tailleLogo / 2}
+          entree={{ debut: 0.7, rayonDepart: tailleLogo / 2 }}
         />
       )}
-      <div className="apparait" style={{ position: 'relative', borderRadius: tailleLogo / 4, boxShadow: '0 30px 60px -24px rgba(14, 58, 82, 0.55)' }}>
-        <Logo taille={tailleLogo} />
+      {!sombre && <Rideau x="50%" y={`${haut + tailleLogo / 2}px`} rayonFinal={tailleLogo / 2} />}
+      <div className={sombre ? 'apparait' : 'logo-entree'} style={{ position: 'relative', zIndex: 6, borderRadius: tailleLogo / 4, boxShadow: '0 30px 60px -24px rgba(14, 58, 82, 0.55)' }}>
+        {/* Démonstration seulement (sans serveur) : un double toucher sur le logo simule la crise, sans bouton visible */}
+        <div onDoubleClick={serveur ? undefined : basculerMode}>
+          <Logo taille={tailleLogo} />
+        </div>
       </div>
 
       {compteEfface && !utilisateur && (
@@ -135,25 +138,14 @@ export default function Lancement() {
             <Link to="/inscription" className="bouton bouton--principal" style={{ width: '100%', fontSize: 18 }}>
               Créer mon compte
             </Link>
-            <Link to="/connexion" style={lienClair}>
+            <Link to="/connexion" style={{ ...lienClair, marginTop: -4 }}>
               J'ai déjà un compte
             </Link>
-            <Link to="/carte" style={lienClair}>
+            {/* Sans compte, à tout moment : un bouton à contour, distinct des liens de compte ; « De passage ? » est proposé sur la carte */}
+            <Link to="/carte" className="bouton bouton--contour" style={{ width: '100%', marginTop: 4 }}>
+              <Icone nom="carte" taille={20} />
               Voir la carte des secours
             </Link>
-            {/* De passage, ou sa ville n'a pas Vigipop : la carte montre les services de la ville où l'on est */}
-            {!geoloc && geolocProposee && (
-              <button
-                type="button"
-                style={{ ...lienClair, background: 'none', border: 'none', textAlign: 'center', justifyContent: 'center' }}
-                onClick={() => {
-                  activerGeoloc(true)
-                  navigate('/carte')
-                }}
-              >
-                De passage ? Voir les services de la ville où je suis
-              </button>
-            )}
           </>
         )}
 
@@ -163,7 +155,6 @@ export default function Lancement() {
         <a href="tel:112" style={{ ...lienClair, color: sombre ? 'var(--blanc)' : 'var(--texte)', fontWeight: 500, fontSize: 14, textDecoration: 'none', marginTop: 4 }}>
           Danger immédiat ?&nbsp;<strong style={{ color: sombre ? 'var(--consigne)' : 'var(--danger)' }}>Appelez le 112</strong>
         </a>
-        {!utilisateur && <BoutonDemo sombre={sombre} />}
       </div>
     </div>
   )

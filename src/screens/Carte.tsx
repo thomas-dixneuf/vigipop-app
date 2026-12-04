@@ -156,7 +156,8 @@ export default function Carte() {
           ))}
         </div>
 
-        <BandeauVille />
+        {/* De passage : la carte propose elle-même d'afficher la ville où l'on est */}
+        <BandeauVille proposer />
 
         {zoneActuelle && (
           <p role="alert" style={{ background: 'var(--danger)', color: 'var(--blanc)', borderRadius: 14, padding: '12px 14px', fontSize: 15, lineHeight: 1.4 }}>
