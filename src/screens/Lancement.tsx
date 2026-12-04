@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom'
 import BoutonDemo from '../components/BoutonDemo.tsx'
 import BoutonInstallerApp from '../components/BoutonInstallerApp.tsx'
+import Icone from '../components/Icone.tsx'
 import Logo from '../components/Logo.tsx'
 import Anneaux, { Pulsation, Rideau } from '../components/Ondes.tsx'
 import { useAppState } from '../state/AppState.tsx'
@@ -135,25 +136,32 @@ export default function Lancement() {
             <Link to="/inscription" className="bouton bouton--principal" style={{ width: '100%', fontSize: 18 }}>
               Créer mon compte
             </Link>
-            <Link to="/connexion" style={lienClair}>
+            <Link to="/connexion" style={{ ...lienClair, marginTop: -4 }}>
               J'ai déjà un compte
             </Link>
-            <Link to="/carte" style={lienClair}>
-              Voir la carte des secours
-            </Link>
-            {/* De passage, ou sa ville n'a pas Vigipop : la carte montre les services de la ville où l'on est */}
-            {!geoloc && geolocProposee && (
-              <button
-                type="button"
-                style={{ ...lienClair, background: 'none', border: 'none', textAlign: 'center', justifyContent: 'center' }}
-                onClick={() => {
-                  activerGeoloc(true)
-                  navigate('/carte')
-                }}
-              >
-                De passage ? Voir les services de la ville où je suis
-              </button>
-            )}
+            {/* Sans compte, à tout moment : deux tuiles, à part des liens de compte */}
+            <div style={{ width: '100%', display: 'grid', gridTemplateColumns: !geoloc && geolocProposee ? '1fr 1fr' : '1fr', gap: 10, marginTop: 6 }}>
+              <Link to="/carte" className="bloc bloc--blanc tuile-lancement">
+                <span className="tuile-lancement__icone"><Icone nom="carte" taille={22} /></span>
+                <strong>Carte des secours</strong>
+                <span className="texte-doux">Sans compte</span>
+              </Link>
+              {/* De passage, ou sa ville n'a pas Vigipop : la carte montre les services de la ville où l'on est */}
+              {!geoloc && geolocProposee && (
+                <button
+                  type="button"
+                  className="bloc bloc--blanc tuile-lancement"
+                  onClick={() => {
+                    activerGeoloc(true)
+                    navigate('/carte')
+                  }}
+                >
+                  <span className="tuile-lancement__icone"><Icone nom="pin" taille={22} /></span>
+                  <strong>De passage ?</strong>
+                  <span className="texte-doux">Services de la ville où je suis</span>
+                </button>
+              )}
+            </div>
           </>
         )}
 
