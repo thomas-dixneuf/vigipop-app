@@ -1,9 +1,8 @@
 import { Link, useNavigate } from 'react-router-dom'
 import BoutonDemo from '../components/BoutonDemo.tsx'
 import BoutonInstallerApp from '../components/BoutonInstallerApp.tsx'
-import Icone from '../components/Icone.tsx'
 import Logo from '../components/Logo.tsx'
-import Anneaux from '../components/Ondes.tsx'
+import Anneaux, { Pulsation } from '../components/Ondes.tsx'
 import { useAppState } from '../state/AppState.tsx'
 
 
@@ -59,9 +58,10 @@ export default function Lancement() {
       )}
 
       {urgenceSansCompte ? (
-        <section role="alert" style={{ width: '100%', background: 'var(--blanc)', color: 'var(--texte)', borderRadius: 16, padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: 8, borderLeft: '4px solid var(--urgence)' }}>
-          <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 600, color: 'var(--urgence)' }}>
-            <Icone nom="alerte" taille={16} epaisseur={2.4} />
+        <section role="alert" style={{ width: '100%', background: 'var(--blanc)', color: 'var(--texte)', borderRadius: 16, padding: '18px 20px', display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 10, borderLeft: '4px solid var(--danger)' }}>
+          {/* Même repère rouge que « Crise en cours » sur l'accueil */}
+          <span className="pastille-crise">
+            <Pulsation couleur="var(--blanc)" taille={16} />
             Mode crise activé par la mairie
           </span>
           <span className="titre" style={{ fontSize: 21, lineHeight: 1.2 }}>{alerte?.titre}</span>
