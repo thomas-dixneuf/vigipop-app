@@ -13,6 +13,7 @@ import Pourquoi from './screens/Pourquoi.tsx'
 import Profil from './screens/Profil.tsx'
 import MesInfos from './screens/MesInfos.tsx'
 import Carte from './screens/Carte.tsx'
+import Entraide from './screens/Entraide.tsx'
 import Notifications from './screens/Notifications.tsx'
 import Notifieur from './components/Notifieur.tsx'
 import BandeauDemo from './components/BandeauDemo.tsx'
@@ -39,6 +40,8 @@ export default function App({ dansPresentation = false }: { dansPresentation?: b
       <Route path="/demande" element={<AccesProtege><Confirmation /></AccesProtege>} />
       {/* La carte des secours reste consultable sans compte, avant même une crise */}
       <Route path="/carte" element={<Carte />} />
+      {/* Entraide : visible en crise sans compte (pour inviter à en créer un), proposer son aide exige un compte */}
+      <Route path="/entraide" element={<AccesProtege><Entraide /></AccesProtege>} />
       <Route path="/profil" element={<AccesProtege><Profil /></AccesProtege>} />
       <Route path="/profil/infos" element={<AccesProtege compteObligatoire><MesInfos /></AccesProtege>} />
       <Route path="/notifications" element={<AccesProtege><Notifications /></AccesProtege>} />

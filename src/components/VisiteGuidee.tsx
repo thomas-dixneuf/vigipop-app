@@ -14,9 +14,9 @@ const etapes = [
     texte: "Hors crise, appelez le 112. Quand la mairie déclenche une crise, un bouton « J'ai besoin d'aide » apparaît sur l'accueil pour signaler votre situation en 30 secondes.",
   },
   {
-    cible: 'preparation',
-    titre: 'Vous pouvez aussi aider',
-    texte: 'Déclarez dès maintenant ce que vous pourriez offrir : logement, véhicule, matériel ou temps. Seule votre mairie pourra vous solliciter.',
+    cible: 'entraide',
+    titre: 'Vos voisins comptent sur vous',
+    texte: "L'onglet Entraide montre le réseau de votre commune et ce que vous pourriez offrir : logement, véhicule, matériel ou temps. En crise, votre mairie vous propose seulement ce qui vous correspond, vous restez libre de refuser.",
   },
   {
     cible: 'carte',

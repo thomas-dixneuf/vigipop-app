@@ -2,6 +2,8 @@ import { Link, useNavigate } from 'react-router-dom'
 import BarreNav from '../components/BarreNav.tsx'
 import BandeauVille from '../components/BandeauVille.tsx'
 import BoutonDemo from '../components/BoutonDemo.tsx'
+import MerciAidant from '../components/MerciAidant.tsx'
+import ReseauEntraide from '../components/ReseauEntraide.tsx'
 import VisiteGuidee from '../components/VisiteGuidee.tsx'
 import { useAppState } from '../state/AppState.tsx'
 import EnTete from '../components/EnTete.tsx'
@@ -21,7 +23,7 @@ export default function AccueilVeille() {
   // Préparation : chaque étape vaut autant ; la prochaine non faite est proposée
   const etapes = [
     { faite: !!utilisateur, texte: 'Créez votre compte', lien: '/inscription' },
-    { faite: offresEnregistrees && ressources.length > 0, texte: 'Indiquez ce que vous pourriez offrir ou prêter', lien: '/aider' },
+    { faite: offresEnregistrees && ressources.length > 0, texte: 'Dites comment vous pourriez aider vos voisins', lien: '/aider' },
     { faite: etatAlertes() === 'granted', texte: 'Activez les alertes sur ce téléphone', lien: '/notifications' },
   ]
   const faites = etapes.filter((e) => e.faite).length
@@ -73,6 +75,8 @@ export default function AccueilVeille() {
             </button>
           </section>
         )}
+
+        <MerciAidant />
 
         {/* Préparation : trois gestes, cochés au fur et à mesure */}
         <section data-visite="preparation" aria-labelledby="titre-preparation" className="bloc bloc--nuit apparait" style={{ padding: '20px 18px 10px' }}>
@@ -139,6 +143,9 @@ export default function AccueilVeille() {
             </Link>
           )}
         </section>
+
+        {/* L'entraide de la commune, visible tous les jours (pas seulement en crise) */}
+        <ReseauEntraide lien />
 
         <BandeauVille proposer />
 
