@@ -114,8 +114,8 @@ export default function AccueilCrise() {
                 : disponible
                   ? missionServeur
                     ? 'Une mission vous est proposée'
-                    : 'Disponible · en attente d’une sollicitation'
-                  : 'Me rendre disponible pour une mission'}
+                    : 'Disponible · la mairie vous proposera une mission'
+                  : 'Aider mes voisins avec la mairie'}
             </span>
           </span>
           <span style={{ ...pastille, background: 'var(--blanc)', color: 'var(--bleu)' }}><Icone nom="chevron" taille={22} /></span>

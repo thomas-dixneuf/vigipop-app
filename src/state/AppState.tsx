@@ -128,6 +128,8 @@ type Etat = {
   offresEnregistrees: boolean
   // Crise terminée alors qu'une demande était en cours : on demande si l'aide est toujours nécessaire
   apresCrise: boolean
+  // Crise terminée alors que l'habitant s'était rendu disponible : merci et bilan sur l'accueil
+  merciAidant: { titre: string } | null
   // ─── Géolocalisation (accord de l'habitant, désactivable à tout moment) ───
   // Afficher les services Vigipop de la ville où l'on se trouve. La position reste sur le
   // téléphone : seule la commune trouvée est gardée, jamais les coordonnées.
@@ -186,6 +188,8 @@ type AppStateValue = Etat & {
   enregistrerOffres: () => void
   // Fin de crise : « tout va bien » (false) ou « j'ai encore besoin d'aide » (true)
   repondreApresCrise: (besoinAide: boolean) => void
+  // Message de remerciement après la crise lu par l'aidant
+  oublierMerci: () => void
   repondreMission: (reponse: 'acceptee' | 'refusee') => void
   reinitialiser: () => void
   // Commune dont l'app affiche les services, et son centre (carte, carte hors ligne)
@@ -237,6 +241,7 @@ const etatInitial: Etat = {
   visiteFaite: false,
   offresEnregistrees: false,
   apresCrise: false,
+  merciAidant: null,
   geoloc: false,
   statsPassage: false,
   communeVisitee: null,
@@ -332,7 +337,8 @@ function lireEtat(ouverture = true): Etat {
     if (etat.demande) etat.demande = { ...etat.demande, prenom: etat.demande.prenom ?? '', telephone: etat.demande.telephone ?? '' }
     // Volontaire disponible : on renvoie sa fiche à chaque ouverture, pour que la mairie ait
     // toujours ses offres à jour (places d'hébergement ajoutées par une version plus récente)
-    if (ouverture && etat.disponible) etat.disponibiliteEnvoyee = false
+    // Même chose pour les offres déclarées hors crise : la mairie sait sur qui compter avant le jour J
+    if (ouverture && (etat.disponible || (etat.offresEnregistrees && etat.ressources.length > 0))) etat.disponibiliteEnvoyee = false
     return etat
   } catch {
     return etatInitial
@@ -349,6 +355,8 @@ function finDeCrise(e: Etat): Etat {
     demande: null,
     // Une demande encore ouverte : l'accueil demandera si l'aide reste nécessaire
     apresCrise: !!e.demande && e.demande.statut !== 'close',
+    // Ceux qui se sont rendus disponibles reçoivent un merci et le bilan de l'entraide
+    merciAidant: e.disponible || e.missionAcceptee ? { titre: e.alerte?.titre ?? '' } : e.merciAidant,
     disponible: false,
     missionAcceptee: null,
     missionsRefusees: [],
@@ -877,8 +885,10 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         missionAcceptee: null,
         reponsesAEnvoyer: e.missionAcceptee ? [...e.reponsesAEnvoyer, { mission: e.missionAcceptee, reponse: 'refusee' }] : e.reponsesAEnvoyer,
       })),
-    enregistrerOffres: () => setEtat((e) => ({ ...e, offresEnregistrees: true })),
+    // Hors crise aussi, les offres partent à la mairie (disponible = faux) : elle sait sur qui compter
+    enregistrerOffres: () => setEtat((e) => ({ ...e, offresEnregistrees: true, disponibiliteEnvoyee: false })),
     repondreApresCrise: () => setEtat((e) => ({ ...e, apresCrise: false })),
+    oublierMerci: () => setEtat((e) => ({ ...e, merciAidant: null })),
     // Un refus ne retire pas le volontaire : la mission suivante de ses catégories lui est proposée
     repondreMission: (reponse) => {
       if (!missionServeur) return

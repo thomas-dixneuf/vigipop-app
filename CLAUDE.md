@@ -10,6 +10,12 @@ les secours et l'alerte officielle (FR-Alert), elle ne les remplace jamais.
 - **Le 112 reste visible** sur tout le parcours sinistré.
 - Deux états : **veille** (préparation) et **crise** (déclenchée par la mairie). La barre de
   navigation reste identique dans les deux.
+- **Entraide au cœur** (06/12/2026, choix de Thomas) : « l'entraide de vos habitants, organisée par votre commune ».
+  Onglet **Entraide** dans la barre (Accueil, Entraide, Carte, Mon profil), compteur « N voisins prêts à aider »
+  (`voisins_prets`, migration 0023, aucun chiffre sous 10), offres envoyées à la mairie dès la veille (disponible = faux),
+  « Ce que je peux offrir » proposé après l'inscription, gestes sûrs en attendant une mission, merci et bilan après la crise
+  (`bilan_derniere_crise`, aucun chiffre sous 3 aidants). Jamais de place de marché entre particuliers : la mairie reste
+  le client et celle qui organise.
 - Un signalement ne doit **jamais être bloqué** par la connexion, le réseau ou le GPS :
   saisie d'adresse en secours, envoi différé hors ligne.
 - Connexion sans mot de passe par un **code à 6 chiffres reçu par e-mail** (choix de Thomas, 20/11/2026,

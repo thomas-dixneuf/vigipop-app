@@ -93,6 +93,10 @@ export const positionsDemo: { libelle: string; position: [number, number] }[] = 
 // Hébergement solidaire chez l'habitant : un nombre, jamais d'adresse privée
 export const hebergementsSolidairesDemo = 3
 
+// Entraide de la commune (démo) : nombres agrégés, jamais de nom
+export const voisinsPretsDemo = 142
+export const bilanCriseDemo = { titre: 'Crue de la rivière [NOM]', demandes_aidees: 58, aidants: 34 }
+
 export const libelleLieu: Record<LieuServeur['type'], string> = {
   accueil: "Centre d'accueil",
   eau: "Distribution d'eau",
@@ -119,13 +123,13 @@ export type SituationId = (typeof situations)[number]['id']
 export type BesoinId = (typeof besoins)[number]['id']
 
 export const ressources = [
-  { id: 'heb', label: 'Hébergement temporaire', detail: "2 places · chambre d'amis" },
-  { id: 'vehicule', label: 'Véhicule', detail: 'Voiture 5 places · permis B' },
-  { id: 'materiel', label: 'Matériel', detail: 'Pompe, groupe électrogène, bâches' },
+  { id: 'heb', label: 'Hébergement temporaire', detail: "chambre d'amis, canapé-lit" },
+  { id: 'vehicule', label: 'Véhicule', detail: 'voiture, utilitaire' },
+  { id: 'materiel', label: 'Matériel', detail: 'pompe, groupe électrogène, bâches' },
   // La main-d'œuvre fait partie des offres des volontaires (choix du 22/10/2026)
-  { id: 'mainoeuvre', label: "Main-d'œuvre", detail: 'Déblayer, porter, nettoyer' },
-  { id: 'competences', label: 'Compétences', detail: 'Secourisme (PSC1, SST)' },
-  { id: 'temps', label: 'Temps disponible', detail: 'Soirs et week-ends' },
+  { id: 'mainoeuvre', label: "Main-d'œuvre", detail: 'déblayer, porter, nettoyer' },
+  { id: 'competences', label: 'Compétences', detail: 'secourisme, soins, langues' },
+  { id: 'temps', label: 'Temps disponible', detail: 'prendre des nouvelles, garder des enfants' },
 ] as const
 
 export type RessourceId = (typeof ressources)[number]['id']

@@ -62,7 +62,7 @@ export default function Profil() {
         ) : (
           <section className="carte" style={{ display: 'flex', flexDirection: 'column', gap: 12, padding: 16 }}>
             <span style={{ fontSize: 15, lineHeight: 1.4 }}>
-              Créez un compte pour que votre mairie puisse vous joindre en cas de crise.
+              Créez un compte pour aider vos voisins et pour que votre mairie puisse vous joindre en cas de crise.
             </span>
             <Link to="/inscription" className="bouton bouton--principal">
               Créer mon compte
@@ -75,7 +75,7 @@ export default function Profil() {
 
         <section className="carte" style={{ padding: 0, borderRadius: 16 }}>
           <Link to="/aider" style={{ ...ligne, borderBottom: mode === 'veille' ? '1px solid var(--bleu-voile)' : 'none' }}>
-            Mes types d'aide (ce que je peux offrir)
+            Ce que je peux offrir à mes voisins
             <Icone nom="chevron" taille={18} couleur="var(--texte-doux)" />
           </Link>
           {mode === 'veille' && (

@@ -81,9 +81,15 @@ export default function Pourquoi() {
           />
         ))}
       </div>
-      <Link to={derniere ? '/accueil' : `/pourquoi/${numero + 1}`} className="bouton bouton--principal">
-        {derniere ? "Découvrir l'application" : 'Suivant'}
+      {/* Fin de la présentation : c'est le moment où l'envie d'aider est la plus forte, on propose de le dire tout de suite */}
+      <Link to={derniere ? '/aider' : `/pourquoi/${numero + 1}`} state={derniere ? { premiereFois: true } : undefined} className="bouton bouton--principal">
+        {derniere ? 'Dire ce que je peux offrir' : 'Suivant'}
       </Link>
+      {derniere && (
+        <Link to="/accueil" style={{ textAlign: 'center', fontSize: 15, fontWeight: 600, minHeight: 44, display: 'flex', alignItems: 'center', justifyContent: 'center', marginTop: 6 }}>
+          Plus tard, découvrir l'application
+        </Link>
+      )}
     </div>
   )
 }
