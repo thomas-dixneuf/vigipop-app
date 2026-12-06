@@ -127,6 +127,24 @@ export default function Mission() {
   )
 }
 
+const gestesSurs = [
+  {
+    icone: 'telephone',
+    titre: 'Prenez des nouvelles de vos voisins proches',
+    texte: 'Un appel suffit, surtout aux personnes âgées ou seules. Si quelqu’un a besoin d’aide, aidez-le à faire sa demande dans l’app.',
+  },
+  {
+    icone: 'alerte',
+    titre: 'N’allez pas dans les zones à éviter',
+    texte: 'Ne partez pas aider seul(e) sur place : la mairie vous envoie là où c’est utile et sûr. Les zones sont sur la carte.',
+  },
+  {
+    icone: 'cloche',
+    titre: 'Restez joignable',
+    texte: 'Gardez votre téléphone chargé et les alertes activées : une mission peut arriver à tout moment.',
+  },
+] as const
+
 function EnAttenteDeMission({ hebergeurSeul }: { hebergeurSeul: boolean }) {
   const { communeAffichee: commune, seRendreIndisponible } = useAppState()
   return (
@@ -151,8 +169,23 @@ function EnAttenteDeMission({ hebergeurSeul }: { hebergeurSeul: boolean }) {
             </span>
           </div>
         </section>
+        {/* En attendant : des gestes utiles et sûrs, pour qu'aucun volontaire ne parte seul dans la zone touchée */}
+        <section aria-labelledby="titre-en-attendant" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <h2 id="titre-en-attendant" className="titre-section">En attendant, vous pouvez déjà aider</h2>
+          <ul className="liste" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+            {gestesSurs.map((g) => (
+              <li key={g.titre} className="ligne" style={{ justifyContent: 'flex-start', alignItems: 'flex-start' }}>
+                <Icone nom={g.icone} taille={22} couleur="var(--bleu)" epaisseur={2} />
+                <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                  <strong>{g.titre}</strong>
+                  <span className="texte-doux" style={{ fontSize: 13.5, lineHeight: 1.4 }}>{g.texte}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
         <Link to="/aider" className="bouton bouton--clair">
-          Modifier mes types d'aide
+          Modifier ce que je peux offrir
         </Link>
         <button type="button" className="bouton bouton--contour" onClick={seRendreIndisponible}>
           Je ne suis plus disponible

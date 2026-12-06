@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { centreCommune, commune, communesDemo, hebergementsSolidairesDemo, lieuxDemo, rayonCommuneDemo, missionsDemo, risques, zonesDemo, zonesRisqueDemo } from '../data/fictif.ts'
+import { centreCommune, commune, communesDemo, bilanCriseDemo, hebergementsSolidairesDemo, lieuxDemo, voisinsPretsDemo, rayonCommuneDemo, missionsDemo, risques, zonesDemo, zonesRisqueDemo } from '../data/fictif.ts'
 
 // Serveur local de présentation (VITE_SERVEUR_LOCAL=1) : imite le client Supabase dans le navigateur,
 // pour relier l'app habitant et l'espace mairie sur un même ordinateur, sans réseau.
@@ -338,7 +338,7 @@ class Requete implements PromiseLike<Resultat> {
   }
 }
 
-// Fonctions du serveur appelées par l'app : réponses vides, sauf le nombre de foyers solidaires
+// Fonctions du serveur appelées par l'app : réponses vides, sauf les nombres agrégés (foyers solidaires, voisins prêts, bilan)
 // et la commune Vigipop la plus proche (même calcul que commune_a_proximite, migration 0015)
 function rpc(nom: string, args?: Record<string, unknown>) {
   if (nom === 'commune_a_proximite') {
@@ -356,7 +356,12 @@ function rpc(nom: string, args?: Record<string, unknown>) {
       .sort((a, b) => km(a) - km(b))[0]
     return Promise.resolve({ data: proche ? [{ id: proche.id, nom: proche.nom, lat: proche.lat, lng: proche.lng }] : [], error: null })
   }
-  const valeurs: Record<string, unknown> = { hebergements_solidaires: hebergementsSolidairesDemo, etat_compte: 'actif' }
+  const valeurs: Record<string, unknown> = {
+    hebergements_solidaires: hebergementsSolidairesDemo,
+    etat_compte: 'actif',
+    voisins_prets: voisinsPretsDemo,
+    bilan_derniere_crise: [bilanCriseDemo],
+  }
   return Promise.resolve({ data: nom in valeurs ? valeurs[nom] : [], error: null })
 }
 

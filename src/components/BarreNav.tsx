@@ -3,6 +3,8 @@ import Icone, { type NomIcone } from './Icone.tsx'
 
 const onglets: { vers: string; nom: NomIcone; libelle: string }[] = [
   { vers: '/accueil', nom: 'accueil', libelle: 'Accueil' },
+  // L'entraide a sa place à demeure, en veille comme en crise
+  { vers: '/entraide', nom: 'entraide', libelle: 'Entraide' },
   { vers: '/carte', nom: 'carte', libelle: 'Carte' },
   { vers: '/profil', nom: 'profil', libelle: 'Mon profil' },
 ]
