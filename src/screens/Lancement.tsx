@@ -5,6 +5,7 @@ import Logo from '../components/Logo.tsx'
 import Anneaux, { Pulsation, Rideau } from '../components/Ondes.tsx'
 import { serveur } from '../services/serveur.ts'
 import { useAppState } from '../state/AppState.tsx'
+import { essaiRelaisVisible } from '../outils/relaisProche.ts'
 
 
 export default function Lancement() {
@@ -151,6 +152,12 @@ export default function Lancement() {
 
         {/* Ordinateur ou Android ouvert dans Chrome / Edge : l'app s'installe comme un logiciel (pas en accès d'urgence) */}
         {!urgenceSansCompte && <BoutonInstallerApp style={{ ...lienClair, background: 'none', border: 'none', justifyContent: 'center' }} />}
+        {/* Version de test Android seulement (jamais dans la version publiée) */}
+        {essaiRelaisVisible && (
+          <Link to="/essai-relais" style={{ ...lienClair, fontSize: 14 }}>
+            Essai sans réseau (test)
+          </Link>
+        )}
         {/* Le 112 reste joignable même sans compte et sans crise déclarée */}
         <a href="tel:112" style={{ ...lienClair, color: sombre ? 'var(--blanc)' : 'var(--texte)', fontWeight: 500, fontSize: 14, textDecoration: 'none', marginTop: 4 }}>
           Danger immédiat ?&nbsp;<strong style={{ color: sombre ? 'var(--consigne)' : 'var(--danger)' }}>Appelez le 112</strong>
