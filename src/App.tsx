@@ -20,6 +20,8 @@ import BandeauDemo from './components/BandeauDemo.tsx'
 import { serveurLocal } from './services/serveur.ts'
 import BandeauHorsLigne from './components/BandeauHorsLigne.tsx'
 import Signaler from './screens/Signaler.tsx'
+import EssaiRelais from './screens/EssaiRelais.tsx'
+import { essaiRelaisVisible } from './outils/relaisProche.ts'
 
 // dansPresentation : la vue côte à côte affiche déjà le bandeau « Démonstration » dans son en-tête
 export default function App({ dansPresentation = false }: { dansPresentation?: boolean }) {
@@ -49,6 +51,8 @@ export default function App({ dansPresentation = false }: { dansPresentation?: b
       <Route path="/aider" element={<AccesProtege compteObligatoire><Aider /></AccesProtege>} />
       <Route path="/mission" element={<AccesProtege compteObligatoire><Mission /></AccesProtege>} />
       {/* Espace mairie : tableau de bord des coordinateurs (compte e-mail + mot de passe) */}
+      {/* Version de test Android seulement : essai de relais entre téléphones sans Internet */}
+      {essaiRelaisVisible && <Route path="/essai-relais" element={<EssaiRelais />} />}
       <Route path="/mairie/*" element={<MairieApp />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
