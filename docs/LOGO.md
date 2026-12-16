@@ -15,11 +15,11 @@ petites tailles.
 
 ## Revenir à l'ancien logo
 
-Le changement tient en un seul commit. L'état d'avant est marqué par l'étiquette git `logo-avant-symbole`.
+Le changement tient en un seul commit. L’état d’avant est le commit `165f5e3` de main (16/12/2026).
 
 1. Sur GitHub, ouvrir la PR « Nouveau logo : symbole Deux voisins » et cliquer sur **Revert**, puis fusionner la PR
    créée. Le site se remet à jour tout seul ; les applis Android/iOS reprennent l'ancienne icône à la construction
    suivante.
-2. Ou en ligne de commande : `git checkout logo-avant-symbole -- public android/app/src/main/res ios/App/App/Assets.xcassets assets src/components/Logo.tsx`.
+2. Ou en ligne de commande : `git checkout 165f5e3 -- public android/app/src/main/res ios/App/App/Assets.xcassets assets src/components/Logo.tsx`.
 
 Sur les téléphones déjà installés, l'icône change à la prochaine mise à jour de l'app (PWA : à la réouverture).
