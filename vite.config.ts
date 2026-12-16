@@ -29,7 +29,7 @@ export default defineConfig(({ mode }) => {
       VitePWA({
         disable: natif,
         registerType: 'autoUpdate',
-        includeAssets: ['favicon.png', 'apple-touch-icon.png', 'logo.png', 'logo-slogan.png'],
+        includeAssets: ['favicon.png', 'apple-touch-icon.png', 'logo.png', 'logo-slogan.png', 'logo-symbole.svg', 'logo-symbole-petit.svg'],
         workbox: {
           // Le prototype embarque Supabase et la carte : une seule archive, gardée hors ligne
           maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
