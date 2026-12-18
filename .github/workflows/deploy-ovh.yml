@@ -27,11 +27,15 @@ jobs:
       - run: npm run build
       # Espace mairie installable sur ordinateur : mairie/ (serveur réel) et demo-mairie/ (données fictives)
       - run: npm run build:mairie
-      - name: Envoi sur l'hébergement OVH (dossier www/application/)
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVEUR }}
-          username: ${{ secrets.FTP_IDENTIFIANT }}
-          password: ${{ secrets.FTP_MOT_DE_PASSE }}
-          local-dir: ./dist/
-          server-dir: ./www/application/
+      # SFTP chiffré (docs/SECURITE.md) : activer d'abord le SFTP dans l'espace client OVH
+      # (Hébergements → FTP-SSH). Mêmes secrets qu'avant. Aucun outil extérieur : lftp, paquet Ubuntu.
+      - name: Envoi sur l'hébergement OVH en SFTP (dossier www/application/)
+        env:
+          SERVEUR: ${{ secrets.FTP_SERVEUR }}
+          IDENTIFIANT: ${{ secrets.FTP_IDENTIFIANT }}
+          LFTP_PASSWORD: ${{ secrets.FTP_MOT_DE_PASSE }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+          lftp --env-password -u "$IDENTIFIANT" \
+            -e "set sftp:auto-confirm yes; set net:max-retries 3; mirror --reverse --delete --verbose=1 ./dist/ ./www/application/; bye" \
+            "sftp://$SERVEUR"

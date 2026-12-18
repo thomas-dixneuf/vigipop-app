@@ -45,7 +45,8 @@ Supabase → **Edge Functions** → **Deploy a new function** → **Via Editor**
 
 Puis, dans la fonction `envoyer-push` → onglet **Details** (ou **Settings**) → désactive
 **Verify JWT** (« Enforce JWT verification ») → **Save changes**. La fonction ne fait que relire
-en base une alerte déjà en file : un appel extérieur ne peut rien envoyer d'autre.
+en base une alerte déjà en file : un appel extérieur ne peut rien envoyer d'autre. Le secret
+`PUSH_CLE_WEBHOOK` (étape 5) ferme en plus la porte à tout appel qui ne vient pas de la base.
 
 ### 5. Brancher la file sur la fonction
 Supabase → **Database** → **Webhooks** (selon la version : **Integrations** → **Database
@@ -54,6 +55,9 @@ Webhooks**). Active les webhooks si demandé, puis **Create a new hook** :
 - Table : `notifications_push`
 - Events : coche seulement **Insert**
 - Type : **Supabase Edge Functions**, fonction `envoyer-push`, méthode **POST**
+- **HTTP Headers** : ajoute `x-vigipop-cle` avec la même longue chaîne que le secret
+  `PUSH_CLE_WEBHOOK` (Edge Functions → Secrets). Ainsi, seule la base peut demander un envoi
+  (`docs/SECURITE.md`).
 - **Create webhook**
 
 ### 6. Vérifier

@@ -120,6 +120,9 @@ avec les lettres du logo actuel. Règles et retour en arrière : `docs/LOGO.md`.
 ## Serveur
 - Supabase (UE). Schéma et droits : `supabase/migrations/` ; mise en place : `docs/SUPABASE.md`.
 - Toute nouvelle table : RLS activée, droits par commune via `public.est_coordinateur()`.
+- Sécurité (`docs/SECURITE.md`) : espace mairie avec double authentification exigée par le serveur (migration 0025,
+  `est_coordinateur()` demande une session « aal2 ») ; jamais de secret dans le dépôt ; toute fonction SECURITY DEFINER
+  nouvelle : `revoke execute ... from public, anon` puis droits au strict nécessaire.
 - Côté app : `src/services/serveur.ts` ; sans variables d'environnement, mode démo local.
 - Démonstration hors ligne avec l'espace mairie : `VITE_SERVEUR_LOCAL=1` (faux serveur dans le navigateur,
   `src/services/serveurLocal.ts`, données fictives). Sans `VITE_VUE` : habitant et mairie côte à côte
