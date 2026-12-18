@@ -10,6 +10,8 @@
 // pour que ni Google ni Apple ne voient le contenu des alertes. Secrets facultatifs :
 // - Android : FIREBASE_COMPTE_SERVICE (fichier JSON du compte de service Firebase, en entier) ;
 // - iOS : APNS_CLE_P8 (contenu du fichier .p8), APNS_CLE_ID, APNS_EQUIPE_ID, APNS_BUNDLE (fr.vigipop.app).
+// Sécurité (docs/SECURITE.md) : PUSH_CLE_WEBHOOK, longue chaîne aléatoire, recopiée dans l'en-tête
+// « x-vigipop-cle » du webhook. Avec ce secret, seule la base peut demander un envoi.
 import webpush from 'npm:web-push@3.6.7'
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4'
 import { importPKCS8, SignJWT } from 'npm:jose@5.9.6'
@@ -17,6 +19,15 @@ import { importPKCS8, SignJWT } from 'npm:jose@5.9.6'
 const clePublique = Deno.env.get('VAPID_PUBLIC_KEY') ?? ''
 const clePrivee = Deno.env.get('VAPID_PRIVATE_KEY') ?? ''
 const sujet = Deno.env.get('VAPID_SUJET') ?? 'mailto:contact@vigipop.fr'
+const cleWebhook = Deno.env.get('PUSH_CLE_WEBHOOK') ?? ''
+
+// Comparaison en temps constant : la durée de la réponse ne révèle rien du secret
+function memeCle(recue: string | null) {
+  if (recue === null || recue.length !== cleWebhook.length) return false
+  let ecart = 0
+  for (let i = 0; i < recue.length; i++) ecart |= recue.charCodeAt(i) ^ cleWebhook.charCodeAt(i)
+  return ecart === 0
+}
 
 const entetes = {
   'Access-Control-Allow-Origin': '*',
@@ -116,6 +127,7 @@ async function envoyerIos(jeton: string, cle: string, lien: string) {
 Deno.serve(async (requete) => {
   if (requete.method === 'OPTIONS') return new Response('ok', { headers: entetes })
   if (requete.method === 'GET') return repondre({ cle_publique: clePublique })
+  if (cleWebhook && !memeCle(requete.headers.get('x-vigipop-cle'))) return repondre({ erreur: 'Accès refusé' }, 403)
 
   // On ne fait confiance qu'à l'identifiant reçu : la notification est relue en base,
   // et une notification déjà envoyée n'est jamais renvoyée.

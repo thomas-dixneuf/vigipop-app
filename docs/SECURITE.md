@@ -1,0 +1,47 @@
+# Sécurité de Vigipop
+
+Audit du 18/12/2026. Principe : la sécurité ne repose jamais sur l'écran. C'est le serveur (Supabase,
+règles RLS) qui décide qui lit et qui écrit. Une page cachée ou un bouton masqué ne protège rien.
+
+## Ce qui est en place
+- **Aucune clé secrète dans le dépôt ni dans l'app.** La seule clé de l'app est la clé « publishable »
+  Supabase, publique par conception. Les secrets (clé de service, VAPID, Firebase, Apple, signature
+  Android, FTP) vivent dans les coffres GitHub (Settings → Secrets) et Supabase (Edge Functions → Secrets).
+- **RLS sur toutes les tables**, vérifiée à chaque PR (`verification.yml`). Droits de la mairie :
+  `public.est_coordinateur()`. On devient coordinateur seulement par une ligne ajoutée à la main dans
+  `coordinateurs` (Supabase → Table Editor), jamais depuis l'app.
+- **Double authentification de l'espace mairie** (`src/mairie/DoubleAuthentification.tsx`,
+  migration 0025) : après le mot de passe, un code à 6 chiffres d'une application d'authentification.
+  Le serveur l'exige : `est_coordinateur()` est faux tant que la session n'est pas au niveau « aal2 ».
+- **Limite anti-robot** (migration 0024) : 10 demandes d'aide par heure et par session au plus.
+- **Fonctions internes fermées** (migration 0024) : les déclencheurs ne sont plus appelables de l'extérieur.
+- **Fonction `envoyer-push`** : avec le secret `PUSH_CLE_WEBHOOK`, seule la base peut demander un envoi.
+- **Mise en ligne OVH en SFTP** (chiffré) ; outils extérieurs des workflows figés sur une version précise.
+- **GitHub** : détection des secrets et blocage à l'envoi activés.
+
+## Mise en place (dans cet ordre)
+1. Fusionner la PR, attendre la mise en ligne.
+2. Coller `supabase/migrations/0024_securite.sql` dans Supabase → SQL Editor → Run.
+3. Chaque coordinateur se connecte à l'espace mairie et scanne le QR code (une seule fois).
+4. Seulement ensuite : coller `0025_mairie_double_authentification.sql`.
+5. Notifications : ajouter d'abord l'en-tête `x-vigipop-cle` au webhook `envoi_push` (docs/NOTIFICATIONS.md,
+   étape 5), puis créer le secret `PUSH_CLE_WEBHOOK` avec la même valeur, puis recoller le code de
+   `supabase/functions/envoyer-push/index.ts` → Deploy. Dans cet ordre, aucune alerte n'est perdue.
+6. OVH : activer le SFTP (espace client → Hébergements → FTP-SSH) avant la prochaine mise en ligne OVH.
+
+## Téléphone du coordinateur perdu
+Supabase → Authentication → Users → le compte → supprimer son facteur MFA. À la connexion suivante,
+il scanne un nouveau QR code. Coordinateur bloqué après la migration 0025 : recoller la fonction
+`est_coordinateur` de `0001_init.sql` (retour à l'ancien comportement).
+
+## À faire hors du code (Thomas)
+- Double authentification sur Google (Gmail), GitHub, Supabase, Firebase, Apple, OVH, WordPress.
+- Gestionnaire de mots de passe, un mot de passe long et différent par service.
+- GitHub : protéger `main` (Settings → Branches), activer Dependabot (Settings → Code security).
+- Supabase : supprimer la fonction d'exemple `smooth-worker` (Edge Functions).
+- Ne pas héberger l'app sur le même hébergement que le WordPress (un WordPress piraté réécrirait l'app).
+
+## Plus tard
+- Contrôle anti-robot invisible (Cloudflare Turnstile) sur les sessions anonymes : clé à créer chez Cloudflare,
+  à activer en même temps dans Supabase (Authentication → Attack Protection) et dans l'app.
+- Test d'intrusion par un professionnel avant de vraies données d'habitants.

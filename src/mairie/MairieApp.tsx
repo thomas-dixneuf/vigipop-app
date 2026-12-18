@@ -5,6 +5,7 @@ import Logo from '../components/Logo.tsx'
 import { serveurLocal, serveurMairie as serveur } from '../services/serveur.ts'
 import { comptesDemo } from '../services/serveurLocal.ts'
 import BoutonInstaller from './BoutonInstaller.tsx'
+import DoubleAuthentification from './DoubleAuthentification.tsx'
 import TableauDeBord, { type Coordinateur } from './TableauDeBord.tsx'
 import { ecrireCache, effacerCacheMairie, lireCache } from './cache.ts'
 import './mairie.css'
@@ -14,6 +15,8 @@ export default function MairieApp() {
   const [session, setSession] = useState<Session | null>(null)
   const [coordinateur, setCoordinateur] = useState<Coordinateur | null | 'refuse'>(null)
   const [pret, setPret] = useState(false)
+  // Niveau de la session : 'aal2' une fois le code de double authentification validé (lu dans le jeton, sans réseau)
+  const [niveauLu, setNiveauLu] = useState<{ session: string; niveau: string } | null>(null)
 
   useEffect(() => {
     if (!serveur) return
@@ -25,6 +28,17 @@ export default function MairieApp() {
     const { data } = client.auth.onAuthStateChange((_e, s) => setSession(s))
     return () => data.subscription.unsubscribe()
   }, [])
+
+  useEffect(() => {
+    if (!serveur || serveurLocal || !session || session.user.is_anonymous) return
+    let annule = false
+    void serveur.auth.mfa.getAuthenticatorAssuranceLevel().then(({ data }) => {
+      if (!annule) setNiveauLu({ session: session.user.id, niveau: data?.currentLevel ?? 'aal1' })
+    })
+    return () => {
+      annule = true
+    }
+  }, [session])
 
   // Un compte n'est coordinateur que s'il figure dans la table coordinateurs
   useEffect(() => {
@@ -84,7 +98,23 @@ export default function MairieApp() {
       </Cadre>
     )
   }
-  if (!coordinateur) return null
+  // Démonstration hors ligne (données fictives) : pas de double authentification
+  const niveau = serveurLocal ? 'aal2' : niveauLu?.session === session.user.id ? niveauLu.niveau : null
+  if (!coordinateur || !niveau) return null
+
+  if (niveau !== 'aal2') {
+    return (
+      <Cadre>
+        <DoubleAuthentification
+          serveur={serveur}
+          onDeconnexion={() => {
+            effacerCacheMairie()
+            void serveur!.auth.signOut()
+          }}
+        />
+      </Cadre>
+    )
+  }
 
   return <TableauDeBord coordinateur={coordinateur} />
 }
