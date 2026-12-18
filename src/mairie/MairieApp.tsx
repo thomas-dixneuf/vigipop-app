@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import type { Session } from '@supabase/supabase-js'
-import Logo from '../components/Logo.tsx'
+import { LogoEnLigne } from '../components/Logo.tsx'
 import { serveurLocal, serveurMairie as serveur } from '../services/serveur.ts'
 import { comptesDemo } from '../services/serveurLocal.ts'
 import BoutonInstaller from './BoutonInstaller.tsx'
@@ -181,8 +181,8 @@ function Cadre({ children }: { children: React.ReactNode }) {
     <div className="mairie" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
       <div className="mairie-panneau" style={{ width: 'min(440px, 100%)', gap: 16, padding: 28 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <Logo taille={48} />
-          <span style={{ fontWeight: 800, color: 'var(--bleu-nuit)' }}>Vigipop · Espace mairie</span>
+          <LogoEnLigne hauteur={40} />
+          <span style={{ fontWeight: 800, color: 'var(--bleu-nuit)', borderLeft: '1px solid var(--bordure)', paddingLeft: 12 }}>Espace mairie</span>
         </div>
         {children}
         <BoutonInstaller aide />

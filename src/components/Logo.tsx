@@ -13,3 +13,17 @@ export default function Logo({ taille = 48, slogan = false }: { taille?: number;
     />
   )
 }
+
+// Symbole + nom sur une ligne (bandeaux étroits : en-tête de l'espace mairie). Le nom garde les lettres du logo :
+// jamais « vigiPop » retapé dans une police. « fonce » : pour un fond Bleu profond.
+export function LogoEnLigne({ hauteur = 32, fond = 'clair' }: { hauteur?: number; fond?: 'clair' | 'fonce' }) {
+  return (
+    <img
+      src={fond === 'fonce' ? './logo-en-ligne-fonce.svg' : './logo-en-ligne.svg'}
+      alt="vigiPop"
+      height={hauteur}
+      width={Math.round((hauteur * 875) / 256)}
+      style={{ display: 'block' }}
+    />
+  )
+}

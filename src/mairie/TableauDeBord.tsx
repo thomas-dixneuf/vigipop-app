@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import CarteInteractive, { type Repere } from '../components/CarteInteractive.tsx'
-import Logo from '../components/Logo.tsx'
+import { LogoEnLigne } from '../components/Logo.tsx'
 import ChampAdresse from '../components/ChampAdresse.tsx'
 import BoutonInstaller from './BoutonInstaller.tsx'
 import PanneauPush from './PanneauPush.tsx'
@@ -332,11 +332,11 @@ export default function TableauDeBord({ coordinateur }: { coordinateur: Coordina
     <div className="mairie">
       <header className="mairie-barre">
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <Logo taille={40} />
-          <div style={{ display: 'flex', flexDirection: 'column' }}>
+          <LogoEnLigne hauteur={36} fond="fonce" />
+          <div style={{ display: 'flex', flexDirection: 'column', borderLeft: '1px solid rgba(255, 255, 255, 0.3)', paddingLeft: 12 }}>
             {/* Le nom vient du compte de la mairie : pas de renommage ici */}
-            <strong>Vigipop · {coordinateur.communeNom}</strong>
-            <span style={{ fontSize: 13, color: 'var(--bleu-clair)' }}>Cellule de crise · {coordinateur.nom}</span>
+            <strong>{coordinateur.communeNom}</strong>
+            <span style={{ fontSize: 13, color: 'var(--bleu-clair)' }}>Espace mairie · {coordinateur.nom}</span>
           </div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
