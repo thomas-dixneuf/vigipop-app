@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import CarteInteractive, { type Repere } from '../components/CarteInteractive.tsx'
 import Logo from '../components/Logo.tsx'
@@ -25,7 +25,7 @@ import {
   type ZoneRisqueServeur,
   type ZoneServeur,
 } from '../services/serveur.ts'
-import { chercherAdresse, couleurLieu, distanceLisible, distanceMetres, estPlace, zonesDepuisGeoJSON, type ResultatAdresse, type ZoneImportee } from '../outils/carte.ts'
+import { adresseProche, chercherAdresse, couleurLieu, distanceLisible, distanceMetres, estPlace, zonesDepuisGeoJSON, type ResultatAdresse, type ZoneImportee } from '../outils/carte.ts'
 
 export type Coordinateur = { nom: string; communeId: string; communeNom: string }
 
@@ -92,7 +92,7 @@ function descriptionPage(page: Page, enCrise: boolean): string {
   return {
     '': '',
     renforts: enCrise
-      ? 'À gauche, les demandes des habitants ; à droite, tous ceux qui peuvent aider (volontaires, Protection civile, entreprises). Sous chaque demande, « Qui peut aider ? » propose les bonnes personnes : dès que vous agissez, la demande passe en cours à votre nom.'
+      ? 'Les demandes des habitants, et tous ceux qui peuvent aider (volontaires, Protection civile, entreprises).'
       : 'Les bénévoles de l’association (réserve communale, Protection civile…) et les entreprises qui prêtent du matériel. Les habitants volontaires s’ajoutent ici pendant une crise.',
     lieux: 'Gymnases, salles et points d’eau : seuls les lieux ouverts s’affichent chez les habitants.',
     parametres: 'Réglages rarement modifiés : risques connus de la commune (DICRIM) et alertes sur les téléphones.',
@@ -120,6 +120,62 @@ const libelleStatut: Record<StatutDemande, string> = {
   prise_en_charge: 'En cours',
   aide_organisee: 'Aide organisée',
   close: 'Close',
+}
+
+// Deux notes courtes, assez fortes pour être entendues dans une salle de crise (sans fichier son à charger)
+function sonnerie() {
+  try {
+    const Contexte = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
+    const ctx = new Contexte()
+    ;[880, 1175].forEach((frequence, i) => {
+      const osc = ctx.createOscillator()
+      const volume = ctx.createGain()
+      osc.frequency.value = frequence
+      volume.gain.setValueAtTime(0.0001, ctx.currentTime + i * 0.25)
+      volume.gain.exponentialRampToValueAtTime(0.3, ctx.currentTime + i * 0.25 + 0.02)
+      volume.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.25 + 0.22)
+      osc.connect(volume).connect(ctx.destination)
+      osc.start(ctx.currentTime + i * 0.25)
+      osc.stop(ctx.currentTime + i * 0.25 + 0.25)
+    })
+    window.setTimeout(() => void ctx.close(), 1000)
+  } catch {
+    // Navigateur sans son : le titre de l'onglet suffit
+  }
+}
+
+// Raisons de clore une demande : un clic de travers ne fait plus disparaître une demande urgente
+const motifsCloture: { libelle: string; message?: string }[] = [
+  { libelle: 'Aide apportée' },
+  { libelle: 'Prise en charge par les secours', message: 'Les secours (pompiers, SAMU ou police) ont pris en charge votre situation.' },
+  { libelle: 'Plus besoin d’aide' },
+  { libelle: 'Demande en double' },
+]
+
+// Temps d'attente lisible : « 12 min », « 1 h 05 »
+function attente(depuis: string, maintenant: number) {
+  const minutes = Math.max(0, Math.floor((maintenant - new Date(depuis).getTime()) / 60000))
+  if (minutes < 1) return 'moins d’une minute'
+  if (minutes < 60) return `${minutes} min`
+  return `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, '0')}`
+}
+
+// Attente trop longue : en rouge (15 min pour un blessé ou une évacuation, 30 min sinon)
+const attenteLongue = (d: DemandeServeur, maintenant: number) =>
+  maintenant - new Date(d.created_at).getTime() > ((d.situation === 'blesse' || d.situation === 'evac') ? 15 : 30) * 60000
+
+// Étapes d'une demande, montrées sur chaque fiche, avec ce que l'habitant voit à chacune
+const etapesDemande: { statuts: StatutDemande[]; libelle: string }[] = [
+  { statuts: ['transmise'], libelle: 'Reçue' },
+  { statuts: ['prise_en_charge'], libelle: 'En cours' },
+  { statuts: ['aide_organisee'], libelle: 'Aide organisée' },
+  { statuts: ['close'], libelle: 'Close' },
+]
+const ceQueVoitLHabitant: Record<StatutDemande, string> = {
+  transmise: 'L’habitant voit « Transmise, en attente de prise en charge ».',
+  prise_en_charge: 'L’habitant voit « Prise en charge par la mairie ».',
+  aide_organisee: 'L’habitant voit « Aide organisée » et lit votre message.',
+  close: 'L’habitant voit « Demande close ».',
 }
 
 const modelesCrise = [
@@ -246,6 +302,26 @@ export default function TableauDeBord({ coordinateur }: { coordinateur: Coordina
     }
   }, [client, commune, charger])
 
+  // Nouvelle demande : le nombre s'affiche dans l'onglet du navigateur et un son retentit (coupable),
+  // pour qu'une demande ne passe pas inaperçue quand l'agent est au téléphone ou sur une autre page
+  const [son, setSon] = useState(() => localStorage.getItem('vigipop-mairie-son') !== 'non')
+  const dejaVues = useRef<Set<string> | null>(null)
+  const nouvelles = donnees?.demandes.filter((d) => d.statut === 'transmise') ?? []
+  const cleNouvelles = nouvelles.map((d) => d.id).join(',')
+  useEffect(() => {
+    const titre = 'Vigipop · Espace mairie'
+    document.title = nouvelles.length > 0 ? `(${nouvelles.length}) Nouvelle${nouvelles.length > 1 ? 's' : ''} demande${nouvelles.length > 1 ? 's' : ''} · ${titre}` : titre
+    const ids = cleNouvelles ? cleNouvelles.split(',') : []
+    if (dejaVues.current && son && ids.some((id) => !dejaVues.current!.has(id))) sonnerie()
+    if (donnees) dejaVues.current = new Set([...(dejaVues.current ?? []), ...ids])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cleNouvelles, son, !!donnees])
+  const basculerSon = () => {
+    localStorage.setItem('vigipop-mairie-son', son ? 'non' : 'oui')
+    setSon(!son)
+    if (!son) sonnerie()
+  }
+
   const location = useLocation()
   const segments = location.pathname.replace(/^\/mairie\/?/, '').split('/')
   const page = (segments[0] || '') as Page
@@ -269,6 +345,9 @@ export default function TableauDeBord({ coordinateur }: { coordinateur: Coordina
           ) : (
             <span className="mairie-etiquette">Veille</span>
           )}
+          <button type="button" className="mairie-bouton mairie-bouton--barre" aria-pressed={son} onClick={basculerSon}>
+            {son ? 'Son des alertes : activé' : 'Son des alertes : coupé'}
+          </button>
           <BoutonInstaller />
           <button
             type="button"
@@ -554,21 +633,62 @@ function Demandes({ donnees, communeId, communeNom, coordinateurNom }: { donnees
   const [aideOuverte, setAideOuverte] = useState<string | null>(null)
   const [organisation, setOrganisation] = useState<{ id: string; texte: string } | null>(null)
   const [ouverture] = useState(() => Date.now())
+  // Heure qui avance toute seule : « en attente depuis 12 min » reste juste
+  const [maintenant, setMaintenant] = useState(() => Date.now())
+  useEffect(() => {
+    const minuteur = window.setInterval(() => setMaintenant(Date.now()), 30000)
+    return () => window.clearInterval(minuteur)
+  }, [])
+  // Demandes sur lesquelles on vient d'agir : elles restent sous les yeux, avec leur nouvelle étape,
+  // au lieu de disparaître de la liste (sinon on croit que rien ne s'est passé)
+  const [gardees, setGardees] = useState<string[]>([])
+  // Ce qui vient de se passer, dit en clair après chaque geste (ou l'échec)
+  const [retour, setRetour] = useState<{ texte: string; erreur?: boolean; etape?: Filtre } | null>(null)
+  // Demande dont on confirme la clôture
+  const [aClore, setAClore] = useState<string | null>(null)
+  const changerEtape = (f: Filtre) => {
+    setFiltre(f)
+    setGardees([])
+    setRetour(null)
+  }
   const limite = depuis ?? new Date(ouverture - 48 * 3600 * 1000).toISOString()
-  const dEtape = demandes.filter((d) =>
-    filtre === 'a-traiter'
-      ? d.statut === 'transmise'
-      : filtre === 'en-cours'
-        ? d.statut === 'prise_en_charge'
-        : ['aide_organisee', 'close'].includes(d.statut) && d.updated_at >= limite,
+  const etapeDe = (d: DemandeServeur): Filtre => (d.statut === 'transmise' ? 'a-traiter' : d.statut === 'prise_en_charge' ? 'en-cours' : 'terminees')
+  const dEtape = demandes.filter(
+    (d) =>
+      gardees.includes(d.id) ||
+      (filtre === 'a-traiter'
+        ? d.statut === 'transmise'
+        : filtre === 'en-cours'
+          ? d.statut === 'prise_en_charge'
+          : ['aide_organisee', 'close'].includes(d.statut) && d.updated_at >= limite),
   )
   const typeActif = typesAide.find((t) => t.id === type)
   const visibles = dEtape
     .filter((d) => !typeActif || typeActif.concerne(d))
     .sort((a, b) => priorite(a) - priorite(b) || a.created_at.localeCompare(b.created_at))
 
-  const changerStatut = async (id: string, statut: StatutDemande) => {
-    await serveur!.from('demandes').update({ statut }).eq('id', id)
+  // Après chaque geste : la demande reste visible et une phrase dit ce qui a changé, pour la mairie et pour l'habitant
+  const garder = (d: DemandeServeur) => setGardees((g) => (g.includes(d.id) ? g : [...g, d.id]))
+  const annoncer = (d: DemandeServeur, statut: StatutDemande, erreur: boolean) => {
+    if (erreur) {
+      setRetour({ texte: `${d.reference} : le changement n'a pas été enregistré. Vérifiez la connexion et réessayez.`, erreur: true })
+      return
+    }
+    garder(d)
+    const etape = etapeDe({ ...d, statut })
+    setRetour({
+      texte: {
+        transmise: `${d.reference} est de nouveau dans « 1. Nouvelles ».`,
+        prise_en_charge: `${d.reference} est passée « En cours », suivie par ${coordinateurNom}. L'habitant voit que la mairie s'occupe de sa demande.`,
+        aide_organisee: `${d.reference} : le message est envoyé. L'habitant le lit dans son app, la demande est rangée dans « 3. Terminées ».`,
+        close: `${d.reference} est close et rangée dans « 3. Terminées ». « Rouvrir » la remet en cours si besoin.`,
+      }[statut],
+      etape: etape === filtre ? undefined : etape,
+    })
+  }
+  const changerStatut = async (d: DemandeServeur, statut: StatutDemande) => {
+    const { error } = await serveur!.from('demandes').update({ statut }).eq('id', d.id)
+    annoncer(d, statut, !!error)
   }
   // Plus de bouton « Prendre en charge » : la demande passe « en cours » dès que la cellule agit
   // (appel, aidant proposé, bénévole mobilisé, entreprise sollicitée), avec le nom de qui s'en occupe.
@@ -576,7 +696,10 @@ function Demandes({ donnees, communeId, communeNom, coordinateurNom }: { donnees
   const agir = (d: DemandeServeur) => {
     if (d.statut === 'transmise' && donnees.crise)
       for (const b of besoinsAvecMission(d)) void creerMissionDemande(d, b, donnees.missions, communeId, coordinateurNom)
-    if (d.statut === 'transmise' || !d.suivie_par) void suivre(d, d.statut === 'transmise' ? 'prise_en_charge' : d.statut)
+    if (d.statut === 'transmise' || !d.suivie_par) {
+      const statut = d.statut === 'transmise' ? 'prise_en_charge' : d.statut
+      void suivre(d, statut).then((r) => (d.statut === 'transmise' ? annoncer(d, statut, !!r?.error) : undefined))
+    }
   }
   const suivre = async (d: DemandeServeur, statut: StatutDemande, extra: Record<string, string> = {}) => {
     const { error } = await serveur!.from('demandes').update({ statut, suivie_par: coordinateurNom, ...extra }).eq('id', d.id)
@@ -592,7 +715,15 @@ function Demandes({ donnees, communeId, communeNom, coordinateurNom }: { donnees
     const d = demandes.find((x) => x.id === organisation.id)
     if (!d) return
     const r = await suivre(d, 'aide_organisee', { reponse_mairie: organisation.texte.trim() })
+    annoncer(d, 'aide_organisee', !!r?.error)
     if (!r?.error) setOrganisation(null)
+  }
+
+  // Clôture : on dit pourquoi, et la raison est envoyée à l'habitant (sauf doublon)
+  const clore = async (d: DemandeServeur, motif: (typeof motifsCloture)[number]) => {
+    const r = await suivre(d, 'close', motif.message ? { reponse_mairie: motif.message } : {})
+    setAClore(null)
+    annoncer(d, 'close', !!r?.error)
   }
 
   return (
@@ -608,7 +739,7 @@ function Demandes({ donnees, communeId, communeNom, coordinateurNom }: { donnees
             ['terminees', '3. Terminées', demandes.filter((d) => ['aide_organisee', 'close'].includes(d.statut) && d.updated_at >= limite).length],
           ] as const
         ).map(([id, libelle, nombre]) => (
-          <button key={id} type="button" className="mairie-etape" aria-pressed={filtre === id} onClick={() => setFiltre(id)}>
+          <button key={id} type="button" className="mairie-etape" aria-pressed={filtre === id} onClick={() => changerEtape(id)}>
             <strong>{nombre}</strong>
             <span>{libelle}</span>
           </button>
@@ -616,12 +747,26 @@ function Demandes({ donnees, communeId, communeNom, coordinateurNom }: { donnees
       </div>
       <p className="mairie-consigne-etape">
         {filtre === 'a-traiter'
-          ? "Personne de la cellule ne s'en occupe encore. Les plus graves sont en haut. Appelez la personne ou ouvrez « Qui peut aider ? » : dès que vous agissez, la demande passe en cours à votre nom, et l'habitant voit qu'elle est prise en charge."
+          ? 'Les plus graves en haut. Appelez la personne ou ouvrez « Qui peut aider ? » : la demande passe en cours à votre nom.'
           : filtre === 'en-cours'
-            ? "Quelqu'un de la cellule s'en occupe (son nom est indiqué). Quand l'aide est prête, cliquez sur « Dire à l'habitant ce qui est prévu »."
-            : "L'habitant sait ce qui est prévu, ou la demande est close. « Rouvrir » si la situation change."}
+            ? 'Quand l’aide est prête, cliquez sur « Dire à l’habitant ce qui est prévu ».'
+            : 'L’habitant sait ce qui est prévu, ou la demande est close. « Rouvrir » si la situation change.'}
       </p>
-      <ActionsListe demandes={demandes} communeNom={communeNom} />
+      {retour && (
+        <div role={retour.erreur ? 'alert' : 'status'} className={`mairie-retour${retour.erreur ? ' mairie-retour--erreur' : ''}`}>
+          <span>{retour.erreur ? '' : '✓ '}{retour.texte}</span>
+          <span style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            {retour.etape && (
+              <button type="button" className="mairie-bouton" onClick={() => changerEtape(retour.etape!)}>
+                Voir dans « {{ 'a-traiter': '1. Nouvelles', 'en-cours': '2. En cours', terminees: '3. Terminées' }[retour.etape]} »
+              </button>
+            )}
+            <button type="button" className="mairie-bouton" onClick={() => setRetour(null)} aria-label="Fermer ce message">
+              OK
+            </button>
+          </span>
+        </div>
+      )}
 
       <div className="mairie-types" role="group" aria-label="Type d'aide demandée">
         <span className="mairie-types-titre">Type d'aide demandée</span>
@@ -657,10 +802,35 @@ function Demandes({ donnees, communeId, communeNom, coordinateurNom }: { donnees
                 {situations.find((s) => s.id === d.situation)?.label ?? d.situation}
               </strong>
               <span className="texte-doux">
-                {d.reference} · {heure(d.created_at)} · {libelleStatut[d.statut]}
-                {d.suivie_par && d.statut !== 'transmise' ? ` · suivie par ${d.suivie_par}` : ''}
+                {d.reference} · reçue à {heure(d.created_at)}
+                {d.statut === 'transmise' && (
+                  <strong className={attenteLongue(d, maintenant) ? 'mairie-attente mairie-attente--longue' : 'mairie-attente'}> · en attente depuis {attente(d.created_at, maintenant)}</strong>
+                )}
               </span>
             </div>
+            {urgent && d.statut !== 'close' && (
+              <div className="mairie-secours" role="note">
+                <strong>Blessé ou évacuation : les secours d’abord.</strong>
+                <span>Vérifiez que les secours sont prévenus. Sinon, appelez-les en donnant l’adresse et le numéro de l’habitant.</span>
+                <a href="tel:112" className="mairie-bouton mairie-bouton--danger" onClick={() => agir(d)}>
+                  Appeler le 112
+                </a>
+              </div>
+            )}
+            <ol className="mairie-progression" aria-label={`Étape de la demande ${d.reference}`}>
+              {etapesDemande.map((e, i) => {
+                const rang = etapesDemande.findIndex((x) => x.statuts.includes(d.statut))
+                return (
+                  <li key={e.libelle} className={i < rang ? 'fait' : i === rang ? 'actuelle' : ''} aria-current={i === rang ? 'step' : undefined}>
+                    {e.libelle}
+                  </li>
+                )
+              })}
+            </ol>
+            <p className="mairie-progression-detail">
+              {d.suivie_par && d.statut !== 'transmise' ? `Suivie par ${d.suivie_par}. ` : ''}
+              {ceQueVoitLHabitant[d.statut]}
+            </p>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
               {urgent && <span className="mairie-etiquette mairie-etiquette--urgent">Prioritaire</span>}
               {d.personne_vulnerable && <span className="mairie-etiquette mairie-etiquette--urgent">Personne vulnérable</span>}
@@ -686,14 +856,7 @@ function Demandes({ donnees, communeId, communeNom, coordinateurNom }: { donnees
               </blockquote>
             )}
             <div style={{ fontSize: 14 }}>
-              Position :{' '}
-              {coords ? (
-                <a href={`https://www.openstreetmap.org/?mlat=${coords[1]}&mlon=${coords[2]}#map=17/${coords[1]}/${coords[2]}`} target="_blank" rel="noreferrer">
-                  {d.position} (voir sur la carte)
-                </a>
-              ) : (
-                d.position
-              )}
+              {coords ? <AdresseProche lat={Number(coords[1])} lng={Number(coords[2])} /> : <>Adresse donnée : {d.position}</>}
             </div>
             <div style={{ fontSize: 14 }}>
               Contact :{' '}
@@ -748,8 +911,8 @@ function Demandes({ donnees, communeId, communeNom, coordinateurNom }: { donnees
                 </button>
               )}
               {d.statut !== 'close' && (
-                <button type="button" className="mairie-bouton" onClick={() => void changerStatut(d.id, 'close')}>
-                  Clore
+                <button type="button" className="mairie-bouton" aria-expanded={aClore === d.id} onClick={() => setAClore(aClore === d.id ? null : d.id)}>
+                  Clore…
                 </button>
               )}
               {d.statut === 'aide_organisee' && (
@@ -758,17 +921,64 @@ function Demandes({ donnees, communeId, communeNom, coordinateurNom }: { donnees
                 </button>
               )}
               {d.statut === 'close' && (
-                <button type="button" className="mairie-bouton" onClick={() => void changerStatut(d.id, 'transmise')}>
+                <button type="button" className="mairie-bouton" onClick={() => void changerStatut(d, 'transmise')}>
                   Rouvrir
                 </button>
               )}
             </div>
             )}
+            {aClore === d.id && d.statut !== 'close' && (
+              <div className="mairie-clore" role="group" aria-label={`Clore la demande ${d.reference}`}>
+                <strong>Pourquoi clore {d.reference} ?</strong>
+                <span className="texte-doux">La demande quitte la liste des demandes à traiter. Vous pourrez la rouvrir.</span>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  {motifsCloture.map((m) => (
+                    <button key={m.libelle} type="button" className="mairie-bouton" onClick={() => void clore(d, m)}>
+                      {m.libelle}
+                    </button>
+                  ))}
+                  <button type="button" className="mairie-bouton mairie-bouton--discret" onClick={() => setAClore(null)}>
+                    Annuler
+                  </button>
+                </div>
+              </div>
+            )}
             {aideOuverte === d.id && d.statut !== 'close' && <AideDemande demande={d} donnees={donnees} communeId={communeId} coordinateurNom={coordinateurNom} onAgir={() => agir(d)} />}
           </article>
         )
       })}
+      {/* Imprimer et exporter : utiles, mais après les demandes, pour que la première demande soit visible tout de suite */}
+      <ActionsListe demandes={demandes} communeNom={communeNom} />
     </section>
+  )
+}
+
+// Position GPS d'une demande : l'adresse la plus proche, lisible et à dicter aux secours, plus le lien vers la carte
+function AdresseProche({ lat, lng }: { lat: number; lng: number }) {
+  const [adresse, setAdresse] = useState<string | null | undefined>(undefined)
+  useEffect(() => {
+    let annule = false
+    void adresseProche(lat, lng).then((a) => {
+      if (!annule) setAdresse(a)
+    })
+    return () => {
+      annule = true
+    }
+  }, [lat, lng])
+  const carte = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=18/${lat}/${lng}`
+  return (
+    <>
+      {adresse ? (
+        <>
+          Adresse la plus proche : <strong>{adresse}</strong> (d’après le GPS du téléphone) ·{' '}
+        </>
+      ) : (
+        <>Position GPS : {adresse === undefined ? 'recherche de l’adresse…' : `${lat}, ${lng}`} · </>
+      )}
+      <a href={carte} target="_blank" rel="noreferrer">
+        voir sur la carte
+      </a>
+    </>
   )
 }
 
@@ -945,7 +1155,7 @@ function AideDemande({ demande, donnees, communeId, coordinateurNom, onAgir }: {
           enCrise={enCrise}
           sansVolontaires={besoin === 'heb'}
           onAgir={onAgir}
-          titre={besoin === 'heb' ? 'Aussi en renfort' : mission ? 'Matériel des entreprises conventionnées' : `Qui peut aider · ${libelleBesoin(besoin)}`}
+          titre={besoin === 'heb' ? 'Aussi en renfort' : besoin === 'secours' ? 'En renfort des secours, une fois prévenus' : mission ? 'Matériel des entreprises conventionnées' : `Qui peut aider · ${libelleBesoin(besoin)}`}
         />
       )}
       {message && (

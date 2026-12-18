@@ -39,6 +39,13 @@ les secours et l'alerte officielle (FR-Alert), elle ne les remplace jamais.
   transporte ou à qui j'apporte du matériel, chacun avec son itinéraire (`src/outils/mesTrajets.ts`).
   Zones à éviter (zones touchées le jour J) tracées par la mairie, en rouge plein. Zones exposées aux risques connus (TIM fourni par la
   commune, DICRIM) : tracées ou importées en GeoJSON par la mairie, permanentes, en pointillés bleu nuit ; en crise elles s'estompent et une légende distingue « zone touchée aujourd'hui » de « zone exposée connue ».
+- **Blessé(e) ou évacuation** (espace mairie) : bandeau « les secours d'abord » avec « Appeler le 112 » sur la demande ;
+  jamais de volontaire habitant proposé, seulement la Protection civile en renfort une fois les secours prévenus.
+- **Suivi d'une demande** (mairie) : chaque fiche montre ses étapes (Reçue, En cours, Aide organisée, Close), ce que
+  l'habitant voit, le temps d'attente ; après chaque geste une phrase dit ce qui a changé et la demande reste à l'écran.
+  « Clore » demande la raison. Nouvelle demande : nombre dans l'onglet du navigateur et son (coupable). Position GPS
+  affichée en adresse la plus proche (recherche inverse IGN/BAN). Connexion mairie : « Mot de passe oublié ? » (code
+  e-mail puis double authentification) et clé de secours imprimable à l'inscription de la double authentification.
 - **Missions ciblées** : une mission a un type d'aide ; un volontaire ne reçoit que celles des
   types qu'il propose. Après un refus, la suivante de ses types lui est proposée. L'hébergement
   ne passe jamais par une mission (mise en relation dédiée). La cellule ajoute à une mission des bénévoles de la

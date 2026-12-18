@@ -383,3 +383,66 @@ a.mairie-etape[aria-current='page'] { background: var(--bleu-nuit); border-color
 .mairie-type--med { --fond: #f9dde8; --texte: #7a1f45; }
 .mairie-type--transport { --fond: #e6e9f7; --texte: #2c3a85; }
 .mairie-type--materiel { --fond: #efeae0; --texte: #5a4520; }
+
+/* ─── Suivi des demandes : ce qui vient de se passer, étapes, secours, clôture ─── */
+.mairie-retour {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: var(--bleu-doux);
+  border-left: 4px solid var(--bleu);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--bleu-nuit);
+}
+.mairie-retour--erreur { background: var(--urgence-pale); border-left-color: var(--danger); color: var(--danger); }
+a.mairie-bouton { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.mairie-bouton--danger { background: var(--danger); border-color: var(--danger); color: var(--blanc); align-self: flex-start; }
+.mairie-bouton--discret { border-color: transparent; background: transparent; text-decoration: underline; }
+.mairie-secours {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: #fdecea;
+  border: 2px solid var(--danger);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 14px;
+  color: var(--texte);
+}
+.mairie-secours strong { color: var(--danger); font-size: 15px; }
+.mairie-attente { color: var(--bleu-nuit); }
+.mairie-attente--longue { color: var(--danger); }
+.mairie-progression {
+  display: flex;
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+.mairie-progression li {
+  flex: 1;
+  padding: 6px 8px 4px;
+  border-top: 4px solid var(--bordure);
+  color: var(--texte-doux);
+}
+.mairie-progression li.fait { border-top-color: var(--bleu-clair); color: var(--bleu-nuit); }
+.mairie-progression li.actuelle { border-top-color: var(--bleu); color: var(--bleu-nuit); }
+.mairie-progression-detail { margin: 0; font-size: 14px; color: var(--texte-doux); }
+.mairie-clore {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--bleu-voile);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 14px;
+}
+.mairie-bouton--barre { background: transparent; color: var(--blanc); border-color: rgba(255, 255, 255, 0.35); }
+.mairie-bouton--barre[aria-pressed='false'] { color: var(--bleu-clair); border-style: dashed; }

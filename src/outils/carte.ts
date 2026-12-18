@@ -79,6 +79,31 @@ export async function chercherAdresse(texte: string, type?: 'municipality'): Pro
   return chercherHorsLigne(texte, type)
 }
 
+// Adresse la plus proche d'une position GPS (recherche inverse IGN, puis Base Adresse Nationale), gardée en mémoire.
+// Sans réponse (pas de réseau, hors de France) : null, la position reste affichée en coordonnées.
+const adressesTrouvees = new Map<string, Promise<string | null>>()
+export function adresseProche(lat: number, lng: number): Promise<string | null> {
+  const cle = `${lat.toFixed(5)},${lng.toFixed(5)}`
+  let trouvee = adressesTrouvees.get(cle)
+  if (!trouvee) {
+    trouvee = (async () => {
+      for (const service of SERVICES_ADRESSE) {
+        try {
+          const reponse = await fetch(`${service.replace('/search/', '/reverse/')}?lat=${lat}&lon=${lng}&limit=1`, { signal: AbortSignal.timeout(4000) })
+          if (!reponse.ok) continue
+          const donnees = (await reponse.json()) as { features: { properties: { label: string } }[] }
+          return donnees.features[0]?.properties.label ?? null
+        } catch {
+          // Service injoignable : on essaie le suivant
+        }
+      }
+      return null
+    })()
+    adressesTrouvees.set(cle, trouvee)
+  }
+  return trouvee
+}
+
 // La position est-elle dans le polygone ? (lancer de rayon, suffisant à l'échelle d'une commune)
 export function dansZone({ lat, lng }: Coordonnees, points: [number, number][]) {
   let dedans = false

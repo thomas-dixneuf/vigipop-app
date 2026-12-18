@@ -39,8 +39,17 @@ Thomas, sert d'espace admin. Les fonctions ci-dessous ne s'appellent que depuis 
 Retirer un accès : `select public.retirer_acces('agent@cholet.fr');`
 
 ## Téléphone du coordinateur perdu
-Supabase → Authentication → Users → le compte → supprimer son facteur MFA. À la connexion suivante,
-il scanne un nouveau QR code. Coordinateur bloqué après la migration 0025 : recoller la fonction
+D'abord, sans nous : à la première connexion, l'agent imprime la **clé de secours** (QR code + clé) et la range au
+coffre de la mairie ; il peut aussi scanner le même QR code avec le téléphone d'un second agent. Avec cette feuille,
+il réinstalle le code sur un autre téléphone, même la nuit. Conseil : au moins deux comptes par commune
+(`ajouter_commune` accepte plusieurs agents pour la même commune).
+Sans clé de secours : Supabase → Authentication → Users → le compte → supprimer son facteur MFA. À la connexion
+suivante, il scanne un nouveau QR code (et imprime sa clé de secours).
+
+## Mot de passe oublié
+Lien « Mot de passe oublié ? » sur la connexion mairie : code à 6 chiffres par e-mail (même modèle d'e-mail que les
+habitants, `docs/CONNEXION.md`), puis le code de l'application d'authentification, puis un nouveau mot de passe
+(10 caractères ou plus). Le code e-mail seul ne suffit jamais : la double authentification reste exigée. Coordinateur bloqué après la migration 0025 : recoller la fonction
 `est_coordinateur` de `0001_init.sql` (retour à l'ancien comportement).
 
 ## À faire hors du code (Thomas)

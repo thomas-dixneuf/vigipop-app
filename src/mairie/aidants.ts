@@ -35,8 +35,9 @@ export const correspondances: Record<string, { ressources: string[]; qualificati
   med: { ressources: ['vehicule', 'competences'], qualifications: ['Secourisme (PSE1 / PSE2)'], materiel: [], mission: { titre: 'Livraison de médicaments', categorie: 'vehicule' } },
   // Bloqué(e) chez soi : dégager l'accès, avec la Protection civile ou des volontaires (danger : 112)
   bloque: { ressources: ['mainoeuvre', 'materiel'], qualifications: ['Déblaiement et bricolage', 'Secourisme (PSE1 / PSE2)'], materiel: [] },
-  // Blessé ou évacuation sans besoin coché : les secouristes
-  secours: { ressources: ['competences'], qualifications: ['Secourisme (PSE1 / PSE2)', 'Soutien psychologique'], materiel: [] },
+  // Blessé ou évacuation : le 112 d'abord. Jamais un habitant volontaire : seulement les secouristes formés
+  // de la Protection civile, en renfort une fois les secours prévenus
+  secours: { ressources: [], qualifications: ['Secourisme (PSE1 / PSE2)', 'Soutien psychologique'], materiel: [] },
 }
 
 // Bénévoles de la Protection civile qui peuvent renforcer une mission, selon son type d'aide
