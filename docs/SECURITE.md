@@ -29,6 +29,15 @@ règles RLS) qui décide qui lit et qui écrit. Une page cachée ou un bouton ma
    `supabase/functions/envoyer-push/index.ts` → Deploy. Dans cet ordre, aucune alerte n'est perdue.
 6. OVH : activer le SFTP (espace client → Hébergements → FTP-SSH) avant la prochaine mise en ligne OVH.
 
+## Donner accès à une commune (migration 0026)
+Pas d'espace admin sur Internet : le tableau de bord Supabase, protégé par la double authentification de
+Thomas, sert d'espace admin. Les fonctions ci-dessous ne s'appellent que depuis SQL Editor.
+1. Authentication → Users → **Invite user** : e-mail de l'agent de la mairie.
+2. SQL Editor : `select public.ajouter_commune('Cholet', 'agent@cholet.fr', 'Prénom Nom');`
+   (crée la commune si elle n'existe pas, rattache le compte, écrit au journal).
+3. À sa première connexion, l'agent scanne son QR code.
+Retirer un accès : `select public.retirer_acces('agent@cholet.fr');`
+
 ## Téléphone du coordinateur perdu
 Supabase → Authentication → Users → le compte → supprimer son facteur MFA. À la connexion suivante,
 il scanne un nouveau QR code. Coordinateur bloqué après la migration 0025 : recoller la fonction
