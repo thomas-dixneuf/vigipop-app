@@ -1,9 +1,12 @@
-// Logo officiel Vigipop, carré arrondi (public/logo.png = logos/vigipop-logo-arrondi.png ; public/logo-slogan.png)
+// Logos officiels vigiPop (règles : docs/LOGO.md)
+// - petit (moins de 64 px : en-têtes, barres) : symbole « Deux voisins » (public/logo-symbole.svg, version épaissie sous 32 px)
+// - grand : logo empilé vigi / Pop (public/logo.png), avec slogan au lancement (public/logo-slogan.png)
 export default function Logo({ taille = 48, slogan = false }: { taille?: number; slogan?: boolean }) {
+  const src = slogan ? './logo-slogan.png' : taille < 32 ? './logo-symbole-petit.svg' : taille < 64 ? './logo-symbole.svg' : './logo.png'
   return (
     <img
-      src={slogan ? './logo-slogan.png' : './logo.png'}
-      alt={slogan ? "Vigipop, ensemble face à l'imprévu" : 'Vigipop'}
+      src={src}
+      alt={slogan ? "vigiPop, ensemble face à l'imprévu" : 'vigiPop'}
       width={taille}
       height={taille}
       style={{ display: 'block' }}

@@ -108,8 +108,10 @@ gestes urgents ; le **rouge** (`--danger`) au 112 et au repère « Crise en cour
 **Bricolage Grotesque** 800 pour les titres, **Plus Jakarta Sans** pour le texte (choix de Thomas, 04/12/2026).
 Motif : les **anneaux** du point du « i » (`src/components/Ondes.tsx`), animés doucement, jamais derrière un paragraphe
 ni en mode crise (seule la pulsation reste) ; animations coupées si l'utilisateur limite les animations.
-Logos dans `public/` : `logo.png` (recadré, petites tailles), `logo-slogan.png` (lancement),
-`icon-192.png` / `icon-512.png` (icône de l'app). Sources 2000 px dans les assets de la maquette.
+Logos dans `public/` : `logo.png` (logo empilé vigi / Pop, 64 px et plus), `logo-slogan.png` (lancement),
+`logo-symbole.svg` / `logo-symbole-petit.svg` (symbole « Deux voisins », choix de Thomas 16/12/2026 : sous 64 px, icône de
+l'app, favicon, notifications). `Logo.tsx` choisit selon la taille. Jamais les deux côte à côte ; le nom s'écrit toujours
+avec les lettres du logo actuel. Règles et retour en arrière : `docs/LOGO.md`.
 
 ## Maquettes de référence
 - DA d'origine : https://claude.ai/artifact/Br6dZo449UJ3GGEw1iem4a
