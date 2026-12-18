@@ -54,9 +54,10 @@ les secours et l'alerte officielle (FR-Alert), elle ne les remplace jamais.
   sans l'adresse de l'habitant, donnée par téléphone au volontaire qui accepte).
 - **Qui peut aider** : une seule liste mélangée (volontaires, Protection civile, entreprises pour le matériel), étiquetée
   par sorte, les libres et les plus proches d'abord. Les entreprises ne répondent qu'au besoin « Matériel ». En crise, la page
-  « Demandes et aidants » n'a pas d'onglets ; « Besoins à couvrir » dit pour chaque besoin par qui et comment il est réglé.
+  « Demandes et aidants » a trois onglets numérotés (18/12/2026) : 1. Demandes (pleine largeur), 2. Qui peut aider (avec
+  « Besoins à couvrir », qui dit pour chaque besoin par qui et comment il est réglé.
 - **Types d'aide** (mairie) : repris du formulaire « J'ai besoin d'aide » (Secours blessé/évacuation, Bloqué(e) chez soi,
-  Hébergement, Eau & repas, Médicaments, Transport, Matériel), une couleur par type (`.mairie-type--*`), filtre au-dessus
+  Hébergement, Eau & repas, Médicaments, Transport, Matériel), étiquettes en bleus de la charte, orange seulement pour Secours (`.mairie-type--*`, 18/12/2026), filtre au-dessus
   des demandes et étiquettes sur chaque demande.
 - **Paires automatiques** : besoin « Transport » → volontaire avec véhicule, « Matériel » → volontaire
   avec matériel, proposés au plus proche disponible (table `entraides`, une sollicitation à la fois par
@@ -89,13 +90,13 @@ les secours et l'alerte officielle (FR-Alert), elle ne les remplace jamais.
 - **Localisation proposée au lancement** (une fois, refusable avec « Plus tard », jamais en mode crise sans compte).
 - **Espace mairie en pages** (`#/mairie/...`), menu simple, chaque lien avec une ligne qui dit à quoi il sert : Accueil
   (en crise, « À faire maintenant » : un geste par ligne, avec son bouton) ; Demandes et aidants (`#/mairie/renforts`,
-  une seule page en crise : à gauche les demandes, étapes 1. Nouvelles, 2. En cours, 3. Terminées, sans bouton « Prendre
+  en crise trois onglets : 1. Demandes, étapes Nouvelles, En cours, Terminées, sans bouton « Prendre
   en charge » : la demande passe en cours au nom du membre de la cellule dès qu'il agit, migration 0020 ; sous chaque
-  demande, « Qui peut aider ? » ; à droite besoins à couvrir + liste unique « Qui peut aider » ; dessous missions et
-  propositions automatiques ; onglets Protection civile et Entreprises conventionnées pour les fiches ; hors crise
+  demande, « Qui peut aider ? » ; 2. Qui peut aider : besoins à couvrir + liste unique ; 3. Missions et mises en relation ;
+  liens vers les fiches Protection civile et Entreprises conventionnées pour les fiches ; hors crise
   « Renforts », ces deux onglets seuls, plus les demandes s'il en reste une ouverte) ; Lieux d'accueil ;
-  Journal et bilan ; tout en bas du menu, « Paramètres » (risques du DICRIM, alertes). Hors crise, l'Accueil sert aussi à tracer ou importer les zones exposées et à
-  régler le périmètre des visiteurs géolocalisés. À la première connexion, la mairie renseigne d'abord les risques de sa commune ; elle peut passer
+  Journal et bilan ; tout en bas du menu, « Paramètres » (risques du DICRIM, qui deviennent les modèles d'alerte de crise, visiteurs géolocalisés ; réglage technique des notifications replié, pour l'équipe Vigipop). Hors crise, l'Accueil sert aussi à tracer ou importer les zones exposées.
+  En crise, un bandeau rouge pleine largeur « Crise en cours depuis HH:MM » sous l'en-tête, « À faire maintenant » en aplat Bleu profond. À la première connexion, la mairie renseigne d'abord les risques de sa commune ; elle peut passer
   l'étape (« Je ne les connais pas encore ») : rappel permanent sur l'Accueil et écran de nouveau proposé chaque semaine. **Hors crise**, seules les infos de la
   mairie s'affichent (Demandes d'aide absente du menu ; une demande reçue hors crise s'annonce sur l'Accueil). Le nom de la commune vient du compte
   (pas de renommage) ; son centre est trouvé automatiquement. Pas de sigle sans explication (TIM → « zones exposées »).

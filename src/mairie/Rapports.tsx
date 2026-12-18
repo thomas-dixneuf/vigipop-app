@@ -202,7 +202,8 @@ export function PanneauBilan({ communeId, communeNom }: { communeId: string; com
     const fin = crise.terminee_a ?? new Date().toISOString()
     let annule = false
     void Promise.all([
-      client.from('demandes').select('*').eq('commune_id', communeId).gte('created_at', debut).lte('created_at', fin),
+      // Toutes les demandes traitées pendant la crise, y compris celles arrivées juste avant son déclenchement
+      client.from('demandes').select('*').eq('commune_id', communeId).gte('updated_at', debut).lte('created_at', fin),
       client.from('journal').select('action, details, created_at').eq('commune_id', communeId).gte('created_at', debut).lte('created_at', fin).limit(5000),
       client.from('hebergements').select('statut, created_at').eq('commune_id', communeId).gte('created_at', debut).lte('created_at', fin),
       client.from('entraides').select('statut, created_at').eq('commune_id', communeId).gte('created_at', debut).lte('created_at', fin),

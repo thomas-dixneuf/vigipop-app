@@ -39,7 +39,7 @@
   gap: 12px;
 }
 .mairie-panneau h2 {
-  font-size: 17px;
+  font-size: 20px;
   font-weight: 800;
   color: var(--bleu-nuit);
 }
@@ -97,7 +97,7 @@ textarea.mairie-champ { resize: vertical; min-height: 72px; }
   align-items: center;
   border-radius: 999px;
   padding: 2px 10px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
   background: var(--bleu-voile);
   color: var(--bleu-nuit);
@@ -194,7 +194,7 @@ textarea.mairie-champ { resize: vertical; min-height: 72px; }
   max-width: 1280px;
   margin: 0 auto;
   padding: 20px 24px 0;
-  font-size: 24px;
+  font-size: 30px;
   font-weight: 800;
   color: var(--bleu-nuit);
 }
@@ -315,7 +315,7 @@ textarea.mairie-champ { resize: vertical; min-height: 72px; }
 /* Menu : chaque page avec une ligne qui dit à quoi elle sert */
 .mairie-nav-lien { min-height: 52px; padding: 6px 12px; }
 .mairie-nav-textes { display: flex; flex-direction: column; gap: 1px; line-height: 1.25; }
-.mairie-nav-sous { font-size: 12.5px; font-weight: 400; color: var(--texte-doux, #4a6070); }
+.mairie-nav-sous { font-size: 13.5px; font-weight: 400; color: var(--texte-doux, #4a6070); }
 .mairie-nav-lien[aria-current='page'] .mairie-nav-sous { color: var(--bleu-clair); }
 @media (max-width: 900px) { .mairie-nav-sous { display: none; } .mairie-nav-lien { min-height: 44px; } }
 
@@ -326,10 +326,10 @@ a.mairie-etape[aria-current='page'] { background: var(--bleu-nuit); border-color
 /* Qui peut aider : volontaires, bénévoles et entreprises dans une seule liste */
 .mairie-qui-aide { display: flex; flex-direction: column; gap: 12px; }
 .mairie-qui-aide-source { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--bleu-nuit); }
-.mairie-sorte { display: inline-block; font-size: 12px; font-weight: 800; padding: 1px 8px; border-radius: 999px; margin-right: 2px; vertical-align: 1px; border: 1px solid var(--bleu-nuit); }
+.mairie-sorte { display: inline-block; font-size: 13px; font-weight: 800; padding: 1px 8px; border-radius: 999px; margin-right: 2px; vertical-align: 1px; border: 1px solid var(--bleu-nuit); }
 .mairie-sorte--volontaire { background: var(--bleu-voile); color: var(--bleu-nuit); }
 .mairie-sorte--benevole { background: var(--bleu-nuit); color: var(--blanc); }
-.mairie-sorte--entreprise { background: #F3EEDF; color: #4A3B12; border-color: #8A7432; }
+.mairie-sorte--entreprise { background: var(--bleu-clair); color: var(--bleu-nuit); }
 .mairie-aidants { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
 .mairie-aidant {
   display: flex;
@@ -372,17 +372,13 @@ a.mairie-etape[aria-current='page'] { background: var(--bleu-nuit); border-color
 .mairie-types-titre { width: 100%; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--bleu-nuit); }
 .mairie-types-demande { display: flex; flex-wrap: wrap; gap: 6px; }
 .mairie-type, .mairie-type-filtre { --fond: var(--bleu-voile); --texte: var(--bleu-nuit); background: var(--fond); color: var(--texte); border: 1.5px solid var(--texte); border-radius: 999px; font-weight: 800; }
-.mairie-type { font-size: 13px; padding: 3px 10px; }
+.mairie-type { font-size: 14px; padding: 3px 10px; }
 .mairie-type-filtre { font: inherit; font-size: 14px; font-weight: 700; padding: 8px 12px; min-height: 44px; cursor: pointer; }
 .mairie-type-filtre[aria-pressed='true'] { background: var(--texte); color: var(--blanc); }
 .mairie-type-filtre:disabled { opacity: 0.45; cursor: default; }
-.mairie-type--secours { --fond: #fde3d6; --texte: #8a2e0c; }
-.mairie-type--bloque { --fond: #ede4f7; --texte: #4b2a78; }
-.mairie-type--heb { --fond: #ddeffb; --texte: #0e3a52; }
-.mairie-type--eau { --fond: #d9f2ec; --texte: #0f5244; }
-.mairie-type--med { --fond: #f9dde8; --texte: #7a1f45; }
-.mairie-type--transport { --fond: #e6e9f7; --texte: #2c3a85; }
-.mairie-type--materiel { --fond: #efeae0; --texte: #5a4520; }
+.mairie-type--secours { --fond: var(--urgence-pale); --texte: var(--urgence-fonce); }
+/* Les autres types : les bleus de la charte (04/12). L'orange reste un signal d'urgence, pas une décoration. */
+.mairie-type--bloque, .mairie-type--heb, .mairie-type--eau, .mairie-type--med, .mairie-type--transport, .mairie-type--materiel { --fond: var(--bleu-voile); --texte: var(--bleu-nuit); }
 
 /* ─── Suivi des demandes : ce qui vient de se passer, étapes, secours, clôture ─── */
 .mairie-retour {
@@ -446,3 +442,34 @@ a.mairie-bouton { display: inline-flex; align-items: center; justify-content: ce
 }
 .mairie-bouton--barre { background: transparent; color: var(--blanc); border-color: rgba(255, 255, 255, 0.35); }
 .mairie-bouton--barre[aria-pressed='false'] { color: var(--bleu-clair); border-style: dashed; }
+.mairie-contenu--demandes { padding: 0; max-width: 980px; margin: 0; }
+
+/* ─── Identité visuelle (comme l'app habitant) ─── */
+/* Crise : bandeau rouge pleine largeur, le même mot que chez les habitants (« Crise en cours ») */
+.mairie-bandeau-crise {
+  background: var(--danger);
+  color: var(--blanc);
+  padding: 10px 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 15px;
+}
+.mairie-bandeau-crise strong { font-family: var(--police-titre); font-size: 18px; letter-spacing: -0.01em; }
+.mairie-bandeau-crise .point { width: 10px; height: 10px; border-radius: 50%; background: var(--blanc); animation: mairie-pulsation 1.6s ease-in-out infinite; }
+@keyframes mairie-pulsation { 50% { opacity: 0.3; } }
+@media (prefers-reduced-motion: reduce) { .mairie-bandeau-crise .point { animation: none; } }
+.mairie-etiquette--crise { background: var(--danger); color: var(--blanc); }
+/* Bloc fort en aplat Bleu profond (comme « Se préparer » dans l'app habitant) : ce qu'il faut faire maintenant */
+.mairie-panneau--fort { background: var(--bleu-nuit); border-color: var(--bleu-nuit); color: var(--blanc); border-radius: var(--rayon); }
+.mairie-panneau--fort h2 { color: var(--blanc); font-size: 24px; }
+.mairie-panneau--fort .mairie-geste { border-top-color: rgba(255, 255, 255, 0.18); }
+.mairie-panneau--fort .texte-doux { color: var(--bleu-clair); }
+.mairie-panneau--fort .mairie-bouton:not(.mairie-bouton--urgence) { background: transparent; color: var(--blanc); border-color: rgba(255, 255, 255, 0.45); }
+.mairie-panneau, .mairie-compteur { border-radius: var(--rayon); }
+.mairie-compteur { background: var(--bleu-voile); border-color: var(--bleu-voile); }
+.mairie-compteur strong { font-family: var(--police-titre); font-size: 32px; }
+/* Bouton bloqué : on dit ce qui manque au lieu d'un bouton délavé qui a l'air cassé */
+.mairie-manque { font-size: 14px; color: var(--texte-doux); margin: 0; }
+.mairie-type { white-space: nowrap; }
