@@ -39,6 +39,13 @@ les secours et l'alerte officielle (FR-Alert), elle ne les remplace jamais.
   transporte ou à qui j'apporte du matériel, chacun avec son itinéraire (`src/outils/mesTrajets.ts`).
   Zones à éviter (zones touchées le jour J) tracées par la mairie, en rouge plein. Zones exposées aux risques connus (TIM fourni par la
   commune, DICRIM) : tracées ou importées en GeoJSON par la mairie, permanentes, en pointillés bleu nuit ; en crise elles s'estompent et une légende distingue « zone touchée aujourd'hui » de « zone exposée connue ».
+- **Blessé(e) ou évacuation** (espace mairie) : bandeau « les secours d'abord » avec « Appeler le 112 » sur la demande ;
+  jamais de volontaire habitant proposé, seulement la Protection civile en renfort une fois les secours prévenus.
+- **Suivi d'une demande** (mairie) : chaque fiche montre ses étapes (Reçue, En cours, Aide organisée, Close), ce que
+  l'habitant voit, le temps d'attente ; après chaque geste une phrase dit ce qui a changé et la demande reste à l'écran.
+  « Clore » demande la raison. Nouvelle demande : nombre dans l'onglet du navigateur et son (coupable). Position GPS
+  affichée en adresse la plus proche (recherche inverse IGN/BAN). Connexion mairie : « Mot de passe oublié ? » (code
+  e-mail puis double authentification) et clé de secours imprimable à l'inscription de la double authentification.
 - **Missions ciblées** : une mission a un type d'aide ; un volontaire ne reçoit que celles des
   types qu'il propose. Après un refus, la suivante de ses types lui est proposée. L'hébergement
   ne passe jamais par une mission (mise en relation dédiée). La cellule ajoute à une mission des bénévoles de la
@@ -47,9 +54,10 @@ les secours et l'alerte officielle (FR-Alert), elle ne les remplace jamais.
   sans l'adresse de l'habitant, donnée par téléphone au volontaire qui accepte).
 - **Qui peut aider** : une seule liste mélangée (volontaires, Protection civile, entreprises pour le matériel), étiquetée
   par sorte, les libres et les plus proches d'abord. Les entreprises ne répondent qu'au besoin « Matériel ». En crise, la page
-  « Demandes et aidants » n'a pas d'onglets ; « Besoins à couvrir » dit pour chaque besoin par qui et comment il est réglé.
+  « Demandes et aidants » a trois onglets numérotés (18/12/2026) : 1. Demandes (pleine largeur), 2. Qui peut aider (avec
+  « Besoins à couvrir », qui dit pour chaque besoin par qui et comment il est réglé.
 - **Types d'aide** (mairie) : repris du formulaire « J'ai besoin d'aide » (Secours blessé/évacuation, Bloqué(e) chez soi,
-  Hébergement, Eau & repas, Médicaments, Transport, Matériel), une couleur par type (`.mairie-type--*`), filtre au-dessus
+  Hébergement, Eau & repas, Médicaments, Transport, Matériel), étiquettes en bleus de la charte, orange seulement pour Secours (`.mairie-type--*`, 18/12/2026), filtre au-dessus
   des demandes et étiquettes sur chaque demande.
 - **Paires automatiques** : besoin « Transport » → volontaire avec véhicule, « Matériel » → volontaire
   avec matériel, proposés au plus proche disponible (table `entraides`, une sollicitation à la fois par
@@ -82,16 +90,25 @@ les secours et l'alerte officielle (FR-Alert), elle ne les remplace jamais.
 - **Localisation proposée au lancement** (une fois, refusable avec « Plus tard », jamais en mode crise sans compte).
 - **Espace mairie en pages** (`#/mairie/...`), menu simple, chaque lien avec une ligne qui dit à quoi il sert : Accueil
   (en crise, « À faire maintenant » : un geste par ligne, avec son bouton) ; Demandes et aidants (`#/mairie/renforts`,
-  une seule page en crise : à gauche les demandes, étapes 1. Nouvelles, 2. En cours, 3. Terminées, sans bouton « Prendre
+  en crise trois onglets : 1. Demandes, étapes Nouvelles, En cours, Terminées, sans bouton « Prendre
   en charge » : la demande passe en cours au nom du membre de la cellule dès qu'il agit, migration 0020 ; sous chaque
-  demande, « Qui peut aider ? » ; à droite besoins à couvrir + liste unique « Qui peut aider » ; dessous missions et
-  propositions automatiques ; onglets Protection civile et Entreprises conventionnées pour les fiches ; hors crise
-  « Renforts », ces deux onglets seuls, plus les demandes s'il en reste une ouverte) ; Lieux d'accueil ;
-  Journal et bilan ; tout en bas du menu, « Paramètres » (risques du DICRIM, alertes). Hors crise, l'Accueil sert aussi à tracer ou importer les zones exposées et à
-  régler le périmètre des visiteurs géolocalisés. À la première connexion, la mairie renseigne d'abord les risques de sa commune ; elle peut passer
+  demande, « Qui peut aider ? » ; 2. Qui peut aider : besoins à couvrir + liste unique ; 3. Missions (actions collectives,
+  aide à une personne, mises en relation) ; hors crise, page « Demandes » seulement s'il en reste une ouverte) ;
+  Réseau d'entraide (`#/mairie/reseau`, toute l'année, onglets Habitants volontaires, Protection civile, Entreprises :
+  plus de page « Renforts » séparée, choix de Thomas 18/12/2026) ; Lieux d'accueil ;
+  Journal et bilan ; tout en bas du menu, « Paramètres » (risques du DICRIM, qui deviennent les modèles d'alerte de crise, visiteurs géolocalisés ; réglage technique des notifications replié, pour l'équipe Vigipop). Hors crise, l'Accueil sert aussi à tracer ou importer les zones exposées.
+  En crise, un bandeau rouge pleine largeur « Crise en cours depuis HH:MM » sous l'en-tête, « À faire maintenant » en aplat Bleu profond. À la première connexion, la mairie renseigne d'abord les risques de sa commune ; elle peut passer
   l'étape (« Je ne les connais pas encore ») : rappel permanent sur l'Accueil et écran de nouveau proposé chaque semaine. **Hors crise**, seules les infos de la
   mairie s'affichent (Demandes d'aide absente du menu ; une demande reçue hors crise s'annonce sur l'Accueil). Le nom de la commune vient du compte
   (pas de renommage) ; son centre est trouvé automatiquement. Pas de sigle sans explication (TIM → « zones exposées »).
+- **Réseau d'entraide** (mairie, `#/mairie/reseau`, migration 0027, 18/12/2026) : tous ceux qui peuvent aider, en trois
+  onglets (Habitants volontaires, Protection civile, Entreprises). Premier onglet : toute l'année, les volontaires inscrits
+  (offres de veille comprises), ce qu'ils proposent, par secteur autour du centre (Centre, Nord, Est, Sud, Ouest), les
+  manques en phrases, le lien de l'app à partager, et « Écrire aux volontaires » (`messages_volontaires`, tous ou un type
+  d'aide, alerte sur le téléphone et bloc « Message de votre mairie » dans l'onglet Entraide).
+- **Deux sortes de missions** (migration 0027, `missions.nature`) : **action collective** (un endroit, une heure, N volontaires
+  recherchés, jauge « 3 sur 8 ») et **aide à une personne** (un habitant précis, souvent liée à une demande, jamais son adresse :
+  la mairie la donne par téléphone). Rangées à part dans l'onglet Missions ; l'app du volontaire affiche la sorte.
 - **Partenaires** (migration 0017, mairie seule) : entreprises sous convention (matériel, SIRET, fin de convention ;
   solliciter → matériel engagé → rendu) et bénévoles d'association type réserve communale / Protection civile
   (compétences ; mobiliser → fin de mission). Chaque changement de statut passe au journal.

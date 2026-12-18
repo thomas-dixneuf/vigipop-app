@@ -3,6 +3,7 @@ import Bandeau112 from '../components/Bandeau112.tsx'
 import BarreNav from '../components/BarreNav.tsx'
 import Icone from '../components/Icone.tsx'
 import MerciAidant from '../components/MerciAidant.tsx'
+import MessagesMairie from '../components/MessagesMairie.tsx'
 import PropositionHebergement from '../components/PropositionHebergement.tsx'
 import ReseauEntraide from '../components/ReseauEntraide.tsx'
 import SollicitationEntraide from '../components/SollicitationEntraide.tsx'
@@ -30,6 +31,7 @@ export default function Entraide() {
       </header>
       <main className="contenu">
         <MerciAidant />
+        <MessagesMairie />
 
         {enCrise && utilisateur && (
           <>

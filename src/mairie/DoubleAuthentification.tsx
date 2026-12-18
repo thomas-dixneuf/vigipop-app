@@ -48,13 +48,28 @@ export default function DoubleAuthentification({ serveur, onDeconnexion }: { ser
       <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--bleu-nuit)' }}>Double authentification</h1>
       {nouveau ? (
         <>
-          <p style={{ lineHeight: 1.5 }}>
-            Pour protéger votre commune, l'espace mairie demande un code en plus du mot de passe. Une seule fois :
-            scannez ce QR code avec une application d'authentification (Google Authenticator, Microsoft Authenticator…).
+          <p style={{ lineHeight: 1.5, margin: 0 }}>
+            Pour protéger votre commune, l'espace mairie demande un code en plus du mot de passe. À faire une seule fois :
           </p>
+          <ol style={{ lineHeight: 1.5, margin: 0, paddingLeft: 22, display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <li>
+              Sur votre téléphone, installez une application d'authentification : <strong>Google Authenticator</strong> ou{' '}
+              <strong>Microsoft Authenticator</strong> (gratuites).
+            </li>
+            <li>Dans l'application, touchez « + » puis scannez ce QR code.</li>
+            <li>
+              <strong>Imprimez la clé de secours</strong> et rangez-la dans le coffre de la mairie : si le téléphone est perdu, elle
+              permet d'installer le code sur un autre téléphone, même la nuit.
+            </li>
+            <li>Tapez le code à 6 chiffres affiché par l'application.</li>
+          </ol>
           <img src={nouveau.qr} alt="QR code à scanner avec l'application d'authentification" width={180} height={180} style={{ alignSelf: 'center', background: '#fff' }} />
-          <p style={{ fontSize: 13, lineHeight: 1.5 }}>
-            Pas de caméra ? Saisissez cette clé dans l'application : <code style={{ wordBreak: 'break-all' }}>{nouveau.secret}</code>
+          <button type="button" className="mairie-bouton" onClick={() => imprimerCleDeSecours(nouveau)}>
+            Imprimer la clé de secours
+          </button>
+          <p style={{ fontSize: 13, lineHeight: 1.5, margin: 0 }}>
+            Conseil : scannez aussi ce QR code avec le téléphone d'un second agent de la cellule de crise. Pas de caméra ? Saisissez
+            cette clé dans l'application : <code style={{ wordBreak: 'break-all' }}>{nouveau.secret}</code>
           </p>
         </>
       ) : (
@@ -83,10 +98,36 @@ export default function DoubleAuthentification({ serveur, onDeconnexion }: { ser
           {envoi ? 'Vérification…' : 'Valider'}
         </button>
       </form>
-      <p style={{ fontSize: 13, lineHeight: 1.5 }}>Téléphone perdu ? Contactez l'équipe Vigipop pour réinitialiser la double authentification.</p>
+      <p style={{ fontSize: 13, lineHeight: 1.5 }}>
+        Téléphone perdu ? Installez le code sur un autre téléphone avec la clé de secours imprimée, ou demandez le code à un
+        autre agent qui l'a sur son téléphone. Sans clé de secours : contactez l'équipe Vigipop.
+      </p>
       <button type="button" className="mairie-bouton" onClick={onDeconnexion}>
         Se déconnecter
       </button>
     </>
   )
+}
+
+// Feuille à imprimer et à ranger au coffre : QR code et clé, pour réinstaller le code sur un nouveau téléphone
+function imprimerCleDeSecours({ qr, secret }: { qr: string; secret: string }) {
+  const fenetre = window.open('', '_blank', 'width=700,height=800')
+  if (!fenetre) return
+  const echapper = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
+  fenetre.document.write(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Clé de secours Vigipop mairie</title>
+<style>body{font-family:system-ui,sans-serif;max-width:560px;margin:32px auto;line-height:1.5;color:#12384a}h1{font-size:22px}
+code{font-size:18px;letter-spacing:2px;word-break:break-all;display:block;padding:12px;border:2px solid #12384a;border-radius:8px}
+.alerte{border-left:4px solid #b42318;padding-left:12px}</style></head><body>
+<h1>Clé de secours · Espace mairie Vigipop</h1>
+<p>Imprimée le ${new Date().toLocaleDateString('fr-FR')}. <strong>À ranger dans le coffre de la mairie.</strong></p>
+<p class="alerte">Cette feuille donne accès au code de l'espace mairie : ne la photographiez pas, ne l'envoyez pas par e-mail.
+Si elle est perdue, demandez à l'équipe Vigipop de réinitialiser la double authentification.</p>
+<h2>Si le téléphone est perdu</h2>
+<ol><li>Installez Google Authenticator ou Microsoft Authenticator sur un autre téléphone.</li>
+<li>Touchez « + », puis scannez ce QR code (ou saisissez la clé ci-dessous).</li>
+<li>Connectez-vous à l'espace mairie avec le code affiché.</li></ol>
+<img src="${echapper(qr)}" alt="QR code" width="220" height="220">
+<p>Clé :</p><code>${echapper(secret)}</code>
+<script>window.onload=function(){window.print()}</script></body></html>`)
+  fenetre.document.close()
 }

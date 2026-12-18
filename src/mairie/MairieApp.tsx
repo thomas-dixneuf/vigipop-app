@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import type { Session } from '@supabase/supabase-js'
-import Logo from '../components/Logo.tsx'
+import { LogoEnLigne } from '../components/Logo.tsx'
 import { serveurLocal, serveurMairie as serveur } from '../services/serveur.ts'
 import { comptesDemo } from '../services/serveurLocal.ts'
 import BoutonInstaller from './BoutonInstaller.tsx'
@@ -17,6 +17,8 @@ export default function MairieApp() {
   const [pret, setPret] = useState(false)
   // Niveau de la session : 'aal2' une fois le code de double authentification validé (lu dans le jeton, sans réseau)
   const [niveauLu, setNiveauLu] = useState<{ session: string; niveau: string } | null>(null)
+  // Relit le drapeau « nouveau mot de passe » une fois celui-ci choisi
+  const [, setMotDePasseChange] = useState(0)
 
   useEffect(() => {
     if (!serveur) return
@@ -116,7 +118,62 @@ export default function MairieApp() {
     )
   }
 
+  // Mot de passe oublié : connecté par un code reçu par e-mail, la personne choisit un nouveau mot de passe
+  if (nouveauMotDePasseDemande()) return <Cadre><NouveauMotDePasse onTermine={() => setMotDePasseChange((n) => n + 1)} /></Cadre>
+
   return <TableauDeBord coordinateur={coordinateur} />
+}
+
+// Drapeau posé quand la connexion vient du code « mot de passe oublié » (onglet en cours seulement)
+const CLE_NOUVEAU = 'vigipop-mairie-nouveau-mot-de-passe'
+const nouveauMotDePasseDemande = () => sessionStorage.getItem(CLE_NOUVEAU) === '1'
+
+function NouveauMotDePasse({ onTermine }: { onTermine: () => void }) {
+  const [motDePasse, setMotDePasse] = useState('')
+  const [confirmation, setConfirmation] = useState('')
+  const [erreur, setErreur] = useState('')
+  const [envoi, setEnvoi] = useState(false)
+  const terminer = () => {
+    sessionStorage.removeItem(CLE_NOUVEAU)
+    onTermine()
+  }
+  const enregistrer = async (e: FormEvent) => {
+    e.preventDefault()
+    if (motDePasse.length < 10) return setErreur('Au moins 10 caractères.')
+    if (motDePasse !== confirmation) return setErreur('Les deux mots de passe ne sont pas identiques.')
+    setEnvoi(true)
+    setErreur('')
+    const { error } = await serveur!.auth.updateUser({ password: motDePasse })
+    setEnvoi(false)
+    if (error) return setErreur('Le mot de passe n’a pas pu être changé. Réessayez dans un instant.')
+    terminer()
+  }
+  return (
+    <>
+      <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--bleu-nuit)' }}>Choisissez un nouveau mot de passe</h1>
+      <form onSubmit={enregistrer} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontWeight: 700, fontSize: 14 }}>
+          Nouveau mot de passe (10 caractères ou plus)
+          <input className="mairie-champ" type="password" autoComplete="new-password" value={motDePasse} onChange={(e) => setMotDePasse(e.target.value)} required />
+        </label>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontWeight: 700, fontSize: 14 }}>
+          Le même, une deuxième fois
+          <input className="mairie-champ" type="password" autoComplete="new-password" value={confirmation} onChange={(e) => setConfirmation(e.target.value)} required />
+        </label>
+        {erreur && (
+          <p role="alert" style={{ color: 'var(--danger)', fontSize: 14 }}>
+            {erreur}
+          </p>
+        )}
+        <button type="submit" className="mairie-bouton mairie-bouton--principal" disabled={envoi}>
+          {envoi ? 'Enregistrement…' : 'Enregistrer et ouvrir l’espace mairie'}
+        </button>
+      </form>
+      <button type="button" className="mairie-bouton" onClick={terminer}>
+        Plus tard
+      </button>
+    </>
+  )
 }
 
 function Cadre({ children }: { children: React.ReactNode }) {
@@ -124,8 +181,8 @@ function Cadre({ children }: { children: React.ReactNode }) {
     <div className="mairie" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
       <div className="mairie-panneau" style={{ width: 'min(440px, 100%)', gap: 16, padding: 28 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <Logo taille={48} />
-          <span style={{ fontWeight: 800, color: 'var(--bleu-nuit)' }}>Vigipop · Espace mairie</span>
+          <LogoEnLigne hauteur={40} />
+          <span style={{ fontWeight: 800, color: 'var(--bleu-nuit)', borderLeft: '1px solid var(--bordure)', paddingLeft: 12 }}>Espace mairie</span>
         </div>
         {children}
         <BoutonInstaller aide />
@@ -135,6 +192,100 @@ function Cadre({ children }: { children: React.ReactNode }) {
 }
 
 function ConnexionMairie() {
+  const [oubli, setOubli] = useState(false)
+  if (oubli) return <MotDePasseOublie onRetour={() => setOubli(false)} />
+  return <ConnexionParMotDePasse onOubli={() => setOubli(true)} />
+}
+
+// Mot de passe oublié : un code à 6 chiffres par e-mail (comme pour les habitants), puis la double authentification,
+// puis un nouveau mot de passe. Aucune intervention de l'équipe Vigipop, même la nuit.
+function MotDePasseOublie({ onRetour }: { onRetour: () => void }) {
+  const [email, setEmail] = useState('')
+  const [code, setCode] = useState('')
+  const [codeEnvoye, setCodeEnvoye] = useState(false)
+  const [erreur, setErreur] = useState('')
+  const [envoi, setEnvoi] = useState(false)
+
+  const envoyer = async (e: FormEvent) => {
+    e.preventDefault()
+    if (serveurLocal) return setErreur('En démonstration, le mot de passe est « demo ».')
+    setEnvoi(true)
+    setErreur('')
+    const { error } = await serveur!.auth.signInWithOtp({ email: email.trim().toLowerCase(), options: { shouldCreateUser: false } })
+    setEnvoi(false)
+    if (error) return setErreur('Le code n’a pas pu être envoyé. Vérifiez l’adresse e-mail de la mairie, ou réessayez dans une minute.')
+    setCodeEnvoye(true)
+  }
+  const verifier = async (e: FormEvent) => {
+    e.preventDefault()
+    setEnvoi(true)
+    setErreur('')
+    sessionStorage.setItem(CLE_NOUVEAU, '1')
+    const { error } = await serveur!.auth.verifyOtp({ email: email.trim().toLowerCase(), token: code.trim(), type: 'email' })
+    setEnvoi(false)
+    if (error) {
+      sessionStorage.removeItem(CLE_NOUVEAU)
+      setErreur('Code incorrect ou expiré. Vérifiez l’e-mail (et les courriers indésirables), ou demandez un nouveau code.')
+    }
+  }
+
+  return (
+    <Cadre>
+      <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--bleu-nuit)' }}>Mot de passe oublié</h1>
+      {!codeEnvoye ? (
+        <form onSubmit={envoyer} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <p style={{ lineHeight: 1.5, margin: 0 }}>Nous envoyons un code à 6 chiffres à l’adresse e-mail de votre compte.</p>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontWeight: 700, fontSize: 14 }}>
+            E-mail
+            <input className="mairie-champ" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          </label>
+          {erreur && (
+            <p role="alert" style={{ color: 'var(--danger)', fontSize: 14 }}>
+              {erreur}
+            </p>
+          )}
+          <button type="submit" className="mairie-bouton mairie-bouton--principal" disabled={envoi}>
+            {envoi ? 'Envoi…' : 'Recevoir un code'}
+          </button>
+        </form>
+      ) : (
+        <form onSubmit={verifier} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <p style={{ lineHeight: 1.5, margin: 0 }}>
+            Code envoyé à <strong>{email}</strong>. Ensuite, le code de votre application d’authentification vous sera demandé, puis un nouveau mot de passe.
+          </p>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontWeight: 700, fontSize: 14 }}>
+            Code reçu par e-mail
+            <input
+              className="mairie-champ"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              value={code}
+              onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+              required
+            />
+          </label>
+          {erreur && (
+            <p role="alert" style={{ color: 'var(--danger)', fontSize: 14 }}>
+              {erreur}
+            </p>
+          )}
+          <button type="submit" className="mairie-bouton mairie-bouton--principal" disabled={envoi || code.length !== 6}>
+            {envoi ? 'Vérification…' : 'Valider'}
+          </button>
+          <button type="button" className="mairie-bouton" onClick={() => setCodeEnvoye(false)}>
+            Renvoyer un code
+          </button>
+        </form>
+      )}
+      <button type="button" className="mairie-bouton mairie-bouton--discret" onClick={onRetour}>
+        Retour à la connexion
+      </button>
+    </Cadre>
+  )
+}
+
+function ConnexionParMotDePasse({ onOubli }: { onOubli: () => void }) {
   const [email, setEmail] = useState('')
   const [motDePasse, setMotDePasse] = useState('')
   const [erreur, setErreur] = useState('')
@@ -151,7 +302,7 @@ function ConnexionMairie() {
 
   return (
     <Cadre>
-      <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--bleu-nuit)' }}>Connexion coordinateur</h1>
+      <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--bleu-nuit)' }}>Connexion à l’espace de votre mairie</h1>
       <form onSubmit={connecter} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontWeight: 700, fontSize: 14 }}>
           E-mail
@@ -168,6 +319,9 @@ function ConnexionMairie() {
         )}
         <button type="submit" className="mairie-bouton mairie-bouton--principal" disabled={envoi}>
           {envoi ? 'Connexion…' : 'Se connecter'}
+        </button>
+        <button type="button" className="mairie-bouton mairie-bouton--discret" onClick={onOubli}>
+          Mot de passe oublié ?
         </button>
       </form>
       {serveurLocal && (

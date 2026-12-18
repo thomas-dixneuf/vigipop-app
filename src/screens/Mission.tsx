@@ -3,6 +3,7 @@ import EnTeteRetour from '../components/EnTeteRetour.tsx'
 import Icone from '../components/Icone.tsx'
 import PropositionHebergement from '../components/PropositionHebergement.tsx'
 import SollicitationEntraide from '../components/SollicitationEntraide.tsx'
+import { natureMission } from '../services/serveur.ts'
 import { useAppState } from '../state/AppState.tsx'
 
 const cellule = { padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 2 } as const
@@ -36,6 +37,12 @@ export default function Mission() {
       <main className="contenu" style={{ paddingTop: 10 }}>
         <PropositionHebergement />
         <SollicitationEntraide />
+        {/* Deux sortes de missions : rejoindre un groupe à un endroit, ou aider un habitant précis */}
+        <span className="pastille" style={{ alignSelf: 'flex-start', background: 'var(--bleu-voile)', color: 'var(--bleu-nuit)', fontWeight: 700, fontSize: 13, padding: '4px 10px', borderRadius: 99 }}>
+          {natureMission(missionServeur) === 'collective'
+            ? `Action collective${missionServeur.places ? ` · ${missionServeur.places} volontaires attendus` : ''}`
+            : 'Aide à un habitant · la mairie vous appelle avec l’adresse'}
+        </span>
         <h1 style={{ fontSize: 25, fontWeight: 600, lineHeight: 1.2, color: 'var(--bleu-nuit)' }}>{mission.titre}</h1>
 
         {acceptee && (

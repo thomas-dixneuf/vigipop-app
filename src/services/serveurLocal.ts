@@ -27,6 +27,17 @@ const volontairesFictifs = [
   { prenom: 'Bernard', ressources: ['vehicule'], lat: 47.0457, lng: -0.8901 },
 ]
 
+// Autres habitants inscrits en veille : leurs offres attendent une crise (disponible = faux)
+const reseauFictif = [
+  { prenom: 'Claire', ressources: ['temps'], lat: 47.0688, lng: -0.8795 },
+  { prenom: 'Mathis', ressources: ['mainoeuvre'], lat: 47.0702, lng: -0.8851 },
+  { prenom: 'Odile', ressources: ['heb', 'temps'], places_hebergement: 2, lat: 47.0583, lng: -0.8804 },
+  { prenom: 'Samir', ressources: ['vehicule', 'materiel'], lat: 47.0571, lng: -0.8652 },
+  { prenom: 'Julie', ressources: ['competences'], lat: 47.0478, lng: -0.8779 },
+  { prenom: 'Rémi', ressources: ['mainoeuvre', 'temps'], lat: 47.0592, lng: -0.8963 },
+  { prenom: 'Anne', ressources: ['heb'], places_hebergement: 4, lat: 47.0601, lng: -0.8816 },
+] as { prenom: string; ressources: string[]; places_hebergement?: number; lat: number; lng: number }[]
+
 // Demandes fictives reçues dans les premières minutes de la crise, près de la zone inondée
 const demandesFictives = [
   { situation: 'bloque', besoins: ['eau', 'med'], personnes: 2, personne_vulnerable: true, prenom: 'Martine', position: '47.0569, -0.8838', minutes: -9 },
@@ -80,7 +91,20 @@ function baseInitiale(): Base {
       disponible: true,
       updated_at: cree,
       ...v,
-    })),
+    })).concat(
+      reseauFictif.map((v, i) => ({
+        auteur: `reseau-${i + 1}`,
+        commune_id: c,
+        nom: '',
+        telephone: '06 00 00 02 ' + String(10 + i),
+        places_hebergement: 0,
+        adresse: '',
+        disponible: false,
+        updated_at: cree,
+        ...v,
+      })),
+    ),
+    messages_volontaires: [],
     entreprises_convention: entreprisesFictives.map((e, i) => ({ ...e, id: `entreprise-${i + 1}`, commune_id: c, statut: 'disponible', created_at: cree, updated_at: cree })),
     benevoles_association: benevolesFictifs.map((b, i) => ({
       ...b,
