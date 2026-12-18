@@ -66,13 +66,17 @@ type Donnees = {
 // En crise : les demandes et tous ceux qui peuvent aider réunis sur une seule page, pour faire les liens sans changer de page.
 type Page = '' | 'renforts' | 'reseau' | 'lieux' | 'parametres' | 'bilan'
 type InfoPage = { id: Page; titre: string; sous: string }
-function pagesMenu(enCrise: boolean): InfoPage[] {
+// Tous ceux qui peuvent aider (habitants, Protection civile, entreprises) sont dans « Réseau d'entraide » ;
+// « Demandes et aidants » n'existe qu'en crise, ou hors crise tant qu'une demande attend une réponse.
+function pagesMenu(enCrise: boolean, avecDemandes = enCrise): InfoPage[] {
   return [
     { id: '', titre: 'Accueil', sous: enCrise ? 'Ce qu’il faut faire maintenant' : 'Préparer la commune' },
-    enCrise
-      ? { id: 'renforts', titre: 'Demandes et aidants', sous: 'Qui a besoin d’aide, qui peut aider' }
-      : { id: 'renforts', titre: 'Renforts', sous: 'Protection civile, entreprises sous convention' },
-    { id: 'reseau', titre: 'Réseau d’entraide', sous: 'Vos volontaires, ce qui manque, leur écrire' },
+    ...(enCrise
+      ? [{ id: 'renforts' as Page, titre: 'Demandes et aidants', sous: 'Qui a besoin d’aide, qui peut aider' }]
+      : avecDemandes
+        ? [{ id: 'renforts' as Page, titre: 'Demandes', sous: 'Une demande attend une réponse' }]
+        : []),
+    { id: 'reseau', titre: 'Réseau d’entraide', sous: 'Habitants volontaires, Protection civile, entreprises' },
     { id: 'lieux', titre: 'Lieux d’accueil', sous: 'Gymnases, salles, points d’eau' },
     { id: 'bilan', titre: 'Journal et bilan', sous: 'Ce qui a été fait, bilan à transmettre' },
   ]
@@ -83,14 +87,14 @@ const pageParametres: InfoPage = { id: 'parametres', titre: 'Paramètres', sous:
 const anciennesPages: Record<string, string> = {
   demandes: '/mairie/renforts',
   volontaires: '/mairie/renforts',
-  benevoles: '/mairie/renforts/protection-civile',
-  entreprises: '/mairie/renforts/entreprises',
+  benevoles: '/mairie/reseau/protection-civile',
+  entreprises: '/mairie/reseau/entreprises',
 }
 // Hors crise, l'espace mairie ne montre que les informations de la mairie (lieux, risques, renforts, journal).
 // Les demandes n'apparaissent qu'en crise, ou s'il reste une demande ouverte à traiter (annoncée sur l'Accueil).
 const demandeOuverte = (donnees: Donnees) => donnees.demandes.some((d) => d.statut === 'transmise' || d.statut === 'prise_en_charge')
 function pagesVisibles(donnees: Donnees): Page[] {
-  return [...pagesMenu(!!donnees.crise), pageParametres].map((p) => p.id)
+  return [...pagesMenu(!!donnees.crise, demandeOuverte(donnees)), pageParametres].map((p) => p.id)
 }
 // Une phrase sous le titre de chaque page : à quoi elle sert, en une lecture
 function descriptionPage(page: Page, enCrise: boolean): string {
@@ -98,8 +102,8 @@ function descriptionPage(page: Page, enCrise: boolean): string {
     '': '',
     renforts: enCrise
       ? 'Les demandes des habitants, et tous ceux qui peuvent aider (volontaires, Protection civile, entreprises).'
-      : 'Les bénévoles de l’association (réserve communale, Protection civile…) et les entreprises qui prêtent du matériel. Les habitants volontaires s’ajoutent ici pendant une crise.',
-    reseau: 'Les habitants qui se proposent pour aider, toute l’année : ce qu’ils offrent, où il en manque, et un message pour les prévenir.',
+      : 'Une demande d’aide reçue hors crise attend une réponse.',
+    reseau: 'Tous ceux qui peuvent aider, toute l’année : les habitants volontaires, les bénévoles de la Protection civile et les entreprises qui prêtent du matériel.',
     lieux: 'Gymnases, salles et points d’eau : seuls les lieux ouverts s’affichent chez les habitants.',
     parametres: 'Réglages rarement modifiés : risques connus de la commune (DICRIM) et alertes sur les téléphones.',
     bilan: 'Tout ce que la cellule de crise a fait, et le bilan à transmettre (sans nom ni numéro).',
@@ -416,6 +420,9 @@ export default function TableauDeBord({ coordinateur }: { coordinateur: Coordina
         />
       ) : anciennesPages[page] ? (
         <Navigate to={anciennesPages[page]} replace />
+      ) : page === 'renforts' && (sousPage === 'protection-civile' || sousPage === 'entreprises') ? (
+        // Ancienne adresse des fiches, avant leur arrivée dans « Réseau d'entraide »
+        <Navigate to={`/mairie/reseau/${sousPage}`} replace />
       ) : !pagesVisibles(donnees).includes(page) ? (
         <Navigate to="/mairie" replace />
       ) : (
@@ -423,7 +430,7 @@ export default function TableauDeBord({ coordinateur }: { coordinateur: Coordina
           <Navigation page={page} donnees={donnees} />
           <main className="mairie-page" aria-labelledby="titre-page">
             <h1 id="titre-page" className="mairie-titre-page">
-              {[...pagesMenu(!!donnees.crise), pageParametres].find((p) => p.id === page)?.titre ?? 'Accueil'}
+              {[...pagesMenu(!!donnees.crise, demandeOuverte(donnees)), pageParametres].find((p) => p.id === page)?.titre ?? 'Accueil'}
             </h1>
             {descriptionPage(page, !!donnees.crise) && <p className="mairie-description-page">{descriptionPage(page, !!donnees.crise)}</p>}
             {page === '' && (
@@ -480,7 +487,7 @@ export default function TableauDeBord({ coordinateur }: { coordinateur: Coordina
               />
             )}
             {page === 'reseau' && (
-              <PageReseau communeId={commune} centre={centre} enCrise={!!donnees.crise} benevoles={donnees.benevoles ?? []} entreprises={donnees.entreprises ?? []} />
+              <OngletsReseau onglet={sousPage} donnees={donnees} communeId={commune} centre={centre} />
             )}
             {page === 'lieux' && (
               <div className="mairie-pile">
@@ -526,7 +533,7 @@ export default function TableauDeBord({ coordinateur }: { coordinateur: Coordina
 function Navigation({ page, donnees }: { page: Page; donnees: Donnees }) {
   const enCrise = !!donnees.crise
   const attente: Partial<Record<Page, number>> = {
-    renforts: enCrise ? donnees.demandes.filter((d) => d.statut === 'transmise').length : 0,
+    renforts: donnees.demandes.filter((d) => d.statut === 'transmise').length,
   }
   const lien = (p: InfoPage) => (
     <Link key={p.id} to={p.id ? `/mairie/${p.id}` : '/mairie'} className="mairie-nav-lien" aria-current={page === p.id ? 'page' : undefined}>
@@ -538,7 +545,7 @@ function Navigation({ page, donnees }: { page: Page; donnees: Donnees }) {
     </Link>
   )
   // Hors crise, le menu ne montre que les informations de la mairie
-  const pages = pagesMenu(enCrise)
+  const pages = pagesMenu(enCrise, demandeOuverte(donnees))
   return (
     <nav className="mairie-nav" aria-label="Pages de l'espace mairie">
       <div className="mairie-nav-bloc">{pages.map(lien)}</div>
@@ -634,8 +641,8 @@ function Preparation({ donnees, communeId }: { donnees: Donnees; communeId: stri
     { ok: donnees.risques.length > 0, texte: 'Risques de la commune renseignés', lien: '/mairie/parametres' },
     { ok: donnees.zonesRisque.length > 0, texte: 'Zones exposées aux risques tracées sur la carte', lien: '/mairie' },
     { ok: donnees.lieux.length > 0, texte: "Lieux d'accueil et de secours enregistrés", lien: '/mairie/lieux' },
-    { ok: (donnees.benevoles ?? []).length > 0, texte: 'Bénévoles de la protection civile enregistrés', lien: '/mairie/renforts/protection-civile' },
-    { ok: (donnees.entreprises ?? []).length > 0, texte: 'Entreprises conventionnées enregistrées', lien: '/mairie/renforts/entreprises' },
+    { ok: (donnees.benevoles ?? []).length > 0, texte: 'Bénévoles de la protection civile enregistrés', lien: '/mairie/reseau/protection-civile' },
+    { ok: (donnees.entreprises ?? []).length > 0, texte: 'Entreprises conventionnées enregistrées', lien: '/mairie/reseau/entreprises' },
   ]
   return (
     <section className="mairie-panneau" aria-labelledby="titre-preparation">
@@ -2006,8 +2013,8 @@ function PageRenforts({
   const avecDemandes = enCrise || demandeOuverte(donnees)
   const location = useLocation()
   const naviguer = useNavigate()
-  const connus: OngletRenforts[] = enCrise ? ['aidants', 'missions', 'protection-civile', 'entreprises'] : ['protection-civile', 'entreprises']
-  const actuel: OngletRenforts = connus.includes(onglet as OngletRenforts) ? (onglet as OngletRenforts) : avecDemandes ? '' : 'protection-civile'
+  const connus: OngletRenforts[] = enCrise ? ['aidants', 'missions'] : []
+  const actuel: OngletRenforts = connus.includes(onglet as OngletRenforts) ? (onglet as OngletRenforts) : ''
   // Mission pré-remplie depuis le tableau des besoins ou depuis une demande ; besoin choisi depuis le tableau des besoins
   const etat = location.state as { mission?: { titre: string; categorie: string }; besoin?: string } | null
   const [modeleMission] = useState<ModeleMission | null>(() => (etat?.mission ? { ...etat.mission, numero: Date.now() } : null))
@@ -2030,23 +2037,21 @@ function PageRenforts({
           detail: `${nbCollectives} action${nbCollectives > 1 ? 's' : ''} collective${nbCollectives > 1 ? 's' : ''} · ${donnees.missions.length - nbCollectives} aide${donnees.missions.length - nbCollectives > 1 ? 's' : ''} à une personne${enAttente ? ` · ${enAttente} réponse${enAttente > 1 ? 's' : ''} attendue${enAttente > 1 ? 's' : ''}` : ''}`,
         },
       ]
-    : [
-        ...(avecDemandes ? [{ id: '' as OngletRenforts, titre: 'Demandes', detail: `${nouvelles} nouvelle${nouvelles > 1 ? 's' : ''} demande${nouvelles > 1 ? 's' : ''}` }] : []),
-        { id: 'protection-civile', titre: 'Protection civile', detail: `${benevoles.filter((b) => b.statut === 'disponible').length} disponible(s) · ${benevoles.filter((b) => b.statut === 'mobilise').length} mobilisé(s)` },
-        { id: 'entreprises', titre: 'Entreprises conventionnées', detail: `${entreprises.length} sous convention · ${entreprises.filter((e) => e.statut !== 'disponible').length} sollicitée(s)` },
-      ]
-  // En crise, les fiches Protection civile et entreprises s'ouvrent depuis l'onglet « Qui peut aider »
-  const ongletVisible: OngletRenforts = enCrise && (actuel === 'protection-civile' || actuel === 'entreprises') ? 'aidants' : actuel
+    : []
+  // Fiches Protection civile et entreprises : dans « Réseau d'entraide » ; sans demande ouverte hors crise, rien ici
+  if (onglet === 'protection-civile' || onglet === 'entreprises') return <Navigate to={`/mairie/reseau/${onglet}`} replace />
+  if (!avecDemandes) return <Navigate to="/mairie/reseau" replace />
+  const ongletVisible = actuel
   return (
     <div className="mairie-pile">
-      <nav className="mairie-etapes" aria-label="Onglets" style={{ gridTemplateColumns: `repeat(${onglets.length}, minmax(0, 1fr))` }}>
+      {onglets.length > 0 && <nav className="mairie-etapes" aria-label="Onglets" style={{ gridTemplateColumns: `repeat(${onglets.length}, minmax(0, 1fr))` }}>
         {onglets.map((o) => (
           <Link key={o.id} to={o.id ? `/mairie/renforts/${o.id}` : '/mairie/renforts'} className="mairie-etape" aria-current={ongletVisible === o.id ? 'page' : undefined} style={{ textDecoration: 'none' }}>
             <span style={{ fontSize: 16, fontWeight: 800 }}>{o.titre}</span>
             <span style={{ fontWeight: 400 }}>{o.detail}</span>
           </Link>
         ))}
-      </nav>
+      </nav>}
       {actuel === '' && (
         // Toute la largeur pour les demandes : c'est la seule chose à regarder en crise
         <div className="mairie-pile mairie-contenu--demandes">
@@ -2077,8 +2082,8 @@ function PageRenforts({
             enCrise={enCrise}
           />
           <p className="texte-doux" style={{ fontSize: 14 }}>
-            Ajouter ou modifier quelqu’un : <Link to="/mairie/renforts/protection-civile">fiches de la Protection civile</Link> ·{' '}
-            <Link to="/mairie/renforts/entreprises">fiches des entreprises conventionnées</Link>
+            Ajouter ou modifier quelqu’un : <Link to="/mairie/reseau/protection-civile">fiches de la Protection civile</Link> ·{' '}
+            <Link to="/mairie/reseau/entreprises">fiches des entreprises conventionnées</Link>
           </p>
         </section>
       )}
@@ -2110,6 +2115,33 @@ function PageRenforts({
           </div>
         </div>
       )}
+    </div>
+  )
+}
+
+// Réseau d'entraide : tous ceux qui peuvent aider, en trois onglets. Les habitants volontaires d'abord (le cœur de Vigipop),
+// puis les partenaires de la mairie : bénévoles d'association (Protection civile, réserve communale) et entreprises.
+function OngletsReseau({ onglet, donnees, communeId, centre }: { onglet: string; donnees: Donnees; communeId: string; centre: [number, number] }) {
+  const enCrise = !!donnees.crise
+  const benevoles = donnees.benevoles ?? []
+  const entreprises = donnees.entreprises ?? []
+  const actuel = onglet === 'protection-civile' || onglet === 'entreprises' ? onglet : ''
+  const onglets = [
+    { id: '', titre: 'Habitants volontaires', detail: 'Ce qu’ils proposent, où il en manque, leur écrire' },
+    { id: 'protection-civile', titre: 'Protection civile', detail: `${benevoles.length} bénévole${benevoles.length > 1 ? 's' : ''} d’association` },
+    { id: 'entreprises', titre: 'Entreprises', detail: `${entreprises.length} sous convention, pour le matériel` },
+  ]
+  return (
+    <div className="mairie-pile">
+      <nav className="mairie-etapes" aria-label="Onglets" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
+        {onglets.map((o) => (
+          <Link key={o.id} to={o.id ? `/mairie/reseau/${o.id}` : '/mairie/reseau'} className="mairie-etape" aria-current={actuel === o.id ? 'page' : undefined} style={{ textDecoration: 'none' }}>
+            <span style={{ fontSize: 16, fontWeight: 800 }}>{o.titre}</span>
+            <span style={{ fontWeight: 400 }}>{o.detail}</span>
+          </Link>
+        ))}
+      </nav>
+      {actuel === '' && <PageReseau communeId={communeId} centre={centre} enCrise={enCrise} benevoles={benevoles} entreprises={entreprises} />}
       {actuel === 'protection-civile' && <PanneauBenevoles benevoles={benevoles} communeId={communeId} enCrise={enCrise} />}
       {actuel === 'entreprises' && <PanneauEntreprises entreprises={entreprises} communeId={communeId} enCrise={enCrise} />}
     </div>

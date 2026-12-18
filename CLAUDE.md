@@ -92,15 +92,17 @@ les secours et l'alerte officielle (FR-Alert), elle ne les remplace jamais.
   (en crise, « À faire maintenant » : un geste par ligne, avec son bouton) ; Demandes et aidants (`#/mairie/renforts`,
   en crise trois onglets : 1. Demandes, étapes Nouvelles, En cours, Terminées, sans bouton « Prendre
   en charge » : la demande passe en cours au nom du membre de la cellule dès qu'il agit, migration 0020 ; sous chaque
-  demande, « Qui peut aider ? » ; 2. Qui peut aider : besoins à couvrir + liste unique ; 3. Missions et mises en relation ;
-  liens vers les fiches Protection civile et Entreprises conventionnées pour les fiches ; hors crise
-  « Renforts », ces deux onglets seuls, plus les demandes s'il en reste une ouverte) ; Lieux d'accueil ;
+  demande, « Qui peut aider ? » ; 2. Qui peut aider : besoins à couvrir + liste unique ; 3. Missions (actions collectives,
+  aide à une personne, mises en relation) ; hors crise, page « Demandes » seulement s'il en reste une ouverte) ;
+  Réseau d'entraide (`#/mairie/reseau`, toute l'année, onglets Habitants volontaires, Protection civile, Entreprises :
+  plus de page « Renforts » séparée, choix de Thomas 18/12/2026) ; Lieux d'accueil ;
   Journal et bilan ; tout en bas du menu, « Paramètres » (risques du DICRIM, qui deviennent les modèles d'alerte de crise, visiteurs géolocalisés ; réglage technique des notifications replié, pour l'équipe Vigipop). Hors crise, l'Accueil sert aussi à tracer ou importer les zones exposées.
   En crise, un bandeau rouge pleine largeur « Crise en cours depuis HH:MM » sous l'en-tête, « À faire maintenant » en aplat Bleu profond. À la première connexion, la mairie renseigne d'abord les risques de sa commune ; elle peut passer
   l'étape (« Je ne les connais pas encore ») : rappel permanent sur l'Accueil et écran de nouveau proposé chaque semaine. **Hors crise**, seules les infos de la
   mairie s'affichent (Demandes d'aide absente du menu ; une demande reçue hors crise s'annonce sur l'Accueil). Le nom de la commune vient du compte
   (pas de renommage) ; son centre est trouvé automatiquement. Pas de sigle sans explication (TIM → « zones exposées »).
-- **Réseau d'entraide** (mairie, `#/mairie/reseau`, migration 0027, 18/12/2026) : toute l'année, les volontaires inscrits
+- **Réseau d'entraide** (mairie, `#/mairie/reseau`, migration 0027, 18/12/2026) : tous ceux qui peuvent aider, en trois
+  onglets (Habitants volontaires, Protection civile, Entreprises). Premier onglet : toute l'année, les volontaires inscrits
   (offres de veille comprises), ce qu'ils proposent, par secteur autour du centre (Centre, Nord, Est, Sud, Ouest), les
   manques en phrases, le lien de l'app à partager, et « Écrire aux volontaires » (`messages_volontaires`, tous ou un type
   d'aide, alerte sur le téléphone et bloc « Message de votre mairie » dans l'onglet Entraide).

@@ -1,5 +1,4 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
 import { ressources as listeRessources } from '../data/fictif.ts'
 import { distanceMetres } from '../outils/carte.ts'
 import { heure, serveurMairie as serveur } from '../services/serveur.ts'
@@ -75,7 +74,7 @@ export default function PageReseau({ communeId, centre, enCrise, benevoles, entr
   }
 
   return (
-    <div className="mairie-pile">
+    <div className="mairie-pile" style={{ padding: 0 }}>
       <div className="mairie-compteurs mairie-compteurs--auto" aria-label="Le réseau en chiffres">
         <div className="mairie-compteur">
           <strong>{inscrits.length}</strong>
@@ -196,10 +195,6 @@ export default function PageReseau({ communeId, centre, enCrise, benevoles, entr
               </ul>
             </details>
           </section>
-          <p className="texte-doux" style={{ margin: 0, fontSize: 14 }}>
-            Protection civile et entreprises : <Link to="/mairie/renforts/protection-civile">fiches des bénévoles</Link> ·{' '}
-            <Link to="/mairie/renforts/entreprises">fiches des entreprises</Link>
-          </p>
         </div>
       </div>
     </div>
