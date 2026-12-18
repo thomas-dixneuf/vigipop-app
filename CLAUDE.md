@@ -100,6 +100,13 @@ les secours et l'alerte officielle (FR-Alert), elle ne les remplace jamais.
   l'étape (« Je ne les connais pas encore ») : rappel permanent sur l'Accueil et écran de nouveau proposé chaque semaine. **Hors crise**, seules les infos de la
   mairie s'affichent (Demandes d'aide absente du menu ; une demande reçue hors crise s'annonce sur l'Accueil). Le nom de la commune vient du compte
   (pas de renommage) ; son centre est trouvé automatiquement. Pas de sigle sans explication (TIM → « zones exposées »).
+- **Réseau d'entraide** (mairie, `#/mairie/reseau`, migration 0027, 18/12/2026) : toute l'année, les volontaires inscrits
+  (offres de veille comprises), ce qu'ils proposent, par secteur autour du centre (Centre, Nord, Est, Sud, Ouest), les
+  manques en phrases, le lien de l'app à partager, et « Écrire aux volontaires » (`messages_volontaires`, tous ou un type
+  d'aide, alerte sur le téléphone et bloc « Message de votre mairie » dans l'onglet Entraide).
+- **Deux sortes de missions** (migration 0027, `missions.nature`) : **action collective** (un endroit, une heure, N volontaires
+  recherchés, jauge « 3 sur 8 ») et **aide à une personne** (un habitant précis, souvent liée à une demande, jamais son adresse :
+  la mairie la donne par téléphone). Rangées à part dans l'onglet Missions ; l'app du volontaire affiche la sorte.
 - **Partenaires** (migration 0017, mairie seule) : entreprises sous convention (matériel, SIRET, fin de convention ;
   solliciter → matériel engagé → rendu) et bénévoles d'association type réserve communale / Protection civile
   (compétences ; mobiliser → fin de mission). Chaque changement de statut passe au journal.

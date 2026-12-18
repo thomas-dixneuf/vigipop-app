@@ -78,7 +78,16 @@ export type MissionServeur = {
   lng?: number | null
   // Demande d'aide pour laquelle la mission a été créée (migration 0021)
   demande_id?: string | null
+  // Action collective ou aide à une personne, et volontaires recherchés (migration 0027)
+  nature?: 'collective' | 'personne'
+  places?: number | null
 }
+
+export type NatureMission = 'collective' | 'personne'
+export const lieuCellule = 'Adresse donnée par la cellule de crise'
+// Avant la migration 0027 : une mission liée à une demande (ou à son numéro) aide une personne
+export const natureMission = (m: MissionServeur): NatureMission =>
+  m.nature ?? (m.demande_id || /· VGP-/.test(m.titre) || m.lieu === lieuCellule ? 'personne' : 'collective')
 
 export type DemandeServeur = {
   id: string

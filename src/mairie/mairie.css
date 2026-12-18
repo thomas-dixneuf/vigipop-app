@@ -473,3 +473,23 @@ a.mairie-bouton { display: inline-flex; align-items: center; justify-content: ce
 /* Bouton bloqué : on dit ce qui manque au lieu d'un bouton délavé qui a l'air cassé */
 .mairie-manque { font-size: 14px; color: var(--texte-doux); margin: 0; }
 .mairie-type { white-space: nowrap; }
+
+/* ─── Réseau d'entraide (18/12/2026) ─── */
+.mairie-compteurs--auto { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.mairie-manques { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
+.mairie-barres { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.mairie-barres li { display: grid; grid-template-columns: minmax(0, 11em) minmax(0, 1fr) 2.5em; gap: 10px; align-items: center; font-size: 15px; }
+.mairie-barres strong { text-align: right; font-size: 17px; }
+.mairie-niveau, .mairie-jauge { display: block; height: 10px; border-radius: 99px; background: var(--bleu-voile); overflow: hidden; }
+.mairie-niveau > span, .mairie-jauge > span { display: block; height: 100%; background: var(--bleu); border-radius: 99px; }
+.mairie-tableau { width: 100%; border-collapse: collapse; font-size: 15px; }
+.mairie-tableau th, .mairie-tableau td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--bordure); }
+.mairie-tableau thead th { font-size: 13px; color: var(--texte-doux); font-weight: 700; }
+.mairie-manque-case { color: var(--urgence-fonce); font-weight: 800; }
+.mairie-liste-simple { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.mairie-liste-simple li { display: flex; flex-direction: column; gap: 2px; padding-bottom: 8px; border-bottom: 1px solid var(--bordure); }
+.mairie-lien-tel { font-weight: 700; color: var(--bleu-nuit); min-height: 32px; display: inline-flex; align-items: center; }
+/* Missions : une fiche par mission, une jauge pour les actions collectives */
+.mairie-mission { display: flex; flex-direction: column; gap: 4px; padding: 12px 0; border-top: 1px solid var(--bordure); }
+.mairie-formulaire-mission { display: flex; flex-direction: column; gap: 10px; background: var(--bleu-voile); border-radius: var(--rayon); padding: 16px; }
+.mairie-champs-ligne { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
