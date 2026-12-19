@@ -97,7 +97,7 @@ les secours et l'alerte officielle (FR-Alert), elle ne les remplace jamais.
   Réseau d'entraide (`#/mairie/reseau`, toute l'année, onglets Habitants volontaires, Protection civile, Entreprises :
   plus de page « Renforts » séparée, choix de Thomas 18/12/2026) ; Lieux d'accueil ;
   Journal et bilan ; tout en bas du menu, « Paramètres » (risques du DICRIM, qui deviennent les modèles d'alerte de crise, visiteurs géolocalisés ; réglage technique des notifications replié, pour l'équipe Vigipop). Hors crise, l'Accueil sert aussi à tracer ou importer les zones exposées.
-  En crise, un bandeau rouge pleine largeur « Crise en cours depuis HH:MM » sous l'en-tête, « À faire maintenant » en aplat noir (touche premium). À la première connexion, la mairie renseigne d'abord les risques de sa commune ; elle peut passer
+  En crise, un bandeau rouge pleine largeur « Crise en cours depuis HH:MM » sous l'en-tête, « À faire maintenant » en panneau blanc à filet Bleu Vigipop. À la première connexion, la mairie renseigne d'abord les risques de sa commune ; elle peut passer
   l'étape (« Je ne les connais pas encore ») : rappel permanent sur l'Accueil et écran de nouveau proposé chaque semaine. **Hors crise**, seules les infos de la
   mairie s'affichent (Demandes d'aide absente du menu ; une demande reçue hors crise s'annonce sur l'Accueil). Le nom de la commune vient du compte
   (pas de renommage) ; son centre est trouvé automatiquement. Pas de sigle sans explication (TIM → « zones exposées »).
@@ -121,10 +121,11 @@ les secours et l'alerte officielle (FR-Alert), elle ne les remplace jamais.
 ## Charte
 Variables dans `src/index.css`. Le **Bleu Vigipop** `#1B5B78` est la couleur dominante de la marque (choix de Thomas, 19/12/2026 :
 « la couleur dominante qui fait la DA ») : écran de lancement en plein bleu, en-têtes (accueil, espace mairie, site), boutons
-principaux, blocs forts (`.bloc--nuit`). **Bleu profond** `#12384A` (`--bleu-nuit`) pour les titres, **Bleu clair** `#B0DDE6` en accent
+principaux, blocs forts (`.bloc--nuit`). **Bleu profond** `#12384A` (`--bleu-nuit`) pour le texte fort, **Bleu clair** `#B0DDE6` en accent
 (boutons secondaires, consignes, entraide), beaucoup de **blanc** et de bleus doux (`--bleu-voile`, `--bleu-doux`). Le **noir**
-`#0A0C0E` (`--noir`, `.bloc--noir`) n'est qu'une touche premium, rare : onglet actif de la barre de navigation, merci après la crise,
-« À faire maintenant » de la mairie ; jamais en aplat principal (essayé le 19/12 : « on a perdu la couleur dominante »). Pas de rose ni
+`#0A0C0E` (`--noir`) : la même touche dans l'app et l'espace mairie, par cohérence (demande de Thomas, 19/12) : les titres, et le
+repère « vous êtes ici » (onglet actif de la barre de l'app, lien actif du menu mairie) ; jamais en aplat ni en grand bloc (essayés le 19/12 : « on a perdu la couleur dominante », « un énorme carré noir qui complexifie la
+lisibilité »). Pas de rose ni
 d'autre couleur vive (refusés par Thomas : « on perd la DA »). L'**orange** (`--urgence`) est réservé aux
 gestes urgents ; le **rouge** (`--danger`) au 112 et au repère « Crise en cours » de l'accueil en crise ; le **bleu clair** (`--consigne`, #B0DDE6) aux consignes de crise (plus d'ambre, choix de Thomas, 04/12/2026) ; pas de violet. Polices embarquées (`@fontsource`) :
 **Outfit** 600 pour les titres (choix de Thomas 19/12/2026 : même police sur le site, l'app et l'espace mairie), **Plus Jakarta Sans** pour le texte.

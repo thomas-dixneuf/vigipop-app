@@ -1,12 +1,12 @@
 /* Charte Vigipop : beaucoup de blanc, les bleus du logo en aplats, accents réservés à l'urgence */
 :root {
   /* Couleurs de la marque (19/12/2026, choix de Thomas) : le Bleu Vigipop domine (aplats, en-têtes, boutons principaux),
-     Bleu profond pour les titres, Bleu clair en accent, beaucoup de blanc. Le noir n'est qu'une touche premium, rare. */
+     Bleu clair en accent, beaucoup de blanc. Le noir, en touche : titres et onglet actif, jamais en aplat. */
   --bleu: #1b5b78;
   --bleu-clair: #b0dde6;
   --blanc: #ffffff;
   --bleu-nuit: #12384a; /* Bleu profond : titres, texte fort */
-  --noir: #0a0c0e; /* Touche premium : barre de navigation active, merci après la crise, « À faire maintenant » (mairie) */
+  --noir: #0a0c0e; /* Touche premium, la même dans l'app et la mairie : titres, et repère « vous êtes ici » (onglet / lien actif). Jamais en aplat */
   --bleu-fonce: #154a62;
   /* Teintes du bleu clair pour les aplats : blocs, en-têtes, anneaux */
   --bleu-doux: #d5eef3;
@@ -44,7 +44,7 @@ button { cursor: pointer; }
 a { color: var(--bleu); }
 h1, h2, p { margin: 0; }
 /* Titres : Outfit demi-gras, comme le site (police commune au site, à l'app et à l'espace mairie) */
-h1, h2, .titre { font-family: var(--police-titre); font-weight: 600; color: var(--bleu-nuit); letter-spacing: -0.025em; line-height: 1.05; }
+h1, h2, .titre { font-family: var(--police-titre); font-weight: 600; color: var(--noir); letter-spacing: -0.025em; line-height: 1.05; }
 .surtitre { font-size: 13px; font-weight: 700; color: var(--bleu); }
 
 /* Cadre « téléphone » : plein écran sur mobile, centré sur ordinateur */
@@ -79,7 +79,7 @@ h1, h2, .titre { font-family: var(--police-titre); font-weight: 600; color: var(
   font-size: 22px;
   font-weight: 600;
   letter-spacing: -0.02em;
-  color: var(--bleu-nuit);
+  color: var(--noir);
   margin: 10px 4px 0;
 }
 .texte-doux { font-size: 13px; color: var(--texte-doux); }
@@ -94,14 +94,13 @@ h1, h2, .titre { font-family: var(--police-titre); font-weight: 600; color: var(
 /* Bloc : un aplat de couleur, grand rayon, sans bordure */
 .bloc { position: relative; overflow: hidden; border-radius: 22px; padding: 18px; text-decoration: none; color: var(--bleu-nuit); display: flex; flex-direction: column; gap: 6px; }
 .bloc > :not(.anneaux) { position: relative; }
-/* Aplat de marque en Bleu Vigipop ; .bloc--noir : la touche premium, à garder rare */
+/* Aplat de marque en Bleu Vigipop */
 .bloc--nuit { background: var(--bleu); color: var(--blanc); }
-.bloc--noir { background: var(--noir); color: var(--blanc); }
 .bloc--doux { background: var(--bleu-doux); }
 .bloc--voile { background: var(--bleu-voile); }
 .bloc--blanc { background: var(--blanc); box-shadow: var(--ombre); }
 .bloc .titre { font-size: 22px; }
-.bloc--nuit .titre, .bloc--noir .titre { color: var(--blanc); }
+.bloc--nuit .titre { color: var(--blanc); }
 
 /* Liste groupée : une seule surface, des filets entre les lignes */
 .liste { background: var(--blanc); border-radius: var(--rayon); display: flex; flex-direction: column; overflow: hidden; box-shadow: var(--ombre); }

@@ -23,7 +23,7 @@ export function LogoEnLigne({ hauteur = 32, fond = 'clair' }: { hauteur?: number
       src={fond === 'fonce' ? './logo-en-ligne-fonce.svg' : './logo-en-ligne.svg'}
       alt="vigiPop"
       height={hauteur}
-      width={Math.round((hauteur * 875) / 256)}
+      width={Math.round((hauteur * 893) / 256)}
       style={{ display: 'block' }}
     />
   )

@@ -33,7 +33,7 @@ export default function BarreNav() {
           data-visite={o.nom}
           style={({ isActive }) => ({
             textDecoration: 'none',
-            // Onglet actif en noir : une des rares touches premium de la charte
+            // Onglet actif en noir : même touche que le lien actif du menu de la mairie
             color: isActive ? 'var(--noir)' : 'var(--texte-doux)',
             fontWeight: isActive ? 800 : 400,
             display: 'flex',

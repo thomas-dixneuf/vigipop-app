@@ -207,7 +207,7 @@ function InviterHabitants() {
   // L'espace mairie est publié dans un sous-dossier de l'app (mairie/ ou demo-mairie/)
   const lien = new URL(/\/(demo-)?mairie\/?$/.test(location.pathname) ? '../' : './', location.href.split('#')[0]).href
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, borderTop: '1px solid rgba(255,255,255,0.18)', paddingTop: 12 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, borderTop: '1px solid var(--filet)', paddingTop: 12 }}>
       <strong>Faire grandir le réseau</strong>
       <span className="texte-doux">
         Bulletin municipal, site de la mairie, réunion de quartier : les habitants s’inscrivent dans l’app, onglet « Entraide ».
@@ -215,7 +215,7 @@ function InviterHabitants() {
       <button
         type="button"
         className="mairie-bouton mairie-bouton--principal"
-        style={{ alignSelf: 'flex-start', background: 'var(--blanc)', color: 'var(--bleu-nuit)', borderColor: 'var(--blanc)' }}
+        style={{ alignSelf: 'flex-start' }}
         onClick={() => {
           void navigator.clipboard?.writeText(lien).then(() => setCopie(true))
         }}

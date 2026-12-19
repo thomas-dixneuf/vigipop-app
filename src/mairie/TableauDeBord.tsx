@@ -630,7 +630,7 @@ function AFaire({ donnees }: { donnees: Donnees }) {
       {gestes.map((g) => (
         <div key={g.lien} className="mairie-geste">
           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <strong style={{ color: 'var(--blanc)', fontSize: 17 }}>{g.texte}</strong>
+            <strong style={{ color: 'var(--bleu-nuit)', fontSize: 17 }}>{g.texte}</strong>
             <span className="texte-doux" style={{ fontSize: 14 }}>
               {g.detail}
             </span>
