@@ -97,7 +97,7 @@ les secours et l'alerte officielle (FR-Alert), elle ne les remplace jamais.
   Réseau d'entraide (`#/mairie/reseau`, toute l'année, onglets Habitants volontaires, Protection civile, Entreprises :
   plus de page « Renforts » séparée, choix de Thomas 18/12/2026) ; Lieux d'accueil ;
   Journal et bilan ; tout en bas du menu, « Paramètres » (risques du DICRIM, qui deviennent les modèles d'alerte de crise, visiteurs géolocalisés ; réglage technique des notifications replié, pour l'équipe Vigipop). Hors crise, l'Accueil sert aussi à tracer ou importer les zones exposées.
-  En crise, un bandeau rouge pleine largeur « Crise en cours depuis HH:MM » sous l'en-tête, « À faire maintenant » en aplat Bleu profond. À la première connexion, la mairie renseigne d'abord les risques de sa commune ; elle peut passer
+  En crise, un bandeau rouge pleine largeur « Crise en cours depuis HH:MM » sous l'en-tête, « À faire maintenant » en aplat noir. À la première connexion, la mairie renseigne d'abord les risques de sa commune ; elle peut passer
   l'étape (« Je ne les connais pas encore ») : rappel permanent sur l'Accueil et écran de nouveau proposé chaque semaine. **Hors crise**, seules les infos de la
   mairie s'affichent (Demandes d'aide absente du menu ; une demande reçue hors crise s'annonce sur l'Accueil). Le nom de la commune vient du compte
   (pas de renommage) ; son centre est trouvé automatiquement. Pas de sigle sans explication (TIM → « zones exposées »).
@@ -119,7 +119,9 @@ les secours et l'alerte officielle (FR-Alert), elle ne les remplace jamais.
 - Accessibilité : zones tactiles ≥ 44 px, vrais `<button>` et `<a>`, contrastes AA.
 
 ## Charte
-Variables dans `src/index.css`. Quatre couleurs (04/12/2026) : Bleu Vigipop `#1B5B78`, Bleu clair `#B0DDE6` (accent), Blanc, Bleu profond `#12384A` ; beaucoup de blanc
+Variables dans `src/index.css`. Quatre couleurs (19/12/2026) : Bleu Vigipop `#1B5B78`, Bleu clair `#B0DDE6` (accent), Blanc, **Noir** `#0A0C0E` (titres, boutons
+principaux, blocs sombres ; remplace le Bleu profond `#12384A`, qui ne reste que dans les logos et la carte ; variable `--bleu-nuit`
+gardée). Pas de rose ni d'autre couleur vive (essayés le 19/12, refusés par Thomas : « on perd la DA ») ; beaucoup de blanc
 et de bleus doux (`--bleu-voile`, `--bleu-doux`) en aplats (`.bloc`). L'**orange** (`--urgence`) est réservé aux
 gestes urgents ; le **rouge** (`--danger`) au 112 et au repère « Crise en cours » de l'accueil en crise ; le **bleu clair** (`--consigne`, #B0DDE6) aux consignes de crise (plus d'ambre, choix de Thomas, 04/12/2026) ; pas de violet. Polices embarquées (`@fontsource`) :
 **Bricolage Grotesque** 800 pour les titres, **Plus Jakarta Sans** pour le texte (choix de Thomas, 04/12/2026).

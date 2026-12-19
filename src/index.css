@@ -1,10 +1,11 @@
 /* Charte Vigipop : beaucoup de blanc, les bleus du logo en aplats, accents réservés à l'urgence */
 :root {
-  /* Les quatre couleurs de la marque (04/12/2026) : Bleu Vigipop, Bleu clair, Blanc, Bleu profond */
+  /* Les quatre couleurs de la marque (19/12/2026) : Bleu Vigipop, Bleu clair, Blanc, Noir.
+     Le noir remplace le Bleu profond (#12384a) : titres, boutons principaux, blocs sombres (choix de Thomas). */
   --bleu: #1b5b78;
   --bleu-clair: #b0dde6;
   --blanc: #ffffff;
-  --bleu-nuit: #12384a; /* Bleu profond */
+  --bleu-nuit: #0a0c0e; /* Noir (nom de variable gardé : ancien Bleu profond) */
   --bleu-fonce: #154a62;
   /* Teintes du bleu clair pour les aplats : blocs, en-têtes, anneaux */
   --bleu-doux: #d5eef3;
@@ -14,7 +15,7 @@
   --fond: #ffffff;
   --bordure: #dbe8ed;
   --filet: #e9f1f4;
-  --texte: #0f2c3d;
+  --texte: #16191c;
   --texte-doux: #4f6877;
   /* L'orange est réservé aux gestes urgents ; les consignes de crise prennent le bleu clair, couleur d'accent de la marque */
   --urgence: #d9480f;
