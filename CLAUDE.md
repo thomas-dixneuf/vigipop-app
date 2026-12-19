@@ -124,7 +124,9 @@ principaux, blocs sombres ; remplace le Bleu profond `#12384A`, qui ne reste que
 gardée). Pas de rose ni d'autre couleur vive (essayés le 19/12, refusés par Thomas : « on perd la DA ») ; beaucoup de blanc
 et de bleus doux (`--bleu-voile`, `--bleu-doux`) en aplats (`.bloc`). L'**orange** (`--urgence`) est réservé aux
 gestes urgents ; le **rouge** (`--danger`) au 112 et au repère « Crise en cours » de l'accueil en crise ; le **bleu clair** (`--consigne`, #B0DDE6) aux consignes de crise (plus d'ambre, choix de Thomas, 04/12/2026) ; pas de violet. Polices embarquées (`@fontsource`) :
-**Bricolage Grotesque** 800 pour les titres, **Plus Jakarta Sans** pour le texte (choix de Thomas, 04/12/2026).
+**Outfit** 600 pour les titres (choix de Thomas 19/12/2026 : même police sur le site, l'app et l'espace mairie), **Plus Jakarta Sans** pour le texte.
+Socle commun site / app / mairie (19/12/2026) : mêmes 4 couleurs, même orange et même rouge, bouton principal noir à texte blanc,
+bouton secondaire bleu clair, arrondis 14 px (boutons). Chaque support garde son ambiance (photos du site, anneaux de l'app, mairie sobre).
 Motif : les **anneaux** du point du « i » (`src/components/Ondes.tsx`), animés doucement, jamais derrière un paragraphe
 ni en mode crise (seule la pulsation reste) ; animations coupées si l'utilisateur limite les animations.
 Logos dans `public/` : `logo.png` (logo empilé vigi / Pop, 64 px et plus), `logo-slogan.png` (lancement),
