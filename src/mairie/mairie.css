@@ -493,3 +493,31 @@ a.mairie-bouton { display: inline-flex; align-items: center; justify-content: ce
 .mairie-mission { display: flex; flex-direction: column; gap: 4px; padding: 12px 0; border-top: 1px solid var(--bordure); }
 .mairie-formulaire-mission { display: flex; flex-direction: column; gap: 10px; background: var(--bleu-voile); border-radius: var(--rayon); padding: 16px; }
 .mairie-champs-ligne { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+
+/* Explication d'un lien du menu : une bulle au survol ou au clavier, au lieu d'une ligne sous chaque lien (19/12/2026) */
+.mairie-bulle {
+  position: fixed;
+  z-index: 50;
+  transform: translateY(-50%);
+  max-width: 260px;
+  background: var(--bleu-nuit);
+  color: var(--blanc);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  padding: 8px 12px;
+  border-radius: 10px;
+  box-shadow: 0 6px 20px rgba(18, 56, 74, 0.25);
+  pointer-events: none;
+}
+.mairie-bulle::before {
+  content: '';
+  position: absolute;
+  left: -6px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 6px solid transparent;
+  border-left: 0;
+  border-right-color: var(--bleu-nuit);
+}
+.mairie-nav-lien { min-height: 44px; }

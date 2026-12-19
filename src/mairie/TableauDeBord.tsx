@@ -528,18 +528,37 @@ export default function TableauDeBord({ coordinateur }: { coordinateur: Coordina
   )
 }
 
-// Menu des pages : une liste simple, chaque lien avec sa ligne d'explication
-// et le nombre de choses qui attendent la cellule
+// Menu des pages : une liste simple, avec le nombre de choses qui attendent la cellule.
+// L'explication de chaque lien n'est plus écrite dessous (choix de Thomas, 19/12/2026) : elle apparaît dans une
+// bulle au survol ou au clavier, et reste lue par les lecteurs d'écran.
 function Navigation({ page, donnees }: { page: Page; donnees: Donnees }) {
   const enCrise = !!donnees.crise
+  const [bulle, setBulle] = useState<{ texte: string; top: number; left: number } | null>(null)
   const attente: Partial<Record<Page, number>> = {
     renforts: donnees.demandes.filter((d) => d.statut === 'transmise').length,
   }
+  // Bulle placée à droite du lien, hors de la barre (qui défile et couperait une bulle intérieure)
+  const montrer = (p: InfoPage) => (e: { currentTarget: HTMLElement }) => {
+    if (window.matchMedia('(max-width: 900px)').matches) return
+    const r = e.currentTarget.getBoundingClientRect()
+    setBulle({ texte: p.sous, top: r.top + r.height / 2, left: r.right + 10 })
+  }
+  const cacher = () => setBulle(null)
   const lien = (p: InfoPage) => (
-    <Link key={p.id} to={p.id ? `/mairie/${p.id}` : '/mairie'} className="mairie-nav-lien" aria-current={page === p.id ? 'page' : undefined}>
+    <Link
+      key={p.id}
+      to={p.id ? `/mairie/${p.id}` : '/mairie'}
+      className="mairie-nav-lien"
+      aria-current={page === p.id ? 'page' : undefined}
+      onMouseEnter={montrer(p)}
+      onMouseLeave={cacher}
+      onFocus={montrer(p)}
+      onBlur={cacher}
+      onClick={cacher}
+    >
       <span className="mairie-nav-textes">
         <span>{p.titre}</span>
-        <span className="mairie-nav-sous">{p.sous}</span>
+        <span className="sr-only">{` : ${p.sous}`}</span>
       </span>
       {attente[p.id] ? <span className="mairie-nav-compteur" aria-label={`${attente[p.id]} à traiter`}>{attente[p.id]}</span> : null}
     </Link>
@@ -549,10 +568,12 @@ function Navigation({ page, donnees }: { page: Page; donnees: Donnees }) {
   return (
     <nav className="mairie-nav" aria-label="Pages de l'espace mairie">
       <div className="mairie-nav-bloc">{pages.map(lien)}</div>
-      {!enCrise && (
-        <p className="mairie-nav-note">Les demandes d’aide des habitants apparaissent dès que le mode crise est déclenché. Vos volontaires sont dans « Réseau d’entraide ».</p>
-      )}
       <div className="mairie-nav-bloc mairie-nav-bas">{lien(pageParametres)}</div>
+      {bulle && (
+        <span className="mairie-bulle" aria-hidden="true" style={{ top: bulle.top, left: bulle.left }}>
+          {bulle.texte}
+        </span>
+      )}
     </nav>
   )
 }

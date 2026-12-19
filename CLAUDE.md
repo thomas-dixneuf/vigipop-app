@@ -88,7 +88,7 @@ les secours et l'alerte officielle (FR-Alert), elle ne les remplace jamais.
   aussi le **pays** (`src/data/pays.ts`, France par défaut) : hors de France, la commune est tapée librement et le
   numéro accepte l'indicatif du pays (`ChampPaysCommune`).
 - **Localisation proposée au lancement** (une fois, refusable avec « Plus tard », jamais en mode crise sans compte).
-- **Espace mairie en pages** (`#/mairie/...`), menu simple, chaque lien avec une ligne qui dit à quoi il sert : Accueil
+- **Espace mairie en pages** (`#/mairie/...`), menu simple, sans texte sous les liens : à quoi sert chaque lien s'affiche dans une bulle au survol ou au clavier (19/12/2026) : Accueil
   (en crise, « À faire maintenant » : un geste par ligne, avec son bouton) ; Demandes et aidants (`#/mairie/renforts`,
   en crise trois onglets : 1. Demandes, étapes Nouvelles, En cours, Terminées, sans bouton « Prendre
   en charge » : la demande passe en cours au nom du membre de la cellule dès qu'il agit, migration 0020 ; sous chaque
