@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import BoutonInstallerApp from '../components/BoutonInstallerApp.tsx'
 import Icone from '../components/Icone.tsx'
-import Logo from '../components/Logo.tsx'
+import { LogoVertical } from '../components/Logo.tsx'
 import Anneaux, { Pulsation, Rideau } from '../components/Ondes.tsx'
 import { serveur } from '../services/serveur.ts'
 import { useAppState } from '../state/AppState.tsx'
@@ -14,7 +14,9 @@ export default function Lancement() {
   const propositionGeoloc = !urgenceSansCompte && !geoloc && !geolocProposee
   const compact = urgenceSansCompte || propositionGeoloc
   const haut = compact ? 32 : 96
-  const tailleLogo = compact ? 112 : 180
+  // Symbole au-dessus du nom : le symbole fait la moitié de la largeur du logo
+  const tailleLogo = compact ? 96 : 140
+  const largeurLogo = tailleLogo * 2
   // Accès d'urgence : écran sombre, plein et lisible, sans motif ; sinon l'écran de marque
   const sombre = urgenceSansCompte
   const lienClair = {
@@ -44,10 +46,10 @@ export default function Lancement() {
         />
       )}
       {!sombre && <Rideau x="50%" y={`${haut + tailleLogo / 2}px`} rayonFinal={tailleLogo / 2} />}
-      <div className={sombre ? 'apparait' : 'logo-entree'} style={{ position: 'relative', zIndex: 6, borderRadius: tailleLogo / 4, boxShadow: '0 30px 60px -24px rgba(14, 58, 82, 0.55)' }}>
+      <div className={sombre ? 'apparait' : 'logo-entree'} style={{ position: 'relative', zIndex: 6 }}>
         {/* Démonstration seulement (sans serveur) : un double toucher sur le logo simule la crise, sans bouton visible */}
         <div onDoubleClick={serveur ? undefined : basculerMode}>
-          <Logo taille={tailleLogo} />
+          <LogoVertical largeur={largeurLogo} fond={sombre ? 'fonce' : 'clair'} />
         </div>
       </div>
 

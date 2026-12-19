@@ -27,3 +27,17 @@ export function LogoEnLigne({ hauteur = 32, fond = 'clair' }: { hauteur?: number
     />
   )
 }
+
+// Symbole au-dessus du nom (écran de lancement, demande de Thomas 19/12/2026) : le nom garde les lettres du logo.
+// « fonce » : pour un fond sombre (accès d'urgence). Proportions 600 × 545, le symbole fait la moitié de la largeur.
+export function LogoVertical({ largeur = 240, fond = 'clair' }: { largeur?: number; fond?: 'clair' | 'fonce' }) {
+  return (
+    <img
+      src={fond === 'fonce' ? './logo-vertical-fonce.svg' : './logo-vertical.svg'}
+      alt="vigiPop"
+      width={largeur}
+      height={Math.round((largeur * 545) / 600)}
+      style={{ display: 'block' }}
+    />
+  )
+}
