@@ -5,7 +5,7 @@
   color: var(--texte);
 }
 .mairie-barre {
-  background: var(--bleu-nuit);
+  background: var(--bleu);
   color: var(--blanc);
   padding: 12px 24px;
   display: flex;
@@ -41,7 +41,7 @@
 .mairie-panneau h2 {
   font-size: 20px;
   font-weight: 800;
-  color: var(--bleu-nuit);
+  color: var(--noir);
 }
 .mairie-compteurs {
   display: grid;
@@ -71,7 +71,7 @@ textarea.mairie-champ { resize: vertical; min-height: 72px; }
 .mairie-bouton {
   min-height: 44px;
   padding: 0 14px;
-  border-radius: 10px;
+  border-radius: 14px;
   border: 2px solid var(--bordure);
   background: var(--blanc);
   color: var(--texte);
@@ -175,7 +175,7 @@ textarea.mairie-champ { resize: vertical; min-height: 72px; }
   text-decoration: none;
 }
 .mairie-nav-lien:hover { background: var(--bleu-voile); }
-.mairie-nav-lien[aria-current='page'] { background: var(--bleu-nuit); color: var(--blanc); }
+.mairie-nav-lien[aria-current='page'] { background: var(--noir); color: var(--blanc); } /* même touche de noir que l'onglet actif de l'app */
 .mairie-nav-compteur {
   min-width: 26px;
   height: 26px;
@@ -462,11 +462,9 @@ a.mairie-bouton { display: inline-flex; align-items: center; justify-content: ce
 @media (prefers-reduced-motion: reduce) { .mairie-bandeau-crise .point { animation: none; } }
 .mairie-etiquette--crise { background: var(--danger); color: var(--blanc); }
 /* Bloc fort en aplat Bleu profond (comme « Se préparer » dans l'app habitant) : ce qu'il faut faire maintenant */
-.mairie-panneau--fort { background: var(--bleu-nuit); border-color: var(--bleu-nuit); color: var(--blanc); border-radius: var(--rayon); }
-.mairie-panneau--fort h2 { color: var(--blanc); font-size: 24px; }
-.mairie-panneau--fort .mairie-geste { border-top-color: rgba(255, 255, 255, 0.18); }
-.mairie-panneau--fort .texte-doux { color: var(--bleu-clair); }
-.mairie-panneau--fort .mairie-bouton:not(.mairie-bouton--urgence) { background: transparent; color: var(--blanc); border-color: rgba(255, 255, 255, 0.45); }
+/* « À faire maintenant » : panneau clair et lisible, repéré par un filet Bleu Vigipop (pas d'aplat sombre, demande de Thomas 19/12) */
+.mairie-panneau--fort { background: var(--blanc); border: 2px solid var(--bleu); border-left-width: 8px; border-radius: var(--rayon); }
+.mairie-panneau--fort h2 { font-size: 24px; }
 .mairie-panneau, .mairie-compteur { border-radius: var(--rayon); }
 .mairie-compteur { background: var(--bleu-voile); border-color: var(--bleu-voile); }
 .mairie-compteur strong { font-family: var(--police-titre); font-size: 32px; }

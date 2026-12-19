@@ -1,11 +1,12 @@
 /* Charte Vigipop : beaucoup de blanc, les bleus du logo en aplats, accents réservés à l'urgence */
 :root {
-  /* Les quatre couleurs de la marque (19/12/2026) : Bleu Vigipop, Bleu clair, Blanc, Noir.
-     Le noir remplace le Bleu profond (#12384a) : titres, boutons principaux, blocs sombres (choix de Thomas). */
+  /* Couleurs de la marque (19/12/2026, choix de Thomas) : le Bleu Vigipop domine (aplats, en-têtes, boutons principaux),
+     Bleu clair en accent, beaucoup de blanc. Le noir, en touche : titres et onglet actif, jamais en aplat. */
   --bleu: #1b5b78;
   --bleu-clair: #b0dde6;
   --blanc: #ffffff;
-  --bleu-nuit: #0a0c0e; /* Noir (nom de variable gardé : ancien Bleu profond) */
+  --bleu-nuit: #12384a; /* Bleu profond : titres, texte fort */
+  --noir: #0a0c0e; /* Touche premium, la même dans l'app et la mairie : titres, et repère « vous êtes ici » (onglet / lien actif). Jamais en aplat */
   --bleu-fonce: #154a62;
   /* Teintes du bleu clair pour les aplats : blocs, en-têtes, anneaux */
   --bleu-doux: #d5eef3;
@@ -15,7 +16,7 @@
   --fond: #ffffff;
   --bordure: #dbe8ed;
   --filet: #e9f1f4;
-  --texte: #16191c;
+  --texte: #0f2c3d;
   --texte-doux: #4f6877;
   /* L'orange est réservé aux gestes urgents ; les consignes de crise prennent le bleu clair, couleur d'accent de la marque */
   --urgence: #d9480f;
@@ -25,7 +26,7 @@
   --consigne: #b0dde6;
 
   --police: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --police-titre: 'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --police-titre: 'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif;
   --rayon: 18px;
   --ombre: 0 1px 2px rgba(14, 58, 82, 0.05), 0 14px 30px -16px rgba(14, 58, 82, 0.22);
   font-family: var(--police);
@@ -42,8 +43,8 @@ input, select, textarea { border-radius: 12px; }
 button { cursor: pointer; }
 a { color: var(--bleu); }
 h1, h2, p { margin: 0; }
-/* Titres : Bricolage Grotesque, ronde et franche, serrée */
-h1, h2, .titre { font-family: var(--police-titre); font-weight: 800; color: var(--bleu-nuit); letter-spacing: -0.025em; line-height: 1.05; }
+/* Titres : Outfit demi-gras, comme le site (police commune au site, à l'app et à l'espace mairie) */
+h1, h2, .titre { font-family: var(--police-titre); font-weight: 600; color: var(--noir); letter-spacing: -0.025em; line-height: 1.05; }
 .surtitre { font-size: 13px; font-weight: 700; color: var(--bleu); }
 
 /* Cadre « téléphone » : plein écran sur mobile, centré sur ordinateur */
@@ -56,8 +57,13 @@ h1, h2, .titre { font-family: var(--police-titre); font-weight: 800; color: var(
   background: var(--fond);
 }
 .ecran--sombre { color: var(--blanc); background: var(--bleu-nuit); }
-/* Écran de marque (lancement) : bleu voile, anneaux du logo */
-.ecran--marque { position: relative; overflow: hidden; background: var(--bleu-voile); color: var(--texte); }
+/* Écran de marque (lancement) : plein Bleu Vigipop, anneaux du logo en blanc léger, textes blancs */
+.ecran--marque { position: relative; overflow: hidden; background: var(--bleu); color: var(--blanc); }
+.ecran--marque .titre { color: var(--blanc); }
+.ecran--marque .bouton--principal { background: var(--blanc); color: var(--bleu-nuit); }
+.ecran--marque .bouton--contour { background: transparent; color: var(--blanc); border-color: var(--bleu-clair); }
+/* Le carré du symbole se détache du fond bleu par une ombre douce */
+.logo-sur-bleu { filter: drop-shadow(0 12px 28px rgba(10, 12, 14, 0.35)); }
 .ecran--marque > :not(.anneaux) { position: relative; }
 
 .contenu {
@@ -71,9 +77,9 @@ h1, h2, .titre { font-family: var(--police-titre); font-weight: 800; color: var(
 .titre-section {
   font-family: var(--police-titre);
   font-size: 22px;
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: -0.02em;
-  color: var(--bleu-nuit);
+  color: var(--noir);
   margin: 10px 4px 0;
 }
 .texte-doux { font-size: 13px; color: var(--texte-doux); }
@@ -88,7 +94,8 @@ h1, h2, .titre { font-family: var(--police-titre); font-weight: 800; color: var(
 /* Bloc : un aplat de couleur, grand rayon, sans bordure */
 .bloc { position: relative; overflow: hidden; border-radius: 22px; padding: 18px; text-decoration: none; color: var(--bleu-nuit); display: flex; flex-direction: column; gap: 6px; }
 .bloc > :not(.anneaux) { position: relative; }
-.bloc--nuit { background: var(--bleu-nuit); color: var(--blanc); }
+/* Aplat de marque en Bleu Vigipop */
+.bloc--nuit { background: var(--bleu); color: var(--blanc); }
 .bloc--doux { background: var(--bleu-doux); }
 .bloc--voile { background: var(--bleu-voile); }
 .bloc--blanc { background: var(--blanc); box-shadow: var(--ombre); }
@@ -104,7 +111,7 @@ h1, h2, .titre { font-family: var(--police-titre); font-weight: 800; color: var(
 
 .bouton {
   min-height: 56px;
-  border-radius: 16px;
+  border-radius: 14px;
   border: none;
   font-size: 16px;
   font-weight: 700;
@@ -115,7 +122,7 @@ h1, h2, .titre { font-family: var(--police-titre); font-weight: 800; color: var(
   text-decoration: none;
   padding: 0 18px;
 }
-.bouton--principal { background: var(--bleu-nuit); color: var(--blanc); }
+.bouton--principal { background: var(--bleu); color: var(--blanc); }
 .bouton--clair { background: var(--bleu-doux); color: var(--bleu-nuit); }
 .bouton--urgence { background: var(--urgence); color: var(--blanc); }
 .bouton--contour { background: var(--blanc); color: var(--bleu-nuit); border: 1.5px solid var(--bleu-clair); }
@@ -132,7 +139,7 @@ h1, h2, .titre { font-family: var(--police-titre); font-weight: 800; color: var(
   border: 1.5px solid var(--bordure);
   color: var(--texte);
 }
-.puce[aria-pressed='true'] { background: var(--bleu-nuit); border-color: var(--bleu-nuit); color: var(--blanc); }
+.puce[aria-pressed='true'] { background: var(--bleu); border-color: var(--bleu); color: var(--blanc); }
 
 :focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
 
@@ -145,15 +152,15 @@ h1, h2, .titre { font-family: var(--police-titre); font-weight: 800; color: var(
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* En-tête de marque (veille) : bleu voile et anneaux, puis le contenu remonte sur le bandeau */
-.bandeau-marque { position: relative; overflow: hidden; background: var(--bleu-voile); padding-bottom: 40px; }
+/* En-tête de marque (veille) : aplat Bleu Vigipop et anneaux, puis le contenu remonte sur le bandeau */
+.bandeau-marque { position: relative; overflow: hidden; background: var(--bleu); color: var(--blanc); padding-bottom: 40px; }
+.bandeau-marque > header .titre { color: var(--blanc); }
+.bandeau-marque > header .texte-doux { color: var(--bleu-clair); }
 .bandeau-marque > :not(.anneaux) { position: relative; }
 .bandeau-marque + .contenu { margin-top: -26px; position: relative; }
-/* En crise (pas d'anneaux) : dégradé du bleu clair vers le blanc, avec un halo de Bleu Vigipop en haut à droite */
+/* En crise (pas d'anneaux) : même aplat Bleu Vigipop, légèrement assombri vers le bas */
 .bandeau-marque--degrade {
-  background:
-    radial-gradient(90% 120% at 100% 0%, rgba(27, 91, 120, 0.5) 0%, rgba(27, 91, 120, 0) 75%),
-    linear-gradient(180deg, var(--bleu-clair) 0%, var(--bleu-clair) 35%, var(--bleu-voile) 80%, var(--fond) 100%);
+  background: linear-gradient(180deg, var(--bleu) 0%, var(--bleu-fonce) 100%);
   padding-bottom: 56px;
 }
 

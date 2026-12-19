@@ -2,8 +2,9 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { HashRouter } from 'react-router-dom'
 import { registerSW } from 'virtual:pwa-register'
-// Polices embarquées (hors ligne) : Bricolage Grotesque pour les titres, Plus Jakarta Sans pour le texte
-import '@fontsource/bricolage-grotesque/latin-800.css'
+// Polices embarquées (hors ligne) : Outfit pour les titres (comme le site, 19/12/2026), Plus Jakarta Sans pour le texte
+import '@fontsource/outfit/latin-600.css'
+import '@fontsource/outfit/latin-700.css'
 import '@fontsource/plus-jakarta-sans/latin-400.css'
 import '@fontsource/plus-jakarta-sans/latin-500.css'
 import '@fontsource/plus-jakarta-sans/latin-600.css'

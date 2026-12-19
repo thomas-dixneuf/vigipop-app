@@ -4,7 +4,7 @@ import ChampEmail from '../components/ChampEmail.tsx'
 import ChampPaysCommune from '../components/ChampPaysCommune.tsx'
 import ChampTelephone from '../components/ChampTelephone.tsx'
 import EnTeteRetour from '../components/EnTeteRetour.tsx'
-import Logo from '../components/Logo.tsx'
+import { LogoVertical } from '../components/Logo.tsx'
 import { numeroValide, type EtatCode } from '../outils/formulaire.ts'
 import { useAppState } from '../state/AppState.tsx'
 import { emailValide, envoyerCode, moyenCode, parSms } from '../services/codeConnexion.ts'
@@ -56,7 +56,7 @@ export default function Connexion() {
 
       <form onSubmit={(e) => void envoyer(e)} className="contenu" style={{ paddingTop: 16 }}>
         <div style={{ display: 'flex', justifyContent: 'center', padding: '12px 0' }}>
-          <Logo taille={80} />
+          <LogoVertical largeur={180} />
         </div>
         {parSms ? <ChampTelephone valeur={telephone} onChange={setTelephone} pays={pays} /> : <ChampEmail valeur={email} onChange={setEmail} />}
         <ChampPaysCommune
