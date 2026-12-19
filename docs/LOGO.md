@@ -5,7 +5,7 @@ Choix de Thomas (19/12/2026) : **un seul logo partout**, le symbole « Deux vois
 (`logo.png`, `logo-slogan.png`) n'est plus affiché dans l'app ; les fichiers restent pour un retour en arrière.
 
 - **Symbole** : anneau blanc en haut à gauche (vigi), anneau bleu clair en forme de « p » en bas à droite (Pop),
-  amande bleu profond au croisement (le point de rencontre, et un œil pour la vigilance), sur un carré Bleu Vigipop.
+  amande noire au croisement (le point de rencontre, et un œil pour la vigilance ; noire depuis le 19/12/2026, choix de Thomas), sur un carré Bleu Vigipop.
 - **Quel logo où** : petit ou carré (icône de l'app, favicon, notifications, en-tête de l'accueil) → symbole seul ;
   place pour lire le nom (lancement, connexion, documents, affiches) → symbole au-dessus du nom (`logo-vertical`) ;
   bandeaux étroits (en-tête mairie, site) → symbole + nom sur une ligne (`logo-en-ligne`). Versions `-fonce` sur fond bleu,

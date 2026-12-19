@@ -124,7 +124,7 @@ Variables dans `src/index.css`. Le **Bleu Vigipop** `#1B5B78` est la couleur dom
 principaux, blocs forts (`.bloc--nuit`). **Bleu profond** `#12384A` (`--bleu-nuit`) pour le texte fort, **Bleu clair** `#B0DDE6` en accent
 (boutons secondaires, consignes, entraide), beaucoup de **blanc** et de bleus doux (`--bleu-voile`, `--bleu-doux`). Le **noir**
 `#0A0C0E` (`--noir`) : la même touche dans l'app et l'espace mairie, par cohérence (demande de Thomas, 19/12) : les titres, et le
-repère « vous êtes ici » (onglet actif de la barre de l'app, lien actif du menu mairie) ; jamais en aplat ni en grand bloc (essayés le 19/12 : « on a perdu la couleur dominante », « un énorme carré noir qui complexifie la
+repère « vous êtes ici » (onglet actif de la barre de l'app, lien actif du menu mairie), et l'amande du symbole (choix de Thomas, 19/12) ; jamais en aplat ni en grand bloc (essayés le 19/12 : « on a perdu la couleur dominante », « un énorme carré noir qui complexifie la
 lisibilité »). Pas de rose ni
 d'autre couleur vive (refusés par Thomas : « on perd la DA »). L'**orange** (`--urgence`) est réservé aux
 gestes urgents ; le **rouge** (`--danger`) au 112 et au repère « Crise en cours » de l'accueil en crise ; le **bleu clair** (`--consigne`, #B0DDE6) aux consignes de crise (plus d'ambre, choix de Thomas, 04/12/2026) ; pas de violet. Polices embarquées (`@fontsource`) :
