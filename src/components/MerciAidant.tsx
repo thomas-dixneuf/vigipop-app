@@ -29,7 +29,7 @@ export default function MerciAidant() {
   const chiffres = bilan && bilan.aidants !== null && bilan.demandes_aidees !== null
 
   return (
-    <section role="status" aria-labelledby="titre-merci" className="bloc bloc--nuit apparait" style={{ gap: 10 }}>
+    <section role="status" aria-labelledby="titre-merci" className="bloc bloc--noir apparait" style={{ gap: 10 }}>
       <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 600, color: 'var(--bleu-clair)' }}>
         <Icone nom="entraide" taille={18} epaisseur={2.2} />
         La mairie de {commune} vous remercie

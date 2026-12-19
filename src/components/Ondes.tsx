@@ -58,21 +58,6 @@ export default function Anneaux({ x = 50, y = 50, rayon = 420, nombre = 7, coule
   )
 }
 
-// Rideau d'ouverture : un aplat Bleu Vigipop couvre l'écran puis se resserre dans le logo
-export function Rideau({ x, y, rayonFinal }: { x: number | string; y: number | string; rayonFinal: number }) {
-  if (mouvementReduit()) return null
-  return (
-    <svg aria-hidden="true" focusable="false" className="anneaux rideau" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 5 }}>
-      <svg x={pos(x)} y={pos(y)} overflow="visible">
-        <circle r={1400} fill="var(--bleu)">
-          <animate attributeName="r" values={`1400;${rayonFinal}`} dur="0.75s" begin="0.15s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.7 0 0.3 1" />
-          <animate attributeName="opacity" values="1;0" dur="0.2s" begin="0.85s" fill="freeze" />
-        </circle>
-      </svg>
-    </svg>
-  )
-}
-
 // Pulsation : un point et deux ondes (statut « en direct », seul motif gardé en crise)
 export function Pulsation({ couleur = 'currentColor', taille = 22 }: { couleur?: string; taille?: number }) {
   const c = taille / 2

@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import BoutonInstallerApp from '../components/BoutonInstallerApp.tsx'
 import Icone from '../components/Icone.tsx'
 import { LogoVertical } from '../components/Logo.tsx'
-import Anneaux, { Pulsation, Rideau } from '../components/Ondes.tsx'
+import Anneaux, { Pulsation } from '../components/Ondes.tsx'
 import { serveur } from '../services/serveur.ts'
 import { useAppState } from '../state/AppState.tsx'
 
@@ -17,10 +17,10 @@ export default function Lancement() {
   // Symbole au-dessus du nom : le symbole fait la moitié de la largeur du logo
   const tailleLogo = compact ? 96 : 140
   const largeurLogo = tailleLogo * 2
-  // Accès d'urgence : écran sombre, plein et lisible, sans motif ; sinon l'écran de marque
+  // Accès d'urgence : écran sombre, plein et lisible, sans motif ; sinon l'écran de marque, plein Bleu Vigipop
   const sombre = urgenceSansCompte
   const lienClair = {
-    color: sombre ? 'var(--bleu-clair)' : 'var(--bleu-nuit)',
+    color: sombre ? 'var(--bleu-clair)' : 'var(--blanc)',
     fontSize: 15,
     fontWeight: 600,
     minHeight: 44,
@@ -34,22 +34,23 @@ export default function Lancement() {
       className={`ecran ${sombre ? 'ecran--sombre' : 'ecran--marque'}`}
       style={{ position: 'relative', overflow: 'hidden', alignItems: 'center', justifyContent: 'space-between', padding: `${haut}px 28px 32px`, gap: 24 }}
     >
-      {/* Ouverture : l'aplat bleu se resserre dans le logo, le logo rebondit, les anneaux jaillissent puis s'arrêtent */}
+      {/* Ouverture : le logo rebondit, les anneaux jaillissent puis s'arrêtent */}
       {!sombre && (
         <Anneaux
           x="50%"
           y={`${haut + tailleLogo / 2}px`}
           rayon={Math.round(tailleLogo * 1.5)}
           nombre={3}
-          couleurs={['#dcf0f5', '#cde8ef', '#bfe1ea']}
+          couleurs={['rgba(255, 255, 255, 0.05)', 'rgba(255, 255, 255, 0.035)', 'rgba(255, 255, 255, 0.025)']}
           entree={{ debut: 0.7, rayonDepart: tailleLogo / 2 }}
         />
       )}
-      {!sombre && <Rideau x="50%" y={`${haut + tailleLogo / 2}px`} rayonFinal={tailleLogo / 2} />}
       <div className={sombre ? 'apparait' : 'logo-entree'} style={{ position: 'relative', zIndex: 6 }}>
         {/* Démonstration seulement (sans serveur) : un double toucher sur le logo simule la crise, sans bouton visible */}
         <div onDoubleClick={serveur ? undefined : basculerMode}>
-          <LogoVertical largeur={largeurLogo} fond={sombre ? 'fonce' : 'clair'} />
+          <span className="logo-sur-bleu" style={{ display: 'block' }}>
+            <LogoVertical largeur={largeurLogo} fond="fonce" />
+          </span>
         </div>
       </div>
 
@@ -112,7 +113,7 @@ export default function Lancement() {
             <br />
             face à l'imprévu.
           </p>
-          <p style={{ textAlign: 'center', fontSize: 16, lineHeight: 1.5, color: 'var(--texte-doux)', maxWidth: 300 }}>
+          <p style={{ textAlign: 'center', fontSize: 16, lineHeight: 1.5, color: 'var(--bleu-voile)', maxWidth: 300 }}>
             Signaler sa situation, trouver de l'aide, aider ses voisins.
           </p>
         </div>
@@ -154,8 +155,10 @@ export default function Lancement() {
         {/* Ordinateur ou Android ouvert dans Chrome / Edge : l'app s'installe comme un logiciel (pas en accès d'urgence) */}
         {!urgenceSansCompte && <BoutonInstallerApp style={{ ...lienClair, background: 'none', border: 'none', justifyContent: 'center' }} />}
         {/* Le 112 reste joignable même sans compte et sans crise déclarée */}
-        <a href="tel:112" style={{ ...lienClair, color: sombre ? 'var(--blanc)' : 'var(--texte)', fontWeight: 500, fontSize: 14, textDecoration: 'none', marginTop: 4 }}>
-          Danger immédiat ?&nbsp;<strong style={{ color: sombre ? 'var(--consigne)' : 'var(--danger)' }}>Appelez le 112</strong>
+        <a href="tel:112" style={{ ...lienClair, color: 'var(--blanc)', fontWeight: 500, fontSize: 14, textDecoration: 'none', marginTop: 4, gap: 8 }}>
+          Danger immédiat ?
+          {/* Rouge du 112 en pastille : lisible sur le fond bleu comme sur le fond sombre */}
+          <strong style={{ background: 'var(--danger)', color: 'var(--blanc)', borderRadius: 999, padding: '4px 12px' }}>Appelez le 112</strong>
         </a>
       </div>
     </div>

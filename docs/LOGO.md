@@ -1,14 +1,16 @@
 # Logos vigiPop
 
-Choix de Thomas (16/12/2026) : on garde le logo empilé « vigi / Pop » et on ajoute le symbole « Deux voisins » pour les
-petites tailles.
+Choix de Thomas (19/12/2026) : **un seul logo partout**, le symbole « Deux voisins », seul ou complété par le nom
+« vigiPop » écrit avec les lettres de l'ancien logo (jamais retapé dans une police). L'ancien logo empilé « vigi / Pop »
+(`logo.png`, `logo-slogan.png`) n'est plus affiché dans l'app ; les fichiers restent pour un retour en arrière.
 
 - **Symbole** : anneau blanc en haut à gauche (vigi), anneau bleu clair en forme de « p » en bas à droite (Pop),
-  amande bleu profond au croisement (le point de rencontre, et un œil pour la vigilance).
-- **Quel logo où** : petit ou carré (icône de l'app, favicon, notifications, en-têtes de moins de 64 px) → symbole ;
-  place pour lire le nom (lancement, connexion, documents, affiches) → logo empilé. Bandeaux étroits → symbole + nom sur
-  une ligne. Jamais les deux côte à côte.
-- **Fichiers** : `public/logo-symbole.svg`, `public/logo-symbole-petit.svg` (traits épaissis sous 32 px), icônes web
+  amande bleu profond au croisement (le point de rencontre, et un œil pour la vigilance), sur un carré Bleu Vigipop.
+- **Quel logo où** : petit ou carré (icône de l'app, favicon, notifications, en-tête de l'accueil) → symbole seul ;
+  place pour lire le nom (lancement, connexion, documents, affiches) → symbole au-dessus du nom (`logo-vertical`) ;
+  bandeaux étroits (en-tête mairie, site) → symbole + nom sur une ligne (`logo-en-ligne`). Versions `-fonce` sur fond bleu,
+  avec une ombre douce (`.logo-sur-bleu`) pour que le carré se détache.
+- **Fichiers** : `public/logo-symbole.svg`, `public/logo-vertical(-fonce).svg`, `public/logo-en-ligne(-fonce).svg`, `public/logo-symbole-petit.svg` (traits épaissis sous 32 px), icônes web
   (`favicon.png`, `apple-touch-icon.png`, `icon-192/512.png`, `icon-maskable-512.png`), Android (`android/.../mipmap-*`),
   iOS (`AppIcon-512@2x.png`), sources Capacitor (`assets/icon-*.png`). Kit complet (SVG, variantes une couleur,
   version horizontale, règles d'usage) : dossier « logos/symbole-vigipop » des fichiers du projet.

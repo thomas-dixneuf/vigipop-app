@@ -97,7 +97,7 @@ les secours et l'alerte officielle (FR-Alert), elle ne les remplace jamais.
   Réseau d'entraide (`#/mairie/reseau`, toute l'année, onglets Habitants volontaires, Protection civile, Entreprises :
   plus de page « Renforts » séparée, choix de Thomas 18/12/2026) ; Lieux d'accueil ;
   Journal et bilan ; tout en bas du menu, « Paramètres » (risques du DICRIM, qui deviennent les modèles d'alerte de crise, visiteurs géolocalisés ; réglage technique des notifications replié, pour l'équipe Vigipop). Hors crise, l'Accueil sert aussi à tracer ou importer les zones exposées.
-  En crise, un bandeau rouge pleine largeur « Crise en cours depuis HH:MM » sous l'en-tête, « À faire maintenant » en aplat noir. À la première connexion, la mairie renseigne d'abord les risques de sa commune ; elle peut passer
+  En crise, un bandeau rouge pleine largeur « Crise en cours depuis HH:MM » sous l'en-tête, « À faire maintenant » en aplat noir (touche premium). À la première connexion, la mairie renseigne d'abord les risques de sa commune ; elle peut passer
   l'étape (« Je ne les connais pas encore ») : rappel permanent sur l'Accueil et écran de nouveau proposé chaque semaine. **Hors crise**, seules les infos de la
   mairie s'affichent (Demandes d'aide absente du menu ; une demande reçue hors crise s'annonce sur l'Accueil). Le nom de la commune vient du compte
   (pas de renommage) ; son centre est trouvé automatiquement. Pas de sigle sans explication (TIM → « zones exposées »).
@@ -119,20 +119,25 @@ les secours et l'alerte officielle (FR-Alert), elle ne les remplace jamais.
 - Accessibilité : zones tactiles ≥ 44 px, vrais `<button>` et `<a>`, contrastes AA.
 
 ## Charte
-Variables dans `src/index.css`. Quatre couleurs (19/12/2026) : Bleu Vigipop `#1B5B78`, Bleu clair `#B0DDE6` (accent), Blanc, **Noir** `#0A0C0E` (titres, boutons
-principaux, blocs sombres ; remplace le Bleu profond `#12384A`, qui ne reste que dans les logos et la carte ; variable `--bleu-nuit`
-gardée). Pas de rose ni d'autre couleur vive (essayés le 19/12, refusés par Thomas : « on perd la DA ») ; beaucoup de blanc
-et de bleus doux (`--bleu-voile`, `--bleu-doux`) en aplats (`.bloc`). L'**orange** (`--urgence`) est réservé aux
+Variables dans `src/index.css`. Le **Bleu Vigipop** `#1B5B78` est la couleur dominante de la marque (choix de Thomas, 19/12/2026 :
+« la couleur dominante qui fait la DA ») : écran de lancement en plein bleu, en-têtes (accueil, espace mairie, site), boutons
+principaux, blocs forts (`.bloc--nuit`). **Bleu profond** `#12384A` (`--bleu-nuit`) pour les titres, **Bleu clair** `#B0DDE6` en accent
+(boutons secondaires, consignes, entraide), beaucoup de **blanc** et de bleus doux (`--bleu-voile`, `--bleu-doux`). Le **noir**
+`#0A0C0E` (`--noir`, `.bloc--noir`) n'est qu'une touche premium, rare : onglet actif de la barre de navigation, merci après la crise,
+« À faire maintenant » de la mairie ; jamais en aplat principal (essayé le 19/12 : « on a perdu la couleur dominante »). Pas de rose ni
+d'autre couleur vive (refusés par Thomas : « on perd la DA »). L'**orange** (`--urgence`) est réservé aux
 gestes urgents ; le **rouge** (`--danger`) au 112 et au repère « Crise en cours » de l'accueil en crise ; le **bleu clair** (`--consigne`, #B0DDE6) aux consignes de crise (plus d'ambre, choix de Thomas, 04/12/2026) ; pas de violet. Polices embarquées (`@fontsource`) :
 **Outfit** 600 pour les titres (choix de Thomas 19/12/2026 : même police sur le site, l'app et l'espace mairie), **Plus Jakarta Sans** pour le texte.
-Socle commun site / app / mairie (19/12/2026) : mêmes 4 couleurs, même orange et même rouge, bouton principal noir à texte blanc,
-bouton secondaire bleu clair, arrondis 14 px (boutons). Chaque support garde son ambiance (photos du site, anneaux de l'app, mairie sobre).
+Socle commun site / app / mairie (19/12/2026) : mêmes couleurs, Bleu Vigipop dominant, même orange et même rouge, bouton principal
+Bleu Vigipop à texte blanc (blanc à texte Bleu profond sur fond bleu), bouton secondaire bleu clair, arrondis 14 px (boutons).
+Chaque support garde son ambiance (photos du site, anneaux de l'app, mairie sobre).
 Motif : les **anneaux** du point du « i » (`src/components/Ondes.tsx`), animés doucement, jamais derrière un paragraphe
 ni en mode crise (seule la pulsation reste) ; animations coupées si l'utilisateur limite les animations.
-Logos dans `public/` : `logo.png` (logo empilé vigi / Pop, 64 px et plus), `logo-slogan.png` (lancement),
-`logo-vertical.svg` / `logo-vertical-fonce.svg` (symbole au-dessus du nom, écran de lancement, 19/12/2026), `logo-symbole.svg` / `logo-symbole-petit.svg` (symbole « Deux voisins », choix de Thomas 16/12/2026 : sous 64 px, icône de
-l'app, favicon, notifications). `Logo.tsx` choisit selon la taille. Jamais les deux côte à côte ; le nom s'écrit toujours
-avec les lettres du logo actuel. Règles et retour en arrière : `docs/LOGO.md`.
+**Un seul logo partout** (choix de Thomas, 19/12/2026) : le symbole « Deux voisins », seul ou complété par le nom écrit avec les
+lettres de l'ancien logo, jamais retapé dans une police. Fichiers dans `public/` : `logo-symbole.svg` / `logo-symbole-petit.svg`
+(symbole seul : icône, favicon, notifications, en-tête de l'accueil), `logo-en-ligne(-fonce).svg` (symbole + nom en ligne : bandeaux,
+en-tête mairie), `logo-vertical(-fonce).svg` (symbole au-dessus du nom : lancement, connexion). `-fonce` = sur fond bleu. L'ancien logo
+empilé (`logo.png`, `logo-slogan.png`) n'est plus affiché nulle part. `Logo.tsx` fournit les trois. Règles et retour en arrière : `docs/LOGO.md`.
 
 ## Maquettes de référence
 - DA d'origine : https://claude.ai/artifact/Br6dZo449UJ3GGEw1iem4a

@@ -26,8 +26,8 @@ const etapes: { titre: string; texte: string; illustration: ReactNode }[] = [
         <circle cx="120" cy="120" r="110" fill="#B0DDE6" />
         <circle cx="82" cy="98" r="22" fill="#1B5B78" />
         <path d="M44 170a38 38 0 0 1 76 0z" fill="#1B5B78" />
-        <circle cx="158" cy="98" r="22" fill="#0A0C0E" />
-        <path d="M120 170a38 38 0 0 1 76 0z" fill="#0A0C0E" />
+        <circle cx="158" cy="98" r="22" fill="#12384A" />
+        <path d="M120 170a38 38 0 0 1 76 0z" fill="#12384A" />
         <path d="M120 66c-6-10-22-8-22 4 0 10 22 22 22 22s22-12 22-22c0-12-16-14-22-4z" fill="#86DDFF" />
       </svg>
     ),

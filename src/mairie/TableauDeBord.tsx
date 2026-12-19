@@ -358,7 +358,9 @@ export default function TableauDeBord({ coordinateur }: { coordinateur: Coordina
     <div className="mairie">
       <header className="mairie-barre">
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <LogoEnLigne hauteur={36} fond="fonce" />
+          <span className="logo-sur-bleu" style={{ display: 'flex' }}>
+            <LogoEnLigne hauteur={36} fond="fonce" />
+          </span>
           <div style={{ display: 'flex', flexDirection: 'column', borderLeft: '1px solid rgba(255, 255, 255, 0.3)', paddingLeft: 12 }}>
             {/* Le nom vient du compte de la mairie : pas de renommage ici */}
             <strong>{coordinateur.communeNom}</strong>

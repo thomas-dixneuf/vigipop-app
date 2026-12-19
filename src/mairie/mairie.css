@@ -5,7 +5,7 @@
   color: var(--texte);
 }
 .mairie-barre {
-  background: var(--bleu-nuit);
+  background: var(--bleu);
   color: var(--blanc);
   padding: 12px 24px;
   display: flex;
@@ -78,11 +78,11 @@ textarea.mairie-champ { resize: vertical; min-height: 72px; }
   font-size: 14px;
   font-weight: 700;
 }
-.mairie-bouton--principal { background: var(--bleu-nuit); border-color: var(--bleu-nuit); color: var(--blanc); }
+.mairie-bouton--principal { background: var(--bleu); border-color: var(--bleu); color: var(--blanc); }
 .mairie-bouton--urgence { background: var(--urgence); border-color: var(--urgence); color: var(--blanc); }
 .mairie-bouton:disabled { opacity: 0.5; cursor: not-allowed; }
 .mairie-onglets { display: flex; gap: 6px; flex-wrap: wrap; }
-.mairie-onglets button[aria-pressed='true'] { background: var(--bleu-nuit); border-color: var(--bleu-nuit); color: var(--blanc); }
+.mairie-onglets button[aria-pressed='true'] { background: var(--bleu); border-color: var(--bleu); color: var(--blanc); }
 .mairie-demande {
   border: 1px solid var(--bordure);
   border-left-width: 6px;
@@ -175,7 +175,7 @@ textarea.mairie-champ { resize: vertical; min-height: 72px; }
   text-decoration: none;
 }
 .mairie-nav-lien:hover { background: var(--bleu-voile); }
-.mairie-nav-lien[aria-current='page'] { background: var(--bleu-nuit); color: var(--blanc); }
+.mairie-nav-lien[aria-current='page'] { background: var(--bleu); color: var(--blanc); }
 .mairie-nav-compteur {
   min-width: 26px;
   height: 26px;
@@ -462,7 +462,8 @@ a.mairie-bouton { display: inline-flex; align-items: center; justify-content: ce
 @media (prefers-reduced-motion: reduce) { .mairie-bandeau-crise .point { animation: none; } }
 .mairie-etiquette--crise { background: var(--danger); color: var(--blanc); }
 /* Bloc fort en aplat Bleu profond (comme « Se préparer » dans l'app habitant) : ce qu'il faut faire maintenant */
-.mairie-panneau--fort { background: var(--bleu-nuit); border-color: var(--bleu-nuit); color: var(--blanc); border-radius: var(--rayon); }
+/* « À faire maintenant » en crise : la touche premium noire de l'espace mairie */
+.mairie-panneau--fort { background: var(--noir); border-color: var(--noir); color: var(--blanc); border-radius: var(--rayon); }
 .mairie-panneau--fort h2 { color: var(--blanc); font-size: 24px; }
 .mairie-panneau--fort .mairie-geste { border-top-color: rgba(255, 255, 255, 0.18); }
 .mairie-panneau--fort .texte-doux { color: var(--bleu-clair); }

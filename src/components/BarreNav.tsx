@@ -33,7 +33,8 @@ export default function BarreNav() {
           data-visite={o.nom}
           style={({ isActive }) => ({
             textDecoration: 'none',
-            color: isActive ? 'var(--bleu)' : 'var(--texte-doux)',
+            // Onglet actif en noir : une des rares touches premium de la charte
+            color: isActive ? 'var(--noir)' : 'var(--texte-doux)',
             fontWeight: isActive ? 800 : 400,
             display: 'flex',
             flexDirection: 'column',
