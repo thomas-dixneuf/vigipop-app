@@ -115,8 +115,8 @@ function imprimerCleDeSecours({ qr, secret }: { qr: string; secret: string }) {
   if (!fenetre) return
   const echapper = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
   fenetre.document.write(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Clé de secours Vigipop mairie</title>
-<style>body{font-family:system-ui,sans-serif;max-width:560px;margin:32px auto;line-height:1.5;color:#12384a}h1{font-size:22px}
-code{font-size:18px;letter-spacing:2px;word-break:break-all;display:block;padding:12px;border:2px solid #12384a;border-radius:8px}
+<style>body{font-family:system-ui,sans-serif;max-width:560px;margin:32px auto;line-height:1.5;color:#0a0c0e}h1{font-size:22px}
+code{font-size:18px;letter-spacing:2px;word-break:break-all;display:block;padding:12px;border:2px solid #0a0c0e;border-radius:8px}
 .alerte{border-left:4px solid #b42318;padding-left:12px}</style></head><body>
 <h1>Clé de secours · Espace mairie Vigipop</h1>
 <p>Imprimée le ${new Date().toLocaleDateString('fr-FR')}. <strong>À ranger dans le coffre de la mairie.</strong></p>
