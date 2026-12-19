@@ -130,7 +130,7 @@ bouton secondaire bleu clair, arrondis 14 px (boutons). Chaque support garde son
 Motif : les **anneaux** du point du « i » (`src/components/Ondes.tsx`), animés doucement, jamais derrière un paragraphe
 ni en mode crise (seule la pulsation reste) ; animations coupées si l'utilisateur limite les animations.
 Logos dans `public/` : `logo.png` (logo empilé vigi / Pop, 64 px et plus), `logo-slogan.png` (lancement),
-`logo-symbole.svg` / `logo-symbole-petit.svg` (symbole « Deux voisins », choix de Thomas 16/12/2026 : sous 64 px, icône de
+`logo-vertical.svg` / `logo-vertical-fonce.svg` (symbole au-dessus du nom, écran de lancement, 19/12/2026), `logo-symbole.svg` / `logo-symbole-petit.svg` (symbole « Deux voisins », choix de Thomas 16/12/2026 : sous 64 px, icône de
 l'app, favicon, notifications). `Logo.tsx` choisit selon la taille. Jamais les deux côte à côte ; le nom s'écrit toujours
 avec les lettres du logo actuel. Règles et retour en arrière : `docs/LOGO.md`.
 
