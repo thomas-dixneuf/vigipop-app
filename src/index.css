@@ -104,7 +104,7 @@ h1, h2, .titre { font-family: var(--police-titre); font-weight: 800; color: var(
 
 .bouton {
   min-height: 56px;
-  border-radius: 16px;
+  border-radius: 14px;
   border: none;
   font-size: 16px;
   font-weight: 700;

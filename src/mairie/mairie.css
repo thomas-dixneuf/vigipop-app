@@ -71,18 +71,18 @@ textarea.mairie-champ { resize: vertical; min-height: 72px; }
 .mairie-bouton {
   min-height: 44px;
   padding: 0 14px;
-  border-radius: 10px;
+  border-radius: 14px;
   border: 2px solid var(--bordure);
   background: var(--blanc);
   color: var(--texte);
   font-size: 14px;
   font-weight: 700;
 }
-.mairie-bouton--principal { background: var(--bleu); border-color: var(--bleu); color: var(--blanc); }
+.mairie-bouton--principal { background: var(--bleu-nuit); border-color: var(--bleu-nuit); color: var(--blanc); }
 .mairie-bouton--urgence { background: var(--urgence); border-color: var(--urgence); color: var(--blanc); }
 .mairie-bouton:disabled { opacity: 0.5; cursor: not-allowed; }
 .mairie-onglets { display: flex; gap: 6px; flex-wrap: wrap; }
-.mairie-onglets button[aria-pressed='true'] { background: var(--bleu); border-color: var(--bleu); color: var(--blanc); }
+.mairie-onglets button[aria-pressed='true'] { background: var(--bleu-nuit); border-color: var(--bleu-nuit); color: var(--blanc); }
 .mairie-demande {
   border: 1px solid var(--bordure);
   border-left-width: 6px;
