@@ -50,7 +50,7 @@ export default function AccueilVeille() {
               <Pulsation couleur="var(--bleu)" taille={18} />
             </span>
             <span className="texte-doux" style={{ fontSize: 13.5, lineHeight: 1.45 }}>
-              <strong style={{ display: 'block', color: 'var(--bleu-nuit)', fontWeight: 700, fontSize: 15 }}>Aucune alerte en cours</strong>
+              <strong style={{ display: 'block', color: 'var(--bleu-nuit)', fontWeight: 600, fontSize: 15 }}>Aucune alerte en cours</strong>
               {communeVisitee ? `La mairie de ${communeVisitee.nom} vous préviendra ici.` : 'Votre mairie vous préviendra ici.'}
             </span>
           </section>
@@ -105,7 +105,7 @@ export default function AccueilVeille() {
                       alignItems: 'center',
                       justifyContent: 'center',
                       fontSize: 13,
-                      fontWeight: 700,
+                      fontWeight: 600,
                       background: e.faite || suivante ? 'var(--bleu-clair)' : 'transparent',
                       border: e.faite || suivante ? 'none' : '1.5px solid rgba(255, 255, 255, 0.3)',
                       color: 'var(--bleu-nuit)',
@@ -154,7 +154,7 @@ export default function AccueilVeille() {
             {risquesCommune.length > 0 && (
               <section className="bloc bloc--doux apparait" aria-labelledby="titre-risques" style={{ minHeight: 150 }}>
                 <Anneaux x="105%" y="105%" rayon={110} nombre={4} couleurs={['rgba(255, 255, 255, 0.35)', 'rgba(255, 255, 255, 0.15)']} />
-                <h2 id="titre-risques" style={{ fontFamily: 'var(--police)', fontSize: 13, fontWeight: 700, letterSpacing: 0, color: 'var(--bleu)' }}>
+                <h2 id="titre-risques" style={{ fontFamily: 'var(--police)', fontSize: 13, fontWeight: 600, letterSpacing: 0, color: 'var(--bleu)' }}>
                   {communeVisitee ? `Risques à ${communeVisitee.nom}` : 'Risques de ma commune'}
                 </h2>
                 <ul style={{ listStyle: 'none', margin: '4px 0 0', padding: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
@@ -166,12 +166,12 @@ export default function AccueilVeille() {
             )}
             {lieuxAccueil.length > 0 && (
               <Link to="/carte" className="bloc bloc--blanc apparait" aria-label={`Lieux d'accueil prévus : ${lieuxAccueil.map((l) => l.nom).join(', ')}. Voir sur la carte`} style={{ minHeight: 150, justifyContent: 'space-between' }}>
-                <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--bleu)' }}>Lieux d'accueil</span>
+                <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--bleu)' }}>Lieux d'accueil</span>
                 <span className="titre" style={{ fontSize: 30 }}>
                   {lieuxAccueil.length} prévu{lieuxAccueil.length > 1 ? 's' : ''}
                 </span>
                 <span className="texte-doux" style={{ lineHeight: 1.4 }}>{lieuxAccueil.map((l) => l.nom).join(', ')}</span>
-                <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 13.5, fontWeight: 700, color: 'var(--bleu-nuit)' }}>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 13.5, fontWeight: 600, color: 'var(--bleu-nuit)' }}>
                   Voir sur la carte <Icone nom="chevron" taille={16} epaisseur={2.4} />
                 </span>
               </Link>
@@ -188,7 +188,7 @@ export default function AccueilVeille() {
           <Icone nom="telephone" couleur="var(--danger)" epaisseur={1.8} />
           <span>
             {communeNonPartenaire ? 'vigiPop ne couvre pas encore votre commune.' : `Pas de crise en cours ${communeVisitee ? 'ici' : 'sur votre commune'}.`} En cas d'urgence, appelez le{' '}
-            <strong style={{ color: 'var(--danger)', fontWeight: 700 }}>112</strong>.
+            <strong style={{ color: 'var(--danger)', fontWeight: 600 }}>112</strong>.
           </span>
         </a>
 

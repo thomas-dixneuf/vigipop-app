@@ -71,7 +71,7 @@ const dateLisible = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(
 function Choix({ options, choisis, onChange, legende }: { options: string[]; choisis: string[]; onChange: (v: string[]) => void; legende: string }) {
   return (
     <fieldset style={{ border: 0, padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
-      <legend style={{ fontSize: 14, fontWeight: 700, marginBottom: 6 }}>{legende}</legend>
+      <legend style={{ fontSize: 14, fontWeight: 600, marginBottom: 6 }}>{legende}</legend>
       <div className="mairie-onglets">
         {options.map((o) => {
           const actif = choisis.includes(o)
@@ -88,7 +88,7 @@ function Choix({ options, choisis, onChange, legende }: { options: string[]; cho
 
 function Champ({ libelle, ...props }: { libelle: string } & React.InputHTMLAttributes<HTMLInputElement>) {
   return (
-    <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 700, flex: 1, minWidth: 180 }}>
+    <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 600, flex: 1, minWidth: 180 }}>
       {libelle}
       <input className="mairie-champ" {...props} />
     </label>
@@ -97,7 +97,7 @@ function Champ({ libelle, ...props }: { libelle: string } & React.InputHTMLAttri
 
 function Filtres<T extends string>({ valeurs, valeur, onChange, libelle }: { valeurs: T[]; valeur: T | ''; onChange: (v: T | '') => void; libelle: string }) {
   return (
-    <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 700, maxWidth: 360 }}>
+    <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 600, maxWidth: 360 }}>
       {libelle}
       <select className="mairie-champ" value={valeur} onChange={(e) => onChange(e.target.value as T | '')}>
         <option value="">Tout afficher</option>
@@ -243,7 +243,7 @@ export function PanneauEntreprises({ entreprises, communeId, enCrise }: { entrep
               {e.contact || 'Contact non renseigné'}
               {e.siret ? ` · SIRET ${e.siret}` : ''}
               {e.convention_fin ? (
-                <span style={expiree ? { color: 'var(--urgence-fonce)', fontWeight: 700 } : undefined}>
+                <span style={expiree ? { color: 'var(--urgence-fonce)', fontWeight: 600 } : undefined}>
                   {' '}
                   · Convention {expiree ? 'expirée le' : "jusqu'au"} {dateLisible(e.convention_fin)}
                 </span>

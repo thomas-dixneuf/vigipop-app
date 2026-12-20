@@ -38,7 +38,7 @@ export default function Mission() {
         <PropositionHebergement />
         <SollicitationEntraide />
         {/* Deux sortes de missions : rejoindre un groupe à un endroit, ou aider un habitant précis */}
-        <span className="pastille" style={{ alignSelf: 'flex-start', background: 'var(--bleu-voile)', color: 'var(--bleu-nuit)', fontWeight: 700, fontSize: 13, padding: '4px 10px', borderRadius: 99 }}>
+        <span className="pastille" style={{ alignSelf: 'flex-start', background: 'var(--bleu-voile)', color: 'var(--bleu-nuit)', fontWeight: 600, fontSize: 13, padding: '4px 10px', borderRadius: 99 }}>
           {natureMission(missionServeur) === 'collective'
             ? `Action collective${missionServeur.places ? ` · ${missionServeur.places} volontaires attendus` : ''}`
             : 'Aide à un habitant · la mairie vous appelle avec l’adresse'}

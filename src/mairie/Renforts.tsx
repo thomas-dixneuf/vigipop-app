@@ -209,7 +209,7 @@ export function QuiPeutAider({ volontaires, benevoles, entreprises, engagements,
       {!compact && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {!besoinImpose && (
-            <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 700, maxWidth: 360 }}>
+            <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 600, maxWidth: 360 }}>
               Pour quel besoin ?
               <select className="mairie-champ" value={besoinChoisi} onChange={(e) => setBesoinChoisi(e.target.value)}>
                 <option value="">Tous les aidants</option>

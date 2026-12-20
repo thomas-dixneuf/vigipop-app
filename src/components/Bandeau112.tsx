@@ -9,7 +9,7 @@ export default function Bandeau112({ texte }: { texte?: string }) {
     >
       <Icone nom="telephone" couleur="var(--danger)" epaisseur={1.8} />
       <span>
-        <strong style={{ color: 'var(--texte)', fontWeight: 600 }}>Danger immédiat ? Appelez le <span style={{ color: 'var(--danger)', fontWeight: 700 }}>112</span>.</strong>{' '}
+        <strong style={{ color: 'var(--texte)', fontWeight: 600 }}>Danger immédiat ? Appelez le <span style={{ color: 'var(--danger)', fontWeight: 600 }}>112</span>.</strong>{' '}
         {texte ?? 'vigiPop ne remplace pas les secours.'}
       </span>
     </a>

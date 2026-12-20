@@ -50,7 +50,7 @@ export default function PanneauPush() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 13 }}>
               <Cle nom="VAPID_PUBLIC_KEY" valeur={cles.publique} />
               <Cle nom="VAPID_PRIVATE_KEY" valeur={cles.privee} />
-              <p style={{ color: 'var(--urgence-fonce)', fontWeight: 700 }}>
+              <p style={{ color: 'var(--urgence-fonce)', fontWeight: 600 }}>
                 Clé privée : à coller uniquement dans Supabase (Edge Functions → Secrets). Ne l'envoyez à personne, pas même à Claude.
               </p>
             </div>
@@ -64,7 +64,7 @@ export default function PanneauPush() {
 function Cle({ nom, valeur }: { nom: string; valeur: string }) {
   const [copiee, setCopiee] = useState(false)
   return (
-    <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontWeight: 700 }}>
+    <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontWeight: 600 }}>
       {nom}
       <span style={{ display: 'flex', gap: 6 }}>
         <input className="mairie-champ" readOnly value={valeur} style={{ flex: 1, fontFamily: 'monospace', fontSize: 12 }} onFocus={(e) => e.target.select()} />

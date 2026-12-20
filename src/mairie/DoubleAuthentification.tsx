@@ -45,7 +45,7 @@ export default function DoubleAuthentification({ serveur, onDeconnexion }: { ser
 
   return (
     <>
-      <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--bleu-nuit)' }}>Double authentification</h1>
+      <h1 style={{ fontSize: 22, fontWeight: 600, color: 'var(--bleu-nuit)' }}>Double authentification</h1>
       {nouveau ? (
         <>
           <p style={{ lineHeight: 1.5, margin: 0 }}>
@@ -76,7 +76,7 @@ export default function DoubleAuthentification({ serveur, onDeconnexion }: { ser
         <p style={{ lineHeight: 1.5 }}>Tapez le code à 6 chiffres affiché dans votre application d'authentification.</p>
       )}
       <form onSubmit={verifier} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontWeight: 700, fontSize: 14 }}>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontWeight: 600, fontSize: 14 }}>
           Code à 6 chiffres
           <input
             className="mairie-champ"

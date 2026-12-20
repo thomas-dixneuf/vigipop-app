@@ -255,7 +255,7 @@ function EcrireAuxVolontaires({ communeId, inscrits, messages, onEnvoye }: { com
         </p>
       ) : (
         <form onSubmit={envoyer} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 700 }}>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 600 }}>
             À qui ?
             <select className="mairie-champ" value={categorie} onChange={(e) => setCategorie(e.target.value)}>
               <option value="">Tous les volontaires</option>
@@ -266,7 +266,7 @@ function EcrireAuxVolontaires({ communeId, inscrits, messages, onEnvoye }: { com
               ))}
             </select>
           </label>
-          <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 700 }}>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 600 }}>
             Message
             <textarea className="mairie-champ" value={texte} maxLength={500} rows={4} onChange={(e) => setTexte(e.target.value)} />
           </label>

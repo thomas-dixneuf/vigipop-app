@@ -40,7 +40,7 @@
 }
 .mairie-panneau h2 {
   font-size: 20px;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--noir);
 }
 .mairie-compteurs {
@@ -76,7 +76,7 @@ textarea.mairie-champ { resize: vertical; min-height: 72px; }
   background: var(--blanc);
   color: var(--texte);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .mairie-bouton--principal { background: var(--bleu); border-color: var(--bleu); color: var(--blanc); }
 .mairie-bouton--urgence { background: var(--urgence); border-color: var(--urgence); color: var(--blanc); }
@@ -98,7 +98,7 @@ textarea.mairie-champ { resize: vertical; min-height: 72px; }
   border-radius: 999px;
   padding: 2px 10px;
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 600;
   background: var(--bleu-voile);
   color: var(--bleu-nuit);
 }
@@ -114,9 +114,9 @@ textarea.mairie-champ { resize: vertical; min-height: 72px; }
 
 /* Bilan de crise */
 .mairie-bilan { width: 100%; border-collapse: collapse; font-size: 14px; }
-.mairie-bilan caption { text-align: left; font-weight: 800; color: var(--bleu-nuit); padding-bottom: 4px; }
+.mairie-bilan caption { text-align: left; font-weight: 600; color: var(--bleu-nuit); padding-bottom: 4px; }
 .mairie-bilan th { text-align: left; font-weight: 600; padding: 6px 8px 6px 0; border-bottom: 1px solid var(--bordure); }
-.mairie-bilan td { text-align: right; font-weight: 800; color: var(--bleu-nuit); padding: 6px 0; border-bottom: 1px solid var(--bordure); white-space: nowrap; }
+.mairie-bilan td { text-align: right; font-weight: 600; color: var(--bleu-nuit); padding: 6px 0; border-bottom: 1px solid var(--bordure); white-space: nowrap; }
 
 /* Impression : seul le bloc demandé (liste des demandes ou bilan) part à l'imprimante */
 .impression { display: none; }
@@ -156,7 +156,7 @@ textarea.mairie-champ { resize: vertical; min-height: 72px; }
 .mairie-nav-groupe {
   /* Surtitre comme dans l'app et sur le site : pas de capitales */
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--bleu);
   padding: 14px 10px 4px;
 }
@@ -169,7 +169,7 @@ textarea.mairie-champ { resize: vertical; min-height: 72px; }
   padding: 0 12px;
   border-radius: 10px;
   color: var(--bleu-nuit);
-  font-weight: 700;
+  font-weight: 600;
   font-size: 15px;
   text-decoration: none;
 }
@@ -178,7 +178,7 @@ textarea.mairie-champ { resize: vertical; min-height: 72px; }
 .mairie-nav-compteur {
   min-width: 26px;
   height: 26px;
-  border-radius: 13px;
+  border-radius: 12px;
   padding: 0 8px;
   display: inline-flex;
   align-items: center;
@@ -186,7 +186,7 @@ textarea.mairie-champ { resize: vertical; min-height: 72px; }
   background: var(--urgence);
   color: var(--blanc);
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 600;
 }
 .mairie-page { min-width: 0; }
 .mairie-titre-page {
@@ -194,7 +194,7 @@ textarea.mairie-champ { resize: vertical; min-height: 72px; }
   margin: 0 auto;
   padding: 20px 24px 0;
   font-size: 30px;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--bleu-nuit);
 }
 .mairie-pile {
@@ -252,7 +252,7 @@ textarea.mairie-champ { resize: vertical; min-height: 72px; }
   line-height: 1.5;
   color: var(--texte-doux, #4a6170);
 }
-.mairie-intertitre { font-size: 17px; font-weight: 800; color: var(--bleu-nuit); margin-top: 8px; }
+.mairie-intertitre { font-size: 17px; font-weight: 600; color: var(--bleu-nuit); margin-top: 8px; }
 .mairie-etapes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .mairie-etape {
   min-height: 64px;
@@ -266,7 +266,7 @@ textarea.mairie-champ { resize: vertical; min-height: 72px; }
   gap: 2px;
   padding: 8px 14px;
   color: var(--bleu-nuit);
-  font-weight: 700;
+  font-weight: 600;
   font-size: 14px;
   text-align: left;
 }
@@ -315,7 +315,7 @@ textarea.mairie-champ { resize: vertical; min-height: 72px; }
 /* Menu : chaque page avec une ligne qui dit à quoi elle sert */
 .mairie-nav-lien { min-height: 52px; padding: 6px 12px; }
 .mairie-nav-textes { display: flex; flex-direction: column; gap: 1px; line-height: 1.25; }
-.mairie-nav-sous { font-size: 13.5px; font-weight: 400; color: var(--texte-doux, #4a6070); }
+.mairie-nav-sous { font-size: 14px; font-weight: 400; color: var(--texte-doux, #4a6070); }
 .mairie-nav-lien[aria-current='page'] .mairie-nav-sous { color: var(--bleu-clair); }
 @media (max-width: 900px) { .mairie-nav-sous { display: none; } .mairie-nav-lien { min-height: 44px; } }
 
@@ -325,8 +325,8 @@ a.mairie-etape[aria-current='page'] { background: var(--bleu); border-color: var
 
 /* Qui peut aider : volontaires, bénévoles et entreprises dans une seule liste */
 .mairie-qui-aide { display: flex; flex-direction: column; gap: 12px; }
-.mairie-qui-aide-source { font-size: 13px; font-weight: 700; color: var(--bleu); }
-.mairie-sorte { display: inline-block; font-size: 13px; font-weight: 800; padding: 1px 8px; border-radius: 999px; margin-right: 2px; vertical-align: 1px; border: 1px solid var(--bleu-nuit); }
+.mairie-qui-aide-source { font-size: 13px; font-weight: 600; color: var(--bleu); }
+.mairie-sorte { display: inline-block; font-size: 13px; font-weight: 600; padding: 1px 8px; border-radius: 999px; margin-right: 2px; vertical-align: 1px; border: 1px solid var(--bleu-nuit); }
 .mairie-sorte--volontaire { background: var(--bleu-voile); color: var(--bleu-nuit); }
 .mairie-sorte--benevole { background: var(--bleu-nuit); color: var(--blanc); }
 .mairie-sorte--entreprise { background: var(--bleu-clair); color: var(--bleu-nuit); }
@@ -359,7 +359,7 @@ a.mairie-etape[aria-current='page'] { background: var(--bleu); border-color: var
   padding: 0;
   min-height: 32px;
   font: inherit;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--bleu-nuit);
   text-decoration: underline;
   cursor: pointer;
@@ -369,11 +369,13 @@ a.mairie-etape[aria-current='page'] { background: var(--bleu); border-color: var
 
 /* Types d'aide demandée : une couleur par type, la même dans les filtres et sur chaque demande (contrastes AA) */
 .mairie-types { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.mairie-types-titre { width: 100%; font-size: 13px; font-weight: 700; color: var(--bleu); }
+.mairie-types-titre { width: 100%; font-size: 13px; font-weight: 600; color: var(--bleu); }
 .mairie-types-demande { display: flex; flex-wrap: wrap; gap: 6px; }
-.mairie-type, .mairie-type-filtre { --fond: var(--bleu-voile); --texte: var(--bleu-nuit); background: var(--fond); color: var(--texte); border: 1.5px solid var(--texte); border-radius: 999px; font-weight: 800; }
+.mairie-type, .mairie-type-filtre { --fond: var(--bleu-voile); --texte: var(--bleu-nuit); background: var(--fond); color: var(--texte); border: 1px solid transparent; border-radius: 999px; font-weight: 600; }
+/* Filtres : un fond calme et un filet discret, pas un contour foncé sur chaque choix */
+.mairie-type-filtre { background: var(--blanc); border-color: var(--bordure); }
 .mairie-type { font-size: 14px; padding: 3px 10px; }
-.mairie-type-filtre { font: inherit; font-size: 14px; font-weight: 700; padding: 8px 12px; min-height: 44px; cursor: pointer; }
+.mairie-type-filtre { font: inherit; font-size: 14px; font-weight: 500; padding: 8px 12px; min-height: 44px; cursor: pointer; border-radius: 12px; }
 .mairie-type-filtre[aria-pressed='true'] { background: var(--texte); color: var(--blanc); }
 .mairie-type-filtre:not(.mairie-type--secours)[aria-pressed='true'] { background: var(--bleu); border-color: var(--bleu); }
 .mairie-type-filtre:disabled { opacity: 0.45; cursor: default; }
@@ -393,7 +395,7 @@ a.mairie-etape[aria-current='page'] { background: var(--bleu); border-color: var
   border-radius: 10px;
   padding: 10px 12px;
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--bleu-nuit);
 }
 .mairie-retour--erreur { background: var(--urgence-pale); border-left-color: var(--danger); color: var(--danger); }
@@ -421,7 +423,7 @@ a.mairie-bouton { display: inline-flex; align-items: center; justify-content: ce
   margin: 0;
   padding: 0;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .mairie-progression li {
   flex: 1;
@@ -464,7 +466,8 @@ a.mairie-bouton { display: inline-flex; align-items: center; justify-content: ce
 .mairie-etiquette--crise { background: var(--danger); color: var(--blanc); }
 /* Bloc fort en aplat Bleu profond (comme « Se préparer » dans l'app habitant) : ce qu'il faut faire maintenant */
 /* « À faire maintenant » : panneau clair et lisible, repéré par un filet Bleu vigiPop (pas d'aplat sombre, demande de Thomas 19/12) */
-.mairie-panneau--fort { background: var(--blanc); border: 2px solid var(--bleu); border-left-width: 8px; border-radius: var(--rayon); }
+/* Filet Bleu vigiPop régulier, sans barre épaisse sur le côté */
+.mairie-panneau--fort { background: var(--blanc); border: 1.5px solid var(--bleu); border-radius: var(--rayon); }
 .mairie-panneau--fort h2 { font-size: 24px; }
 .mairie-panneau, .mairie-compteur { border-radius: var(--rayon); }
 .mairie-compteur { background: var(--bleu-voile); border-color: var(--bleu-voile); }
@@ -483,11 +486,11 @@ a.mairie-bouton { display: inline-flex; align-items: center; justify-content: ce
 .mairie-niveau > span, .mairie-jauge > span { display: block; height: 100%; background: var(--bleu); border-radius: 99px; }
 .mairie-tableau { width: 100%; border-collapse: collapse; font-size: 15px; }
 .mairie-tableau th, .mairie-tableau td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--bordure); }
-.mairie-tableau thead th { font-size: 13px; color: var(--texte-doux); font-weight: 700; }
-.mairie-manque-case { color: var(--urgence-fonce); font-weight: 800; }
+.mairie-tableau thead th { font-size: 13px; color: var(--texte-doux); font-weight: 600; }
+.mairie-manque-case { color: var(--urgence-fonce); font-weight: 600; }
 .mairie-liste-simple { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .mairie-liste-simple li { display: flex; flex-direction: column; gap: 2px; padding-bottom: 8px; border-bottom: 1px solid var(--bordure); }
-.mairie-lien-tel { font-weight: 700; color: var(--bleu-nuit); min-height: 32px; display: inline-flex; align-items: center; }
+.mairie-lien-tel { font-weight: 600; color: var(--bleu-nuit); min-height: 32px; display: inline-flex; align-items: center; }
 /* Missions : une fiche par mission, une jauge pour les actions collectives */
 .mairie-mission { display: flex; flex-direction: column; gap: 4px; padding: 12px 0; border-top: 1px solid var(--bordure); }
 .mairie-formulaire-mission { display: flex; flex-direction: column; gap: 10px; background: var(--bleu-voile); border-radius: var(--rayon); padding: 16px; }
@@ -506,7 +509,7 @@ a.mairie-bouton { display: inline-flex; align-items: center; justify-content: ce
   line-height: 1.35;
   padding: 8px 12px;
   border-radius: 10px;
-  box-shadow: 0 6px 20px rgba(18, 56, 74, 0.25);
+  box-shadow: 0 6px 20px rgba(10, 12, 14, 0.18);
   pointer-events: none;
 }
 .mairie-bulle::before {

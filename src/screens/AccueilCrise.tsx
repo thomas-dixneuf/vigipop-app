@@ -65,7 +65,7 @@ export default function AccueilCrise() {
           </div>
           {alerte?.consigne && (
             <div style={{ background: 'var(--bleu-clair)', color: 'var(--bleu-nuit)', borderRadius: 18, padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 2 }}>
-              <span style={{ fontSize: 13, fontWeight: 700 }}>Consigne</span>
+              <span style={{ fontSize: 13, fontWeight: 600 }}>Consigne</span>
               <span style={{ fontSize: 15.5, lineHeight: 1.45, fontWeight: 600 }}>{alerte.consigne}</span>
             </div>
           )}

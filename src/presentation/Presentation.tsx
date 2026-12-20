@@ -35,7 +35,7 @@ export default function Presentation({ commune }: { commune: string }) {
     window.setTimeout(() => window.dispatchEvent(new Event('resize')), 50)
   }
 
-  const libelle: CSSProperties = { fontSize: 13, fontWeight: 700, color: 'var(--bleu-clair)' }
+  const libelle: CSSProperties = { fontSize: 13, fontWeight: 600, color: 'var(--bleu-clair)' }
   const visible = (v: Vue) => large || vue === v
 
   return (
@@ -63,7 +63,7 @@ export default function Presentation({ commune }: { commune: string }) {
                   background: vue === v ? 'var(--blanc)' : 'transparent',
                   color: vue === v ? 'var(--bleu-nuit)' : 'var(--bleu-clair)',
                   fontSize: 14,
-                  fontWeight: 700,
+                  fontWeight: 600,
                 }}
               >
                 {v === 'habitant' ? 'Habitant' : 'Mairie'}
@@ -74,7 +74,7 @@ export default function Presentation({ commune }: { commune: string }) {
         <button
           type="button"
           onClick={() => window.confirm('Remettre la présentation à zéro (crise, demandes, compte) ?') && reinitialiserPresentation()}
-          style={{ minHeight: 44, padding: '0 14px', borderRadius: 22, border: '1px solid rgba(178,216,222,.5)', background: 'transparent', color: 'var(--bleu-clair)', fontSize: 13, fontWeight: 700 }}
+          style={{ minHeight: 44, padding: '0 14px', borderRadius: 22, border: '1px solid rgba(178,216,222,.5)', background: 'transparent', color: 'var(--bleu-clair)', fontSize: 13, fontWeight: 600 }}
         >
           Réinitialiser
         </button>

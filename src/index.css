@@ -11,8 +11,6 @@
   /* Teintes du bleu clair pour les aplats : blocs, en-têtes, anneaux */
   --bleu-doux: #d5eef3;
   --bleu-voile: #eaf6f9;
-  /* Cyan du point du « i » : seulement pour le focus clavier */
-  --cyan: #86ddff;
   --fond: #ffffff;
   --bordure: #dbe8ed;
   --filet: #e9f1f4;
@@ -27,8 +25,8 @@
 
   --police: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --police-titre: 'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif;
-  --rayon: 18px;
-  --ombre: 0 1px 2px rgba(14, 58, 82, 0.05), 0 14px 30px -16px rgba(14, 58, 82, 0.22);
+  --rayon: 16px;
+  --ombre: 0 1px 2px rgba(10, 12, 14, 0.04), 0 8px 24px -12px rgba(10, 12, 14, 0.14); /* ombre neutre, petite (pas d'ombre teintée) */
   font-family: var(--police);
   color: var(--texte);
   background: var(--bleu-voile);
@@ -45,7 +43,7 @@ a { color: var(--bleu); }
 h1, h2, p { margin: 0; }
 /* Titres : Outfit demi-gras, comme le site (police commune au site, à l'app et à l'espace mairie) */
 h1, h2, .titre { font-family: var(--police-titre); font-weight: 600; color: var(--noir); letter-spacing: -0.025em; line-height: 1.05; }
-.surtitre { font-size: 13px; font-weight: 700; color: var(--bleu); }
+.surtitre { font-size: 13px; font-weight: 600; color: var(--bleu); }
 
 /* Cadre « téléphone » : plein écran sur mobile, centré sur ordinateur */
 .ecran {
@@ -70,7 +68,7 @@ h1, h2, .titre { font-family: var(--police-titre); font-weight: 600; color: var(
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
   padding: 4px 16px 28px;
 }
 
@@ -80,7 +78,7 @@ h1, h2, .titre { font-family: var(--police-titre); font-weight: 600; color: var(
   font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--noir);
-  margin: 10px 4px 0;
+  margin: 12px 4px 0;
 }
 .texte-doux { font-size: 13px; color: var(--texte-doux); }
 
@@ -92,7 +90,7 @@ h1, h2, .titre { font-family: var(--police-titre); font-weight: 600; color: var(
 }
 
 /* Bloc : un aplat de couleur, grand rayon, sans bordure */
-.bloc { position: relative; overflow: hidden; border-radius: 22px; padding: 18px; text-decoration: none; color: var(--bleu-nuit); display: flex; flex-direction: column; gap: 6px; }
+.bloc { position: relative; overflow: hidden; border-radius: 20px; padding: 20px; text-decoration: none; color: var(--bleu-nuit); display: flex; flex-direction: column; gap: 6px; }
 .bloc > :not(.anneaux) { position: relative; }
 /* Aplat de marque en Bleu vigiPop */
 .bloc--nuit { background: var(--bleu); color: var(--blanc); }
@@ -105,8 +103,8 @@ h1, h2, .titre { font-family: var(--police-titre); font-weight: 600; color: var(
 /* Liste groupée : une seule surface, des filets entre les lignes */
 .liste { background: var(--blanc); border-radius: var(--rayon); display: flex; flex-direction: column; overflow: hidden; box-shadow: var(--ombre); }
 .liste > * + * { border-top: 1px solid var(--filet); }
-.ligne { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; min-height: 58px; text-decoration: none; color: var(--texte); }
-.ligne strong { font-weight: 700; color: var(--bleu-nuit); }
+.ligne { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px; min-height: 56px; text-decoration: none; color: var(--texte); }
+.ligne strong { font-weight: 600; color: var(--bleu-nuit); }
 .ligne .chevron { color: var(--bleu); flex-shrink: 0; }
 
 .bouton {
@@ -114,13 +112,13 @@ h1, h2, .titre { font-family: var(--police-titre); font-weight: 600; color: var(
   border-radius: 14px;
   border: none;
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 600;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
   text-decoration: none;
-  padding: 0 18px;
+  padding: 0 20px;
 }
 .bouton--principal { background: var(--bleu); color: var(--blanc); }
 .bouton--clair { background: var(--bleu-doux); color: var(--bleu-nuit); }
@@ -130,10 +128,10 @@ h1, h2, .titre { font-family: var(--police-titre); font-weight: 600; color: var(
 
 .puce {
   min-height: 48px;
-  border-radius: 999px;
-  font-size: 14.5px;
-  font-weight: 600;
-  padding: 0 18px;
+  border-radius: 12px; /* contrôle : même famille d'arrondis que les boutons (14 px), pas une pilule */
+  font-size: 15px;
+  font-weight: 500;
+  padding: 0 16px;
   text-align: left;
   background: var(--blanc);
   border: 1.5px solid var(--bordure);
@@ -141,13 +139,14 @@ h1, h2, .titre { font-family: var(--police-titre); font-weight: 600; color: var(
 }
 .puce[aria-pressed='true'] { background: var(--bleu); border-color: var(--bleu); color: var(--blanc); }
 
-:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--bleu); outline-offset: 2px; }
+.ecran--marque :focus-visible, .bandeau-marque :focus-visible, .bloc--nuit :focus-visible { outline-color: var(--blanc); }
 
 /* Vue de démonstration côte à côte : l'app tient dans le cadre du téléphone */
 .cadre-telephone .ecran { min-height: 100%; }
 
 /* Carte : mes trajets (hébergement, mission, personne aidée), au-dessus des lieux de la mairie */
-.puce--trajet { display: inline-flex; align-items: center; gap: 6px; border-color: var(--bleu-nuit); color: var(--bleu-nuit); font-weight: 700; }
+.puce--trajet { display: inline-flex; align-items: center; gap: 6px; border-color: var(--bleu-nuit); color: var(--bleu-nuit); font-weight: 600; }
 .puce--trajet[aria-pressed='true'] { background: var(--bleu-nuit); border-color: var(--bleu-nuit); color: var(--blanc); }
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -165,29 +164,30 @@ h1, h2, .titre { font-family: var(--police-titre); font-weight: 600; color: var(
 }
 
 /* Repère « Crise en cours » dans l'en-tête : rouge danger, comme le 112 (l'orange reste aux gestes) */
-.pastille-crise { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 14px 0 10px; border-radius: 999px; background: var(--danger); color: var(--blanc); font-size: 14px; font-weight: 700; box-shadow: 0 6px 16px -8px rgba(180, 35, 24, 0.7); }
+.pastille-crise { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 12px 0 8px; border-radius: 999px; background: var(--danger); color: var(--blanc); font-size: 14px; font-weight: 600; }
 
 /* ===== Mouvement : les motifs vivent, sans jamais gêner (désactivé si l'utilisateur limite les animations) ===== */
 @media (prefers-reduced-motion: no-preference) {
-  .bouton, .puce, .bloc, .ligne { transition: transform 0.12s ease, background-color 0.2s ease, box-shadow 0.2s ease; }
+  .bouton, .puce, .bloc, .ligne { transition: transform 0.12s cubic-bezier(0.2, 0.7, 0.2, 1), background-color 0.2s cubic-bezier(0.2, 0.7, 0.2, 1), border-color 0.2s cubic-bezier(0.2, 0.7, 0.2, 1); }
   .bouton:active, .puce:active, a.bloc:active { transform: scale(0.97); }
   @media (hover: hover) {
-    a.bloc:hover, .ligne:hover { transform: translateY(-2px); }
+    /* Survol : un pas de surface, rien ne bouge */
+    .ligne:hover { background-color: var(--bleu-voile); }
     .bouton:hover { filter: brightness(1.06); }
   }
 
 
   /* Entrée : les blocs arrivent l'un après l'autre à l'ouverture de l'écran (une seule fois) */
-  .apparait { animation: apparait 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .apparait { animation: apparait 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
   .apparait:nth-child(2) { animation-delay: 0.06s; }
   .apparait:nth-child(3) { animation-delay: 0.12s; }
   .apparait:nth-child(4) { animation-delay: 0.18s; }
   .apparait:nth-child(5) { animation-delay: 0.24s; }
   .apparait:nth-child(n + 6) { animation-delay: 0.3s; }
 
-  /* Ouverture de l'app (écran de lancement) : le logo rebondit pendant que le rideau bleu se resserre,
+  /* Ouverture de l'app (écran de lancement) : le logo apparaît sans rebond,
      puis le reste de l'écran arrive, une fois ; ensuite plus rien ne bouge */
-  .logo-entree { animation: logo-entree 1s cubic-bezier(0.3, 0.7, 0.2, 1) 0.2s both; }
+  .logo-entree { animation: logo-entree 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s both; }
   .ecran--marque > :not(.anneaux):not(.logo-entree) { animation: apparait 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: 1s; }
   .ecran--marque > :not(.anneaux):not(.logo-entree) ~ :not(.anneaux) { animation-delay: 1.08s; }
   .ecran--marque > :not(.anneaux):not(.logo-entree) ~ :not(.anneaux) ~ :not(.anneaux) { animation-delay: 1.16s; }
@@ -197,6 +197,6 @@ h1, h2, .titre { font-family: var(--police-titre); font-weight: 600; color: var(
   .pulsation circle + circle { transform-box: fill-box; transform-origin: center; animation: pulsation 2.4s ease-out infinite; }
   .pulsation circle + circle + circle { animation-delay: 0.6s; }
 }
-@keyframes logo-entree { 0% { transform: scale(0.55) rotate(-10deg); } 55% { transform: scale(1.1) rotate(3deg); } 80% { transform: scale(0.97) rotate(-1deg); } 100% { transform: scale(1) rotate(0); } }
-@keyframes apparait { from { opacity: 0; transform: translateY(14px); } }
+@keyframes logo-entree { from { opacity: 0; transform: scale(0.92); } }
+@keyframes apparait { from { opacity: 0; transform: translateY(8px); } }
 @keyframes pulsation { 0% { transform: scale(0.6); opacity: 0.8; } 100% { transform: scale(1.25); opacity: 0; } }
