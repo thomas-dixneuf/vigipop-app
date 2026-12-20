@@ -4,7 +4,7 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
-  // VITE_VUE=mairie : application « Vigipop Mairie » à installer sur l'ordinateur de la cellule de crise
+  // VITE_VUE=mairie : application « vigiPop Mairie » à installer sur l'ordinateur de la cellule de crise
   // (publiée dans le sous-dossier mairie/, avec son propre manifeste et son propre service worker)
   const env = loadEnv(mode, process.cwd(), 'VITE_')
   const mairie = env.VITE_VUE === 'mairie'
@@ -24,7 +24,7 @@ export default defineConfig(({ mode }) => {
         // Titre de la fenêtre de l'application installée
         name: 'titre-mairie',
         transformIndexHtml: (html: string) =>
-          mairie ? html.replace(/<title>[^<]*<\/title>/, `<title>Vigipop Mairie${demo}</title>`) : html,
+          mairie ? html.replace(/<title>[^<]*<\/title>/, `<title>vigiPop Mairie${demo}</title>`) : html,
       },
       VitePWA({
         disable: natif,
@@ -54,8 +54,8 @@ export default defineConfig(({ mode }) => {
           ...(mairie
             ? {
                 id: './#/mairie',
-                name: `Vigipop Mairie${demo}`,
-                short_name: `Vigipop Mairie${demo}`,
+                name: `vigiPop Mairie${demo}`,
+                short_name: `vigiPop Mairie${demo}`,
                 description: 'Espace de la cellule de crise communale : demandes, carte, volontaires, alertes.',
                 start_url: './#/mairie',
                 orientation: 'any' as const,
@@ -63,8 +63,8 @@ export default defineConfig(({ mode }) => {
             : {
                 // Identité stable de l'app installée (Windows, Microsoft Store) : ne plus la changer
                 id: './',
-                name: 'Vigipop',
-                short_name: 'Vigipop',
+                name: 'vigiPop',
+                short_name: 'vigiPop',
                 categories: ['utilities', 'news'],
                 description: "Signaler sa situation, trouver de l'aide, aider ses voisins.",
                 start_url: './',

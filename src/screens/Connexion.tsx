@@ -14,7 +14,7 @@ export default function Connexion() {
   const { dernierUtilisateur: compte } = useAppState()
   const [email, setEmail] = useState(compte?.email ?? '')
   const [telephone, setTelephone] = useState(compte?.telephone ?? '')
-  // Commune choisie dans la liste officielle : l'app affiche ensuite ses services, si elle utilise Vigipop
+  // Commune choisie dans la liste officielle : l'app affiche ensuite ses services, si elle utilise vigiPop
   const [pays, setPays] = useState(compte?.pays ?? 'FR')
   const [commune, setCommune] = useState<string | null>(compte?.commune || null)
   const [envoi, setEnvoi] = useState(false)

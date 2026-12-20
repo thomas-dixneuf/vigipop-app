@@ -2,9 +2,9 @@ import { Capacitor } from '@capacitor/core'
 import { serveurLocal } from '../services/serveur.ts'
 import { estInstallee, installerApp, useInstallationPossible } from '../outils/installation.ts'
 
-// Version dédiée de l'espace mairie (dossier mairie/ ou demo-mairie/), avec son propre manifeste « Vigipop Mairie »
+// Version dédiée de l'espace mairie (dossier mairie/ ou demo-mairie/), avec son propre manifeste « vigiPop Mairie »
 const versionDediee = import.meta.env.VITE_VUE === 'mairie'
-// Depuis l'app habitant (#/mairie) : on renvoie vers la version dédiée, seule installable comme « Vigipop Mairie ».
+// Depuis l'app habitant (#/mairie) : on renvoie vers la version dédiée, seule installable comme « vigiPop Mairie ».
 // Pas dans les applications Android/iOS, ni dans les maquettes de démonstration (pas de dossier mairie/ à côté).
 const lienVersionDediee = !versionDediee && !serveurLocal && typeof window !== 'undefined' && !Capacitor.isNativePlatform()
 
@@ -34,7 +34,7 @@ export default function BoutonInstaller({ aide = false }: { aide?: boolean }) {
   return (
     <p style={{ fontSize: 13, lineHeight: 1.5, color: 'var(--texte-doux)', margin: 0 }}>
       Pour l'installer : dans Chrome ou Edge, cliquez sur l'icône d'installation à droite de la barre d'adresse (ou menu ⋮ →
-      « Installer Vigipop Mairie »). Sur iPad ou Mac avec Safari : Partager → « Sur l'écran d'accueil » ou « Ajouter au Dock ».
+      « Installer vigiPop Mairie »). Sur iPad ou Mac avec Safari : Partager → « Sur l'écran d'accueil » ou « Ajouter au Dock ».
     </p>
   )
 }

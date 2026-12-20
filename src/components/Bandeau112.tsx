@@ -1,6 +1,6 @@
 import Icone from './Icone.tsx'
 
-// Le 112 reste visible sur tout le parcours sinistré : Vigipop complète les secours
+// Le 112 reste visible sur tout le parcours sinistré : vigiPop complète les secours
 export default function Bandeau112({ texte }: { texte?: string }) {
   return (
     <a
@@ -10,7 +10,7 @@ export default function Bandeau112({ texte }: { texte?: string }) {
       <Icone nom="telephone" couleur="var(--danger)" epaisseur={1.8} />
       <span>
         <strong style={{ color: 'var(--texte)', fontWeight: 600 }}>Danger immédiat ? Appelez le <span style={{ color: 'var(--danger)', fontWeight: 700 }}>112</span>.</strong>{' '}
-        {texte ?? 'Vigipop ne remplace pas les secours.'}
+        {texte ?? 'vigiPop ne remplace pas les secours.'}
       </span>
     </a>
   )

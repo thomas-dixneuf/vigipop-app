@@ -13,7 +13,7 @@ type Props = {
 }
 
 // Pays puis commune. En France, la commune est choisie dans la liste officielle (ChampAdresse) ;
-// dans un autre pays, Vigipop n'a pas encore de communes : la commune est tapée librement.
+// dans un autre pays, vigiPop n'a pas encore de communes : la commune est tapée librement.
 export default function ChampPaysCommune({ pays, onPays, onCommune, valeurInitiale = '', verifieeInitialement = false }: Props) {
   // La valeur de départ ne vaut que pour le pays de départ
   const [paysInitial] = useState(pays)
@@ -70,8 +70,8 @@ export default function ChampPaysCommune({ pays, onPays, onCommune, valeurInitia
             />
           </label>
           <span className="texte-doux" style={{ marginTop: -6 }}>
-            Vigipop est pour l'instant utilisé par des communes françaises. Avec la localisation, l'app vous montre les services
-            d'une ville Vigipop quand vous y êtes.
+            vigiPop est pour l'instant utilisé par des communes françaises. Avec la localisation, l'app vous montre les services
+            d'une ville vigiPop quand vous y êtes.
           </span>
         </>
       )}

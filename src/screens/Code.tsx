@@ -33,7 +33,7 @@ export default function Code() {
       return
     }
     connecter(utilisateur, nouveauCompte)
-    // Nouveau compte en veille : on explique d'abord pourquoi Vigipop compte, puis visite guidée.
+    // Nouveau compte en veille : on explique d'abord pourquoi vigiPop compte, puis visite guidée.
     // En crise, la personne vient pour aider : on l'y emmène directement.
     const suite = suiteDemandee ?? (!nouveauCompte || visiteFaite ? '/accueil' : mode === 'crise' ? '/aider' : '/pourquoi/1')
     navigate(suite, { replace: true })

@@ -86,7 +86,7 @@ export default function MairieApp() {
     return (
       <Cadre>
         <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--bleu-nuit)' }}>Accès réservé aux coordinateurs</h1>
-        <p style={{ lineHeight: 1.5 }}>Ce compte n'est rattaché à aucune commune. Demandez à l'équipe Vigipop de l'ajouter.</p>
+        <p style={{ lineHeight: 1.5 }}>Ce compte n'est rattaché à aucune commune. Demandez à l'équipe vigiPop de l'ajouter.</p>
         <button
           type="button"
           className="mairie-bouton"
@@ -198,7 +198,7 @@ function ConnexionMairie() {
 }
 
 // Mot de passe oublié : un code à 6 chiffres par e-mail (comme pour les habitants), puis la double authentification,
-// puis un nouveau mot de passe. Aucune intervention de l'équipe Vigipop, même la nuit.
+// puis un nouveau mot de passe. Aucune intervention de l'équipe vigiPop, même la nuit.
 function MotDePasseOublie({ onRetour }: { onRetour: () => void }) {
   const [email, setEmail] = useState('')
   const [code, setCode] = useState('')

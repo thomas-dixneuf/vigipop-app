@@ -1,4 +1,4 @@
-// Motif de la marque : les anneaux du point du « i » de Vigipop, une alerte qui se propage.
+// Motif de la marque : les anneaux du point du « i » de vigiPop, une alerte qui se propage.
 // Grands anneaux pleins ton sur ton, fixes. Ils n'animent qu'à l'ouverture de l'app (rideau, puis anneaux qui jaillissent).
 // Décoratif seulement (aria-hidden). Jamais derrière un paragraphe, jamais en mode crise.
 

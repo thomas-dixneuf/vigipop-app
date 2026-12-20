@@ -56,7 +56,7 @@ export const zonesRisqueDemo: ZoneRisqueServeur[] = [
   },
 ]
 
-// Géolocalisation (mode démo) : une seconde commune Vigipop fictive, pour montrer ce qui change
+// Géolocalisation (mode démo) : une seconde commune vigiPop fictive, pour montrer ce qui change
 // quand on visite une autre ville. Rayon en km autour du centre.
 export const rayonCommuneDemo = 6
 
@@ -83,11 +83,11 @@ export const communesDemo: CommuneDemo[] = [
   },
 ]
 
-// Étapes du bouton « Simuler un déplacement » : chez soi, ville voisine abonnée, zone sans Vigipop
+// Étapes du bouton « Simuler un déplacement » : chez soi, ville voisine abonnée, zone sans vigiPop
 export const positionsDemo: { libelle: string; position: [number, number] }[] = [
   { libelle: 'chez moi', position: centreCommune },
   { libelle: '[VILLE VOISINE]', position: communesDemo[0].centre },
-  { libelle: 'une ville sans Vigipop', position: [46.58, 0.34] },
+  { libelle: 'une ville sans vigiPop', position: [46.58, 0.34] },
 ]
 
 // Hébergement solidaire chez l'habitant : un nombre, jamais d'adresse privée

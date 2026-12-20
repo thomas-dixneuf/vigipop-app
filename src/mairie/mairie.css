@@ -154,11 +154,10 @@ textarea.mairie-champ { resize: vertical; min-height: 72px; }
   overflow-y: auto;
 }
 .mairie-nav-groupe {
-  font-size: 12px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--bleu-nuit);
+  /* Surtitre comme dans l'app et sur le site : pas de capitales */
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--bleu);
   padding: 14px 10px 4px;
 }
 .mairie-nav-lien {
@@ -272,7 +271,8 @@ textarea.mairie-champ { resize: vertical; min-height: 72px; }
   text-align: left;
 }
 .mairie-etape strong { font-size: 24px; }
-.mairie-etape[aria-pressed='true'] { background: var(--bleu-nuit); border-color: var(--bleu-nuit); color: var(--blanc); }
+/* Choix en cours : Bleu vigiPop, comme les puces choisies de l'app (le noir reste au menu) */
+.mairie-etape[aria-pressed='true'] { background: var(--bleu); border-color: var(--bleu); color: var(--blanc); }
 .mairie-consigne-etape { font-size: 14px; line-height: 1.5; background: var(--bleu-voile); border-radius: 10px; padding: 10px 12px; }
 @media (max-width: 900px) { .mairie-description-page { padding: 0 16px; } }
 .mairie-nav-bloc { display: flex; flex-direction: column; gap: 4px; }
@@ -320,12 +320,12 @@ textarea.mairie-champ { resize: vertical; min-height: 72px; }
 @media (max-width: 900px) { .mairie-nav-sous { display: none; } .mairie-nav-lien { min-height: 44px; } }
 
 /* Onglets de la page Demandes et aidants */
-a.mairie-etape[aria-current='page'] { background: var(--bleu-nuit); border-color: var(--bleu-nuit); color: var(--blanc); }
+a.mairie-etape[aria-current='page'] { background: var(--bleu); border-color: var(--bleu); color: var(--blanc); }
 @media (max-width: 700px) { nav.mairie-etapes { grid-template-columns: minmax(0, 1fr) !important; } }
 
 /* Qui peut aider : volontaires, bénévoles et entreprises dans une seule liste */
 .mairie-qui-aide { display: flex; flex-direction: column; gap: 12px; }
-.mairie-qui-aide-source { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--bleu-nuit); }
+.mairie-qui-aide-source { font-size: 13px; font-weight: 700; color: var(--bleu); }
 .mairie-sorte { display: inline-block; font-size: 13px; font-weight: 800; padding: 1px 8px; border-radius: 999px; margin-right: 2px; vertical-align: 1px; border: 1px solid var(--bleu-nuit); }
 .mairie-sorte--volontaire { background: var(--bleu-voile); color: var(--bleu-nuit); }
 .mairie-sorte--benevole { background: var(--bleu-nuit); color: var(--blanc); }
@@ -369,12 +369,13 @@ a.mairie-etape[aria-current='page'] { background: var(--bleu-nuit); border-color
 
 /* Types d'aide demandée : une couleur par type, la même dans les filtres et sur chaque demande (contrastes AA) */
 .mairie-types { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.mairie-types-titre { width: 100%; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--bleu-nuit); }
+.mairie-types-titre { width: 100%; font-size: 13px; font-weight: 700; color: var(--bleu); }
 .mairie-types-demande { display: flex; flex-wrap: wrap; gap: 6px; }
 .mairie-type, .mairie-type-filtre { --fond: var(--bleu-voile); --texte: var(--bleu-nuit); background: var(--fond); color: var(--texte); border: 1.5px solid var(--texte); border-radius: 999px; font-weight: 800; }
 .mairie-type { font-size: 14px; padding: 3px 10px; }
 .mairie-type-filtre { font: inherit; font-size: 14px; font-weight: 700; padding: 8px 12px; min-height: 44px; cursor: pointer; }
 .mairie-type-filtre[aria-pressed='true'] { background: var(--texte); color: var(--blanc); }
+.mairie-type-filtre:not(.mairie-type--secours)[aria-pressed='true'] { background: var(--bleu); border-color: var(--bleu); }
 .mairie-type-filtre:disabled { opacity: 0.45; cursor: default; }
 .mairie-type--secours { --fond: var(--urgence-pale); --texte: var(--urgence-fonce); }
 /* Les autres types : les bleus de la charte (04/12). L'orange reste un signal d'urgence, pas une décoration. */
@@ -462,7 +463,7 @@ a.mairie-bouton { display: inline-flex; align-items: center; justify-content: ce
 @media (prefers-reduced-motion: reduce) { .mairie-bandeau-crise .point { animation: none; } }
 .mairie-etiquette--crise { background: var(--danger); color: var(--blanc); }
 /* Bloc fort en aplat Bleu profond (comme « Se préparer » dans l'app habitant) : ce qu'il faut faire maintenant */
-/* « À faire maintenant » : panneau clair et lisible, repéré par un filet Bleu Vigipop (pas d'aplat sombre, demande de Thomas 19/12) */
+/* « À faire maintenant » : panneau clair et lisible, repéré par un filet Bleu vigiPop (pas d'aplat sombre, demande de Thomas 19/12) */
 .mairie-panneau--fort { background: var(--blanc); border: 2px solid var(--bleu); border-left-width: 8px; border-radius: var(--rayon); }
 .mairie-panneau--fort h2 { font-size: 24px; }
 .mairie-panneau, .mairie-compteur { border-radius: var(--rayon); }

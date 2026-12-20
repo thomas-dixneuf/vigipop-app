@@ -37,11 +37,11 @@ export default function AccueilVeille() {
           <section data-visite="alerte" role="status" className="bloc bloc--blanc apparait" style={{ gap: 4, marginTop: 6 }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 15, fontWeight: 600, color: 'var(--bleu-nuit)' }}>
               <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: 4, background: 'var(--bleu-clair)' }} />
-              {communeNonPartenaire} n'utilise pas encore Vigipop
+              {communeNonPartenaire} n'utilise pas encore vigiPop
             </span>
             <span className="texte-doux" style={{ lineHeight: 1.5, paddingLeft: 16 }}>
               Vous pouvez déjà préparer votre foyer et dire ce que vous pourriez offrir. Les lieux d'accueil s'afficheront ici dès que votre mairie
-              rejoindra Vigipop.
+              rejoindra vigiPop.
             </span>
           </section>
         ) : (
@@ -187,7 +187,7 @@ export default function AccueilVeille() {
         >
           <Icone nom="telephone" couleur="var(--danger)" epaisseur={1.8} />
           <span>
-            {communeNonPartenaire ? 'Vigipop ne couvre pas encore votre commune.' : `Pas de crise en cours ${communeVisitee ? 'ici' : 'sur votre commune'}.`} En cas d'urgence, appelez le{' '}
+            {communeNonPartenaire ? 'vigiPop ne couvre pas encore votre commune.' : `Pas de crise en cours ${communeVisitee ? 'ici' : 'sur votre commune'}.`} En cas d'urgence, appelez le{' '}
             <strong style={{ color: 'var(--danger)', fontWeight: 700 }}>112</strong>.
           </span>
         </a>

@@ -1,6 +1,6 @@
-/* Charte Vigipop : beaucoup de blanc, les bleus du logo en aplats, accents réservés à l'urgence */
+/* Charte vigiPop : beaucoup de blanc, les bleus du logo en aplats, accents réservés à l'urgence */
 :root {
-  /* Couleurs de la marque (19/12/2026, choix de Thomas) : le Bleu Vigipop domine (aplats, en-têtes, boutons principaux),
+  /* Couleurs de la marque (19/12/2026, choix de Thomas) : le Bleu vigiPop domine (aplats, en-têtes, boutons principaux),
      Bleu clair en accent, beaucoup de blanc. Le noir, en touche : titres et onglet actif, jamais en aplat. */
   --bleu: #1b5b78;
   --bleu-clair: #b0dde6;
@@ -57,7 +57,7 @@ h1, h2, .titre { font-family: var(--police-titre); font-weight: 600; color: var(
   background: var(--fond);
 }
 .ecran--sombre { color: var(--blanc); background: var(--bleu-nuit); }
-/* Écran de marque (lancement) : plein Bleu Vigipop, anneaux du logo en blanc léger, textes blancs */
+/* Écran de marque (lancement) : plein Bleu vigiPop, anneaux du logo en blanc léger, textes blancs */
 .ecran--marque { position: relative; overflow: hidden; background: var(--bleu); color: var(--blanc); }
 .ecran--marque .titre { color: var(--blanc); }
 .ecran--marque .bouton--principal { background: var(--blanc); color: var(--bleu-nuit); }
@@ -94,7 +94,7 @@ h1, h2, .titre { font-family: var(--police-titre); font-weight: 600; color: var(
 /* Bloc : un aplat de couleur, grand rayon, sans bordure */
 .bloc { position: relative; overflow: hidden; border-radius: 22px; padding: 18px; text-decoration: none; color: var(--bleu-nuit); display: flex; flex-direction: column; gap: 6px; }
 .bloc > :not(.anneaux) { position: relative; }
-/* Aplat de marque en Bleu Vigipop */
+/* Aplat de marque en Bleu vigiPop */
 .bloc--nuit { background: var(--bleu); color: var(--blanc); }
 .bloc--doux { background: var(--bleu-doux); }
 .bloc--voile { background: var(--bleu-voile); }
@@ -152,13 +152,13 @@ h1, h2, .titre { font-family: var(--police-titre); font-weight: 600; color: var(
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* En-tête de marque (veille) : aplat Bleu Vigipop et anneaux, puis le contenu remonte sur le bandeau */
+/* En-tête de marque (veille) : aplat Bleu vigiPop et anneaux, puis le contenu remonte sur le bandeau */
 .bandeau-marque { position: relative; overflow: hidden; background: var(--bleu); color: var(--blanc); padding-bottom: 40px; }
 .bandeau-marque > header .titre { color: var(--blanc); }
 .bandeau-marque > header .texte-doux { color: var(--bleu-clair); }
 .bandeau-marque > :not(.anneaux) { position: relative; }
 .bandeau-marque + .contenu { margin-top: -26px; position: relative; }
-/* En crise (pas d'anneaux) : même aplat Bleu Vigipop, légèrement assombri vers le bas */
+/* En crise (pas d'anneaux) : même aplat Bleu vigiPop, légèrement assombri vers le bas */
 .bandeau-marque--degrade {
   background: linear-gradient(180deg, var(--bleu) 0%, var(--bleu-fonce) 100%);
   padding-bottom: 56px;

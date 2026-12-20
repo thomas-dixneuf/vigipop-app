@@ -335,7 +335,7 @@ export default function TableauDeBord({ coordinateur }: { coordinateur: Coordina
   const nouvelles = donnees?.demandes.filter((d) => d.statut === 'transmise') ?? []
   const cleNouvelles = nouvelles.map((d) => d.id).join(',')
   useEffect(() => {
-    const titre = 'Vigipop · Espace mairie'
+    const titre = 'vigiPop · Espace mairie'
     document.title = nouvelles.length > 0 ? `(${nouvelles.length}) Nouvelle${nouvelles.length > 1 ? 's' : ''} demande${nouvelles.length > 1 ? 's' : ''} · ${titre}` : titre
     const ids = cleNouvelles ? cleNouvelles.split(',') : []
     if (dejaVues.current && son && ids.some((id) => !dejaVues.current!.has(id))) sonnerie()
@@ -503,10 +503,10 @@ export default function TableauDeBord({ coordinateur }: { coordinateur: Coordina
                 </div>
                 <div className="mairie-colonne">
                   <PanneauPosition position={donnees.position ?? null} communeId={commune} communeNom={coordinateur.communeNom} onEnregistre={() => void charger()} />
-                  {/* Réglage technique des notifications : pour l'équipe Vigipop, pas pour l'agent de mairie */}
+                  {/* Réglage technique des notifications : pour l'équipe vigiPop, pas pour l'agent de mairie */}
                   <details className="mairie-panneau">
                     <summary style={{ cursor: 'pointer', fontWeight: 700, minHeight: 44, display: 'flex', alignItems: 'center' }}>
-                      Réglage technique (équipe Vigipop seulement)
+                      Réglage technique (équipe vigiPop seulement)
                     </summary>
                     <PanneauPush />
                   </details>
@@ -1511,7 +1511,7 @@ function CarteMairie({ lieux, demandes, zones, zonesRisque, risques, communeId, 
       const c = coordonneesDemande(d)
       if (!c) return []
       const urgent = d.situation === 'blesse' || d.situation === 'evac' || d.personne_vulnerable
-      return [{ id: `demande-${d.id}`, ...c, couleur: urgent ? '#c2410c' : '#e9a23b', titre: `${d.reference} · ${libelleStatut[d.statut]}` }]
+      return [{ id: `demande-${d.id}`, ...c, couleur: urgent ? '#d9480f' : '#f29b6f', titre: `${d.reference} · ${libelleStatut[d.statut]}` }]
     }),
   ]
   const sansPosition = ouvertes.filter((d) => !coordonneesDemande(d)).length
@@ -1529,19 +1529,19 @@ function CarteMairie({ lieux, demandes, zones, zonesRisque, risques, communeId, 
         zones={zones}
         zonesRisque={zonesRisque}
         trace={trace?.points}
-        couleurTrace={trace?.type === 'risque' ? '#0e3a52' : undefined}
+        couleurTrace={trace?.type === 'risque' ? '#12384a' : undefined}
         onClicCarte={trace ? ajouterPoint : undefined}
         centre={centre}
         hauteur={380}
       />
       <div className="texte-doux" style={{ display: 'flex', gap: 14, flexWrap: 'wrap', fontSize: 13 }}>
-        {mode === 'crise' && <Legende couleur="#c2410c" texte="Demande prioritaire" />}
-        {mode === 'crise' && <Legende couleur="#e9a23b" texte="Autre demande" />}
+        {mode === 'crise' && <Legende couleur="#d9480f" texte="Demande prioritaire" />}
+        {mode === 'crise' && <Legende couleur="#f29b6f" texte="Autre demande" />}
         <Legende couleur={couleurLieu.accueil} texte="Accueil" />
         <Legende couleur={couleurLieu.soins} texte="Secours" />
         <Legende couleur={couleurLieu.eau} texte="Eau" />
-        {mode === 'crise' && <Legende couleur="#d92d20" texte="Zone touchée (à éviter)" />}
-        <Legende couleur="#86ddff" texte="Zone exposée à un risque" />
+        {mode === 'crise' && <Legende couleur="rgba(217,45,32,.45)" bord="2px solid #b42318" texte="Zone touchée (à éviter)" />}
+        <Legende couleur="rgba(176,221,230,.5)" bord="2px dashed #12384A" texte="Zone exposée à un risque" />
       </div>
       {trace ? (
         <form onSubmit={enregistrer} style={{ display: 'flex', flexDirection: 'column', gap: 10, borderTop: '1px solid var(--bordure)', paddingTop: 12 }}>
@@ -1673,10 +1673,11 @@ function CarteMairie({ lieux, demandes, zones, zonesRisque, risques, communeId, 
   )
 }
 
-function Legende({ couleur, texte }: { couleur: string; texte: string }) {
+// Pastille ronde pour les repères ; carré bordé (comme sur la carte des habitants) pour les zones
+function Legende({ couleur, texte, bord }: { couleur: string; texte: string; bord?: string }) {
   return (
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-      <span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: 5, background: couleur }} />
+      <span aria-hidden="true" style={bord ? { width: 18, height: 12, borderRadius: 3, background: couleur, border: bord } : { width: 10, height: 10, borderRadius: 5, background: couleur }} />
       {texte}
     </span>
   )
@@ -2142,7 +2143,7 @@ function PageRenforts({
   )
 }
 
-// Réseau d'entraide : tous ceux qui peuvent aider, en trois onglets. Les habitants volontaires d'abord (le cœur de Vigipop),
+// Réseau d'entraide : tous ceux qui peuvent aider, en trois onglets. Les habitants volontaires d'abord (le cœur de vigiPop),
 // puis les partenaires de la mairie : bénévoles d'association (Protection civile, réserve communale) et entreprises.
 function OngletsReseau({ onglet, donnees, communeId, centre }: { onglet: string; donnees: Donnees; communeId: string; centre: [number, number] }) {
   const enCrise = !!donnees.crise

@@ -1,4 +1,4 @@
-// Chargé par le service worker de la PWA : un clic sur une alerte rouvre Vigipop sur le bon écran
+// Chargé par le service worker de la PWA : un clic sur une alerte rouvre vigiPop sur le bon écran
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
   const lien = (event.notification.data && event.notification.data.lien) || '/accueil'
@@ -18,7 +18,7 @@ self.addEventListener('notificationclick', (event) => {
 
 // Alerte envoyée par le serveur (fonction « envoyer-push »), même app fermée
 self.addEventListener('push', (event) => {
-  let message = { titre: 'Vigipop', texte: 'Nouvelle information de la mairie', lien: '/accueil', cle: 'vigipop' }
+  let message = { titre: 'vigiPop', texte: 'Nouvelle information de la mairie', lien: '/accueil', cle: 'vigipop' }
   try {
     message = { ...message, ...event.data.json() }
   } catch {

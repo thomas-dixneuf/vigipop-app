@@ -17,7 +17,7 @@ export default function Lancement() {
   // Symbole au-dessus du nom : le symbole fait la moitié de la largeur du logo
   const tailleLogo = compact ? 96 : 140
   const largeurLogo = tailleLogo * 2
-  // Accès d'urgence : écran sombre, plein et lisible, sans motif ; sinon l'écran de marque, plein Bleu Vigipop
+  // Accès d'urgence : écran sombre, plein et lisible, sans motif ; sinon l'écran de marque, plein Bleu vigiPop
   const sombre = urgenceSansCompte
   const lienClair = {
     color: sombre ? 'var(--bleu-clair)' : 'var(--blanc)',
@@ -95,7 +95,7 @@ export default function Lancement() {
             Voir les secours de la ville où vous êtes ?
           </h2>
           <span style={{ fontSize: 14, lineHeight: 1.55, color: 'var(--texte-doux)' }}>
-            Vigipop vous montre les lieux d'accueil et les alertes de la commune où vous êtes, même en visite. Votre position sert
+            vigiPop vous montre les lieux d'accueil et les alertes de la commune où vous êtes, même en visite. Votre position sert
             seulement à trouver la commune : elle n'est jamais enregistrée.
           </span>
           <button type="button" className="bouton bouton--principal" onClick={() => repondreGeoloc(true)}>

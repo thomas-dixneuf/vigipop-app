@@ -17,7 +17,7 @@ const petitBouton = {
 } as const
 
 // Services de la ville où l'on se trouve : proposition d'activer la localisation, ville visitée,
-// ou zone sans Vigipop. proposer : petit bouton de rappel tant que la localisation est coupée.
+// ou zone sans vigiPop. proposer : petit bouton de rappel tant que la localisation est coupée.
 export default function BandeauVille({ proposer = false }: { proposer?: boolean }) {
   const { geoloc, activerGeoloc, localisation, localiser, communeVisitee, horsCouverture, revenirMaCommune, demande } = useAppState()
 
@@ -28,7 +28,7 @@ export default function BandeauVille({ proposer = false }: { proposer?: boolean 
       <button
         type="button"
         onClick={() => activerGeoloc(true)}
-        aria-label="En visite dans une autre ville ? Activer la localisation pour voir ses services Vigipop"
+        aria-label="En visite dans une autre ville ? Activer la localisation pour voir ses services vigiPop"
         style={{
           alignSelf: 'flex-start',
           display: 'flex',
@@ -50,7 +50,7 @@ export default function BandeauVille({ proposer = false }: { proposer?: boolean 
   }
 
   // Mode démo : on ne se déplace pas pendant une présentation, on simule le trajet
-  // (chez soi → ville voisine équipée → ville sans Vigipop → chez soi)
+  // (chez soi → ville voisine équipée → ville sans vigiPop → chez soi)
   const suivante = positionsDemo[communeVisitee ? 2 : horsCouverture ? 0 : 1]
   const simuler = (!serveur || serveurLocal) && (
     <button
@@ -65,19 +65,19 @@ export default function BandeauVille({ proposer = false }: { proposer?: boolean 
   let texte: ReactNode = null
   if (localisation === 'en-cours') texte = 'Recherche de la ville où vous êtes…'
   else if (localisation === 'refusee')
-    texte = "Localisation refusée sur ce téléphone : Vigipop affiche votre commune. Autorisez-la dans les réglages pour voir les services des villes que vous visitez."
-  else if (localisation === 'indisponible') texte = 'Position introuvable pour le moment : Vigipop affiche votre commune.'
+    texte = "Localisation refusée sur ce téléphone : vigiPop affiche votre commune. Autorisez-la dans les réglages pour voir les services des villes que vous visitez."
+  else if (localisation === 'indisponible') texte = 'Position introuvable pour le moment : vigiPop affiche votre commune.'
   else if (communeVisitee)
     texte = (
       <>
-        <strong style={{ color: 'var(--bleu-nuit)' }}>Vous êtes à {communeVisitee.nom}.</strong> Vigipop affiche ses lieux d'accueil, ses
+        <strong style={{ color: 'var(--bleu-nuit)' }}>Vous êtes à {communeVisitee.nom}.</strong> vigiPop affiche ses lieux d'accueil, ses
         risques et ses alertes.
       </>
     )
   else if (horsCouverture)
     texte = (
       <>
-        <strong style={{ color: 'var(--bleu-nuit)' }}>Cette ville n'utilise pas encore Vigipop.</strong> Dès que vous entrerez dans une
+        <strong style={{ color: 'var(--bleu-nuit)' }}>Cette ville n'utilise pas encore vigiPop.</strong> Dès que vous entrerez dans une
         commune équipée, ses services s'afficheront ici. En cas d'urgence, appelez le <a href="tel:112">112</a>.
       </>
     )

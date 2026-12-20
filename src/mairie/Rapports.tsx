@@ -330,7 +330,7 @@ export function PanneauBilan({ communeId, communeNom }: { communeId: string; com
                   {crise.titre}, {periode}.
                 </p>
                 {contenu}
-                <p>Source : Vigipop, demandes et journal de la cellule de crise. Imprimé le {imprimeLe}.</p>
+                <p>Source : vigiPop, demandes et journal de la cellule de crise. Imprimé le {imprimeLe}.</p>
               </div>,
               document.body,
             )}
