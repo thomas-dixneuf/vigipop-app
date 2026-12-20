@@ -79,8 +79,9 @@ export default function AccueilVeille() {
         <MerciAidant />
 
         {/* Préparation : trois gestes, cochés au fur et à mesure */}
-        <section data-visite="preparation" aria-labelledby="titre-preparation" className="bloc bloc--nuit apparait" style={{ padding: '20px 18px 10px' }}>
-          <Anneaux x="100%" y="0%" rayon={170} nombre={5} couleurs={['rgba(134, 221, 255, 0.10)', 'rgba(134, 221, 255, 0.04)']} />
+        <section data-visite="preparation" aria-labelledby="titre-preparation" className="bloc bloc--nuit apparait" style={{ padding: '20px 20px 12px', background: 'var(--bleu-fonce)' }}>
+          {/* Aplat uni, un ton plus profond que l'en-tête : pas d'anneaux ici, ils restent à l'en-tête (sinon le bloc semble
+              prolonger le même dégradé, remarque de Thomas 20/12) */}
           <h2 id="titre-preparation" className="titre" style={{ fontSize: 26 }}>
             {prochaine ? 'Se préparer' : 'Vous êtes prêt(e)'}
           </h2>
