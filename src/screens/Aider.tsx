@@ -53,7 +53,7 @@ export default function Aider() {
                   textAlign: 'left',
                   border: 'none',
                   padding: 16,
-                  background: active ? 'var(--bleu-nuit)' : 'var(--bleu-voile)',
+                  background: active ? 'var(--bleu)' : 'var(--bleu-voile)',
                   color: active ? 'var(--blanc)' : 'var(--bleu-nuit)',
                 }}
               >
