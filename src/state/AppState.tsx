@@ -131,15 +131,15 @@ type Etat = {
   // Crise terminée alors que l'habitant s'était rendu disponible : merci et bilan sur l'accueil
   merciAidant: { titre: string } | null
   // ─── Géolocalisation (accord de l'habitant, désactivable à tout moment) ───
-  // Afficher les services Vigipop de la ville où l'on se trouve. La position reste sur le
+  // Afficher les services vigiPop de la ville où l'on se trouve. La position reste sur le
   // téléphone : seule la commune trouvée est gardée, jamais les coordonnées.
   geoloc: boolean
   // Accord SÉPARÉ et facultatif : statistiques de passage anonymes et agrégées.
   // Prototype : rien n'est collecté ni envoyé, l'option ne fait que mémoriser le choix.
   statsPassage: boolean
-  // Ville Vigipop visitée dont l'app affiche les services (null : sa propre commune)
+  // Ville vigiPop visitée dont l'app affiche les services (null : sa propre commune)
   communeVisitee: CommuneProche | null
-  // Dernière position connue hors de toute commune Vigipop
+  // Dernière position connue hors de toute commune vigiPop
   horsCouverture: boolean
   // Ville visitée que l'habitant a choisi de ne pas afficher (« Revenir à ma commune »)
   communeIgnoree: string | null
@@ -160,7 +160,7 @@ type AppStateValue = Etat & {
   mission: ReponseMission
   // Nom affiché en haut de l'app : la ville visitée, sinon la commune du compte, sinon celle de la mairie
   communeAffichee: string
-  // La commune du compte n'utilise pas encore Vigipop : ni lieux, ni alerte, ni mission d'une autre ville
+  // La commune du compte n'utilise pas encore vigiPop : ni lieux, ni alerte, ni mission d'une autre ville
   communeNonPartenaire: string | null
   basculerMode: () => void
   declarerEnSecurite: () => void
@@ -413,7 +413,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   // ─── Géolocalisation : services de la ville où l'on se trouve ───
   const [localisation, setLocalisation] = useState<AppStateValue['localisation']>(null)
   const derniereRecherche = useRef(0)
-  // Réponse trouvée (null : zone sans Vigipop) ; la position elle-même n'est jamais gardée
+  // Réponse trouvée (null : zone sans vigiPop) ; la position elle-même n'est jamais gardée
   const appliquerCommune = useCallback((trouvee: CommuneProche | null) => {
     setEtat((e) => {
       if (!e.geoloc || demandeEnCours(e)) return e
@@ -719,7 +719,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     }
   }, [envoiEnAttente])
 
-  // Commune du compte comparée à celle de la mairie Vigipop. Une commune fictive (démo) accueille tout le monde.
+  // Commune du compte comparée à celle de la mairie vigiPop. Une commune fictive (démo) accueille tout le monde.
   const nomPartenaire = etat.communeVisitee ? null : etat.nomCommune || (serveur ? null : communeDemo)
   const communeHabitant = etat.utilisateur?.commune ? nomDeCommune(etat.utilisateur.commune) : ''
   // Une demande d'aide en cours reste toujours suivie, quelle que soit la commune du compte
@@ -778,7 +778,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       ? etat.nomCommune || etat.communeVisitee.nom
       : communeHabitant || etat.nomCommune || communeDemo,
     communeNonPartenaire,
-    // Hors commune Vigipop : rien de la mairie voisine (lieux, zones, crise) ; le 112 reste affiché
+    // Hors commune vigiPop : rien de la mairie voisine (lieux, zones, crise) ; le 112 reste affiché
     ...(communeNonPartenaire ? { mode: 'veille' as const, alerte: null, lieux: [], zones: [], zonesRisque: [], risques: [] } : {}),
     communeActiveId,
     centreActif,

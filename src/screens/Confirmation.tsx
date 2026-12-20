@@ -40,9 +40,9 @@ export default function Confirmation() {
   const lienSms = `sms:${numeroSms.replace(/\s/g, '')}?&body=${encodeURIComponent(texteSms)}`
 
   const partager = async () => {
-    const texte = `Je suis en contact avec la cellule de crise de ${commune} via Vigipop (réf. ${demande.reference}). Situation : ${situation}.`
+    const texte = `Je suis en contact avec la cellule de crise de ${commune} via vigiPop (réf. ${demande.reference}). Situation : ${situation}.`
     try {
-      if (navigator.share) await navigator.share({ title: 'Vigipop', text: texte })
+      if (navigator.share) await navigator.share({ title: 'vigiPop', text: texte })
       else window.location.href = `sms:?&body=${encodeURIComponent(texte)}`
     } catch {
       // Partage annulé par l'utilisateur

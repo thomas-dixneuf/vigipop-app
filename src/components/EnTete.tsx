@@ -5,7 +5,7 @@ import Logo from './Logo.tsx'
 import Anneaux from './Ondes.tsx'
 import type { ReactNode } from 'react'
 
-// marque : bandeau Bleu Vigipop avec les anneaux (accueil en veille) ; anneaux={false} en crise (pas de motif) ;
+// marque : bandeau Bleu vigiPop avec les anneaux (accueil en veille) ; anneaux={false} en crise (pas de motif) ;
 // children : ligne sous le nom de la commune
 export default function EnTete({ marque = false, anneaux = true, children }: { marque?: boolean; anneaux?: boolean; children?: ReactNode }) {
   const { notifications, communeAffichee } = useAppState()

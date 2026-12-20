@@ -95,7 +95,7 @@ export default function Profil() {
             <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
               <strong>Services de la ville où je suis</strong>
               <span className="texte-doux">
-                En visite, Vigipop affiche les lieux, risques et alertes de la ville si elle l'utilise. La position sert seulement à trouver
+                En visite, vigiPop affiche les lieux, risques et alertes de la ville si elle l'utilise. La position sert seulement à trouver
                 la ville et n'est jamais enregistrée.
               </span>
             </span>
@@ -122,7 +122,7 @@ export default function Profil() {
         {installable && (
           <section className="carte" aria-labelledby="titre-installer" style={{ display: 'flex', flexDirection: 'column', gap: 12, padding: 16 }}>
             <h2 id="titre-installer" style={{ fontSize: 16, fontWeight: 600, color: 'var(--bleu-nuit)' }}>
-              Installer Vigipop
+              Installer vigiPop
             </h2>
             <span className="texte-doux">
               L'app s'ouvre dans sa propre fenêtre, avec son icône sur le bureau ou l'écran d'accueil, et reste utilisable sans réseau.

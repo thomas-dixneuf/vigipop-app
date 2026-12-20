@@ -235,7 +235,7 @@ export default function Carte() {
             )}
             {zonesRisque.length > 0 && (
               <span style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-                <span aria-hidden="true" style={{ width: 22, height: 14, borderRadius: 3, background: 'rgba(134,221,255,.35)', border: '2px dashed #12384A', flexShrink: 0 }} />
+                <span aria-hidden="true" style={{ width: 22, height: 14, borderRadius: 3, background: 'rgba(176,221,230,.5)', border: '2px dashed #12384A', flexShrink: 0 }} />
                 <span>
                   <strong style={{ color: 'var(--bleu-nuit)' }}>Pointillés bleus : zone exposée connue</strong>, toute l’année (pas forcément touchée
                   aujourd’hui)

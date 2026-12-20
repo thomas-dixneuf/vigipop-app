@@ -95,7 +95,7 @@ export default function Entraide() {
                     <span className="texte-doux">{r.id === 'heb' ? `${accueil.places} place${accueil.places > 1 ? 's' : ''}` : ''}</span>
                   </Link>
                 ))}
-                <Link to="/aider" className="ligne" style={{ color: 'var(--bleu)', fontWeight: 700 }}>
+                <Link to="/aider" className="ligne" style={{ color: 'var(--bleu)', fontWeight: 600 }}>
                   Modifier ce que je peux offrir
                   <span className="chevron"><Icone nom="chevron" taille={18} /></span>
                 </Link>
@@ -109,7 +109,7 @@ export default function Entraide() {
           <ol className="liste" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
             {etapes.map((texte, i) => (
               <li key={i} className="ligne" style={{ justifyContent: 'flex-start', alignItems: 'flex-start' }}>
-                <span aria-hidden="true" style={{ width: 28, height: 28, flexShrink: 0, borderRadius: 14, background: 'var(--bleu-voile)', color: 'var(--bleu-nuit)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 700 }}>
+                <span aria-hidden="true" style={{ width: 28, height: 28, flexShrink: 0, borderRadius: 14, background: 'var(--bleu-voile)', color: 'var(--bleu-nuit)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 600 }}>
                   {i + 1}
                 </span>
                 <span style={{ fontSize: 14.5, lineHeight: 1.45 }}>{texte}</span>

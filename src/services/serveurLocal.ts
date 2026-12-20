@@ -363,7 +363,7 @@ class Requete implements PromiseLike<Resultat> {
 }
 
 // Fonctions du serveur appelées par l'app : réponses vides, sauf les nombres agrégés (foyers solidaires, voisins prêts, bilan)
-// et la commune Vigipop la plus proche (même calcul que commune_a_proximite, migration 0015)
+// et la commune vigiPop la plus proche (même calcul que commune_a_proximite, migration 0015)
 function rpc(nom: string, args?: Record<string, unknown>) {
   if (nom === 'commune_a_proximite') {
     const lat = Number(args?.p_lat)

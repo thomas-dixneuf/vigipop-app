@@ -1,5 +1,5 @@
 // Pays proposés à la création du compte. Les communes ne sont vérifiées (Base Adresse Nationale)
-// qu'en France, où Vigipop est déployé ; ailleurs, la commune est tapée librement.
+// qu'en France, où vigiPop est déployé ; ailleurs, la commune est tapée librement.
 export type Pays = { code: string; nom: string; indicatif: string }
 
 export const PAYS: Pays[] = [

@@ -119,7 +119,12 @@ les secours et l'alerte officielle (FR-Alert), elle ne les remplace jamais.
 - Accessibilité : zones tactiles ≥ 44 px, vrais `<button>` et `<a>`, contrastes AA.
 
 ## Charte
-Variables dans `src/index.css`. Le **Bleu Vigipop** `#1B5B78` est la couleur dominante de la marque (choix de Thomas, 19/12/2026 :
+**Nom** : la marque s'écrit **vigiPop** (choix de Thomas, 13/12/2026), comme sur le site, dans tous les textes de l'app, de
+l'espace mairie et des notifications (identifiants techniques inchangés : `vigipop-demo`, `vigipop_*`…).
+**Cohérence app / mairie / site** (20/12/2026) : surtitres sans capitales (13 px, gras, Bleu vigiPop) ; choix en cours
+(puce, onglet de page, filtre) en Bleu vigiPop, le noir restant au repère du menu ou de la barre ; aucune couleur hors
+charte sur les cartes (zones exposées en bleu clair à bord pointillé Bleu profond, demandes en orange, « vous êtes ici » en noir).
+Variables dans `src/index.css`. Le **Bleu vigiPop** `#1B5B78` est la couleur dominante de la marque (choix de Thomas, 19/12/2026 :
 « la couleur dominante qui fait la DA ») : écran de lancement en plein bleu, en-têtes (accueil, espace mairie, site), boutons
 principaux, blocs forts (`.bloc--nuit`). **Bleu profond** `#12384A` (`--bleu-nuit`) pour le texte fort, **Bleu clair** `#B0DDE6` en accent
 (boutons secondaires, consignes, entraide), beaucoup de **blanc** et de bleus doux (`--bleu-voile`, `--bleu-doux`). Le **noir**

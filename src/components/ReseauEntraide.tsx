@@ -38,7 +38,7 @@ export default function ReseauEntraide({ lien = false }: { lien?: boolean }) {
         ? 'Vous faites partie des premiers volontaires'
         : 'Le réseau d’entraide se forme'
   const texte = communeNonPartenaire
-    ? 'Dites dès maintenant ce que vous pourriez offrir. Quand votre mairie rejoindra Vigipop, elle saura sur qui compter.'
+    ? 'Dites dès maintenant ce que vous pourriez offrir. Quand votre mairie rejoindra vigiPop, elle saura sur qui compter.'
     : nombre !== null
       ? `À ${commune}${volontaire ? ', dont vous' : ''}. Le jour J, la mairie sait déjà qui peut héberger, conduire ou prêter du matériel.`
       : `À ${commune}, la mairie organise l’entraide entre habitants. Chaque volontaire compte.`
@@ -46,14 +46,14 @@ export default function ReseauEntraide({ lien = false }: { lien?: boolean }) {
   const contenu = (
     <>
       <Anneaux x="100%" y="100%" rayon={130} nombre={4} couleurs={['rgba(255, 255, 255, 0.4)', 'rgba(255, 255, 255, 0.15)']} />
-      <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 700, color: 'var(--bleu)' }}>
+      <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 600, color: 'var(--bleu)' }}>
         <Icone nom="entraide" taille={18} epaisseur={2.2} />
         Entraide · organisée par votre mairie
       </span>
       <span className="titre" style={{ fontSize: 24 }}>{titre}</span>
       <span style={{ fontSize: 14, lineHeight: 1.45, color: 'var(--bleu-fonce)' }}>{texte}</span>
       {lien && (
-        <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 14, fontWeight: 700, color: 'var(--bleu-nuit)', marginTop: 4 }}>
+        <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 14, fontWeight: 600, color: 'var(--bleu-nuit)', marginTop: 4 }}>
           {volontaire ? 'Voir mon engagement' : 'Je veux en faire partie'} <Icone nom="chevron" taille={16} epaisseur={2.4} />
         </span>
       )}

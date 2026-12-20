@@ -103,7 +103,7 @@ export async function abonnerPush(client: SupabaseClient, communeId: string) {
 
 // Applications Android et iOS, à chaque ouverture : relit l'autorisation réelle du téléphone (elle a pu
 // changer dans les réglages) et, la toute première fois, affiche la question du système
-// « Autoriser Vigipop à envoyer des notifications ? » (refusable). Puis abonne le téléphone.
+// « Autoriser vigiPop à envoyer des notifications ? » (refusable). Puis abonne le téléphone.
 const CLE_DEJA_PROPOSE = 'vigipop-alertes-proposees'
 export async function preparerAlertesNatives(client: SupabaseClient | null, communeId: string) {
   if (!natif || !pushNatifPossible) return

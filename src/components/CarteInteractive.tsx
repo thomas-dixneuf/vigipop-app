@@ -76,7 +76,7 @@ export default function CarteInteractive({ reperes, centre, position, selection,
         weight: attenuerRisques ? 1.5 : 2,
         opacity: attenuerRisques ? 0.6 : 1,
         dashArray: '6 5',
-        fillColor: '#86ddff',
+        fillColor: '#b0dde6', // Bleu clair de la charte
         fillOpacity: attenuerRisques ? 0.08 : 0.25,
       })
         .bindTooltip(`Zone exposée (risque connu, pas forcément touchée) · ${z.risque.toLowerCase()} : ${z.nom}`, { sticky: true })
@@ -105,7 +105,7 @@ export default function CarteInteractive({ reperes, centre, position, selection,
         .addTo(groupe)
     }
     if (position) {
-      L.circleMarker([position.lat, position.lng], { radius: 8, color: '#fff', weight: 3, fillColor: '#2563eb', fillOpacity: 1 })
+      L.circleMarker([position.lat, position.lng], { radius: 8, color: '#fff', weight: 3, fillColor: '#0a0c0e', fillOpacity: 1 }) // « vous êtes ici » : la touche de noir de la charte
         .bindTooltip('Vous êtes ici')
         .addTo(groupe)
     }

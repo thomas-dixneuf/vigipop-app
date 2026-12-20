@@ -70,7 +70,7 @@ export default function MairieApp() {
   if (!serveur) {
     return (
       <Cadre>
-        <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--bleu-nuit)' }}>Serveur non configuré</h1>
+        <h1 style={{ fontSize: 22, fontWeight: 600, color: 'var(--bleu-nuit)' }}>Serveur non configuré</h1>
         <p style={{ lineHeight: 1.5 }}>
           L'espace mairie a besoin du serveur Supabase. Renseignez <code>VITE_SUPABASE_URL</code> et{' '}
           <code>VITE_SUPABASE_ANON_KEY</code> (voir <code>.env.example</code>).
@@ -85,8 +85,8 @@ export default function MairieApp() {
   if (coordinateur === 'refuse') {
     return (
       <Cadre>
-        <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--bleu-nuit)' }}>Accès réservé aux coordinateurs</h1>
-        <p style={{ lineHeight: 1.5 }}>Ce compte n'est rattaché à aucune commune. Demandez à l'équipe Vigipop de l'ajouter.</p>
+        <h1 style={{ fontSize: 22, fontWeight: 600, color: 'var(--bleu-nuit)' }}>Accès réservé aux coordinateurs</h1>
+        <p style={{ lineHeight: 1.5 }}>Ce compte n'est rattaché à aucune commune. Demandez à l'équipe vigiPop de l'ajouter.</p>
         <button
           type="button"
           className="mairie-bouton"
@@ -150,13 +150,13 @@ function NouveauMotDePasse({ onTermine }: { onTermine: () => void }) {
   }
   return (
     <>
-      <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--bleu-nuit)' }}>Choisissez un nouveau mot de passe</h1>
+      <h1 style={{ fontSize: 22, fontWeight: 600, color: 'var(--bleu-nuit)' }}>Choisissez un nouveau mot de passe</h1>
       <form onSubmit={enregistrer} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontWeight: 700, fontSize: 14 }}>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontWeight: 600, fontSize: 14 }}>
           Nouveau mot de passe (10 caractères ou plus)
           <input className="mairie-champ" type="password" autoComplete="new-password" value={motDePasse} onChange={(e) => setMotDePasse(e.target.value)} required />
         </label>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontWeight: 700, fontSize: 14 }}>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontWeight: 600, fontSize: 14 }}>
           Le même, une deuxième fois
           <input className="mairie-champ" type="password" autoComplete="new-password" value={confirmation} onChange={(e) => setConfirmation(e.target.value)} required />
         </label>
@@ -182,7 +182,7 @@ function Cadre({ children }: { children: React.ReactNode }) {
       <div className="mairie-panneau" style={{ width: 'min(440px, 100%)', gap: 16, padding: 28 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <LogoEnLigne hauteur={40} />
-          <span style={{ fontWeight: 800, color: 'var(--bleu-nuit)', borderLeft: '1px solid var(--bordure)', paddingLeft: 12 }}>Espace mairie</span>
+          <span style={{ fontWeight: 600, color: 'var(--bleu-nuit)', borderLeft: '1px solid var(--bordure)', paddingLeft: 12 }}>Espace mairie</span>
         </div>
         {children}
         <BoutonInstaller aide />
@@ -198,7 +198,7 @@ function ConnexionMairie() {
 }
 
 // Mot de passe oublié : un code à 6 chiffres par e-mail (comme pour les habitants), puis la double authentification,
-// puis un nouveau mot de passe. Aucune intervention de l'équipe Vigipop, même la nuit.
+// puis un nouveau mot de passe. Aucune intervention de l'équipe vigiPop, même la nuit.
 function MotDePasseOublie({ onRetour }: { onRetour: () => void }) {
   const [email, setEmail] = useState('')
   const [code, setCode] = useState('')
@@ -231,11 +231,11 @@ function MotDePasseOublie({ onRetour }: { onRetour: () => void }) {
 
   return (
     <Cadre>
-      <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--bleu-nuit)' }}>Mot de passe oublié</h1>
+      <h1 style={{ fontSize: 22, fontWeight: 600, color: 'var(--bleu-nuit)' }}>Mot de passe oublié</h1>
       {!codeEnvoye ? (
         <form onSubmit={envoyer} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <p style={{ lineHeight: 1.5, margin: 0 }}>Nous envoyons un code à 6 chiffres à l’adresse e-mail de votre compte.</p>
-          <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontWeight: 700, fontSize: 14 }}>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontWeight: 600, fontSize: 14 }}>
             E-mail
             <input className="mairie-champ" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
           </label>
@@ -253,7 +253,7 @@ function MotDePasseOublie({ onRetour }: { onRetour: () => void }) {
           <p style={{ lineHeight: 1.5, margin: 0 }}>
             Code envoyé à <strong>{email}</strong>. Ensuite, le code de votre application d’authentification vous sera demandé, puis un nouveau mot de passe.
           </p>
-          <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontWeight: 700, fontSize: 14 }}>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontWeight: 600, fontSize: 14 }}>
             Code reçu par e-mail
             <input
               className="mairie-champ"
@@ -302,13 +302,13 @@ function ConnexionParMotDePasse({ onOubli }: { onOubli: () => void }) {
 
   return (
     <Cadre>
-      <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--bleu-nuit)' }}>Connexion à l’espace de votre mairie</h1>
+      <h1 style={{ fontSize: 22, fontWeight: 600, color: 'var(--bleu-nuit)' }}>Connexion à l’espace de votre mairie</h1>
       <form onSubmit={connecter} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontWeight: 700, fontSize: 14 }}>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontWeight: 600, fontSize: 14 }}>
           E-mail
           <input className="mairie-champ" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
         </label>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontWeight: 700, fontSize: 14 }}>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontWeight: 600, fontSize: 14 }}>
           Mot de passe
           <input className="mairie-champ" type="password" autoComplete="current-password" value={motDePasse} onChange={(e) => setMotDePasse(e.target.value)} required />
         </label>

@@ -2,7 +2,7 @@ import { useEffect, useState, type CSSProperties } from 'react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import App from '../App.tsx'
 import BandeauDemo from '../components/BandeauDemo.tsx'
-import Logo from '../components/Logo.tsx'
+import { LogoEnLigne } from '../components/Logo.tsx'
 import MairieApp from '../mairie/MairieApp.tsx'
 import { reinitialiserPresentation } from '../services/serveurLocal.ts'
 
@@ -35,15 +35,16 @@ export default function Presentation({ commune }: { commune: string }) {
     window.setTimeout(() => window.dispatchEvent(new Event('resize')), 50)
   }
 
-  const libelle: CSSProperties = { fontSize: 12, fontWeight: 700, letterSpacing: 0.6, textTransform: 'uppercase', color: 'var(--bleu-clair)' }
+  const libelle: CSSProperties = { fontSize: 13, fontWeight: 600, color: 'var(--bleu-clair)' }
   const visible = (v: Vue) => large || vue === v
 
   return (
     <div style={{ height: '100dvh', display: 'flex', flexDirection: 'column', background: 'var(--bleu-nuit)', color: 'var(--blanc)' }}>
       <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: large ? '10px 24px' : '8px 12px', flexWrap: 'wrap' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <Logo taille={large ? 36 : 30} />
-          <span style={{ fontSize: large ? 17 : 15, fontWeight: 800 }}>Vigipop · {commune}</span>
+          {/* Le nom garde les lettres du logo (jamais retapé dans une police) */}
+          <LogoEnLigne hauteur={large ? 34 : 28} fond="fonce" />
+          <span style={{ fontFamily: 'var(--police-titre)', fontSize: large ? 17 : 15, fontWeight: 600, paddingLeft: 10, borderLeft: '1px solid rgba(255,255,255,.25)' }}>{commune}</span>
         </div>
         {!large && (
           <div role="tablist" aria-label="Affichage" style={{ display: 'flex', background: 'rgba(255,255,255,.1)', borderRadius: 22, padding: 3 }}>
@@ -62,7 +63,7 @@ export default function Presentation({ commune }: { commune: string }) {
                   background: vue === v ? 'var(--blanc)' : 'transparent',
                   color: vue === v ? 'var(--bleu-nuit)' : 'var(--bleu-clair)',
                   fontSize: 14,
-                  fontWeight: 700,
+                  fontWeight: 600,
                 }}
               >
                 {v === 'habitant' ? 'Habitant' : 'Mairie'}
@@ -73,7 +74,7 @@ export default function Presentation({ commune }: { commune: string }) {
         <button
           type="button"
           onClick={() => window.confirm('Remettre la présentation à zéro (crise, demandes, compte) ?') && reinitialiserPresentation()}
-          style={{ minHeight: 44, padding: '0 14px', borderRadius: 22, border: '1px solid rgba(178,216,222,.5)', background: 'transparent', color: 'var(--bleu-clair)', fontSize: 13, fontWeight: 700 }}
+          style={{ minHeight: 44, padding: '0 14px', borderRadius: 22, border: '1px solid rgba(178,216,222,.5)', background: 'transparent', color: 'var(--bleu-clair)', fontSize: 13, fontWeight: 600 }}
         >
           Réinitialiser
         </button>

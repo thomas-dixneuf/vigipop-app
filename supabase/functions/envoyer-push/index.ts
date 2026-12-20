@@ -38,7 +38,7 @@ const entetes = {
 const repondre = (corps: unknown, status = 200) => new Response(JSON.stringify(corps), { status, headers: entetes })
 
 // Texte unique des alertes natives : rien sur la personne ni sur la situation
-const ANONYME = { titre: 'Vigipop', texte: 'Nouvelle alerte de votre commune. Ouvrez Vigipop pour la voir.' }
+const ANONYME = { titre: 'vigiPop', texte: 'Nouvelle alerte de votre commune. Ouvrez vigiPop pour la voir.' }
 
 // Android : Firebase Cloud Messaging (API v1), jeton d'accès obtenu avec le compte de service
 let accesFirebase: { jeton: string; expire: number; projet: string } | null = null

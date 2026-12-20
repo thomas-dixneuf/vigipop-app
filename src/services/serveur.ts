@@ -175,8 +175,8 @@ export type AidantServeur = {
   telephone: string
 }
 
-// Commune Vigipop où se trouve le téléphone (migration 0015). La position sert au calcul et
-// n'est enregistrée nulle part. null : zone sans Vigipop ; undefined : pas de réponse (réseau, migration absente).
+// Commune vigiPop où se trouve le téléphone (migration 0015). La position sert au calcul et
+// n'est enregistrée nulle part. null : zone sans vigiPop ; undefined : pas de réponse (réseau, migration absente).
 export type CommuneProche = { id: string; nom: string; centre: [number, number] }
 export async function communeAProximite(client: SupabaseClient, lat: number, lng: number): Promise<CommuneProche | null | undefined> {
   const { data, error } = await client.rpc('commune_a_proximite', { p_lat: lat, p_lng: lng })

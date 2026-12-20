@@ -6,7 +6,7 @@ import type { CapacitorConfig } from '@capacitor/cli'
 const config: CapacitorConfig = {
   // Identifiant définitif dans les stores : ne plus le changer après la première publication
   appId: 'fr.vigipop.app',
-  appName: 'Vigipop',
+  appName: 'vigiPop',
   webDir: 'dist',
   android: {
     // Fond affiché le temps que l'app se charge (bleu nuit de la charte)

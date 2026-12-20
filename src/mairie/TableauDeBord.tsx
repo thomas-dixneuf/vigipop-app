@@ -335,7 +335,7 @@ export default function TableauDeBord({ coordinateur }: { coordinateur: Coordina
   const nouvelles = donnees?.demandes.filter((d) => d.statut === 'transmise') ?? []
   const cleNouvelles = nouvelles.map((d) => d.id).join(',')
   useEffect(() => {
-    const titre = 'Vigipop · Espace mairie'
+    const titre = 'vigiPop · Espace mairie'
     document.title = nouvelles.length > 0 ? `(${nouvelles.length}) Nouvelle${nouvelles.length > 1 ? 's' : ''} demande${nouvelles.length > 1 ? 's' : ''} · ${titre}` : titre
     const ids = cleNouvelles ? cleNouvelles.split(',') : []
     if (dejaVues.current && son && ids.some((id) => !dejaVues.current!.has(id))) sonnerie()
@@ -397,7 +397,7 @@ export default function TableauDeBord({ coordinateur }: { coordinateur: Coordina
         </div>
       )}
       {erreur && (
-        <p role="alert" style={{ background: 'var(--urgence-pale)', color: 'var(--urgence-fonce)', padding: '10px 24px', fontWeight: 700 }}>
+        <p role="alert" style={{ background: 'var(--urgence-pale)', color: 'var(--urgence-fonce)', padding: '10px 24px', fontWeight: 600 }}>
           {erreur}{' '}
           {donnees && copieDu
             ? `Vous voyez la liste enregistrée sur cet ordinateur à ${heure(copieDu)} : imprimez-la si la coupure dure. Les changements reprendront au retour du réseau.`
@@ -503,10 +503,10 @@ export default function TableauDeBord({ coordinateur }: { coordinateur: Coordina
                 </div>
                 <div className="mairie-colonne">
                   <PanneauPosition position={donnees.position ?? null} communeId={commune} communeNom={coordinateur.communeNom} onEnregistre={() => void charger()} />
-                  {/* Réglage technique des notifications : pour l'équipe Vigipop, pas pour l'agent de mairie */}
+                  {/* Réglage technique des notifications : pour l'équipe vigiPop, pas pour l'agent de mairie */}
                   <details className="mairie-panneau">
-                    <summary style={{ cursor: 'pointer', fontWeight: 700, minHeight: 44, display: 'flex', alignItems: 'center' }}>
-                      Réglage technique (équipe Vigipop seulement)
+                    <summary style={{ cursor: 'pointer', fontWeight: 600, minHeight: 44, display: 'flex', alignItems: 'center' }}>
+                      Réglage technique (équipe vigiPop seulement)
                     </summary>
                     <PanneauPush />
                   </details>
@@ -673,7 +673,7 @@ function Preparation({ donnees, communeId }: { donnees: Donnees; communeId: stri
       {points.map((p) => (
         <Link key={p.texte} to={p.lien} className="mairie-geste" style={{ textDecoration: 'none', color: 'inherit' }}>
           <span>
-            <span aria-hidden="true" style={{ marginRight: 8, fontWeight: 800, color: p.ok ? 'var(--bleu)' : 'var(--urgence-fonce)' }}>
+            <span aria-hidden="true" style={{ marginRight: 8, fontWeight: 600, color: p.ok ? 'var(--bleu)' : 'var(--urgence-fonce)' }}>
               {p.ok ? '✓' : '!'}
             </span>
             {p.texte}
@@ -953,7 +953,7 @@ function Demandes({ donnees, communeId, communeNom, coordinateurNom }: { donnees
               {d.telephone ? (
                 <>
                   {[d.prenom, d.nom].filter(Boolean).join(' ') || 'Sans nom'} ·{' '}
-                  <a href={`tel:${d.telephone.replace(/[\s.-]/g, '')}`} style={{ fontWeight: 700 }} onClick={() => agir(d)}>
+                  <a href={`tel:${d.telephone.replace(/[\s.-]/g, '')}`} style={{ fontWeight: 600 }} onClick={() => agir(d)}>
                     Appeler le {d.telephone}
                   </a>
                 </>
@@ -968,7 +968,7 @@ function Demandes({ donnees, communeId, communeNom, coordinateurNom }: { donnees
             )}
             {organisation?.id === d.id ? (
               <form onSubmit={(e) => void organiser(e)} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 700 }}>
+                <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 600 }}>
                   Ce qui est prévu (envoyé à l'habitant)
                   <textarea
                     className="mairie-champ"
@@ -1308,11 +1308,11 @@ function PanneauCrise({ crise, communeId, risques }: { crise: CriseServeur | nul
         </div>
       )}
       <form onSubmit={declencher} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 700 }}>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 600 }}>
           Alerte affichée aux habitants
           <input className="mairie-champ" value={titre} maxLength={140} onChange={(e) => setTitre(e.target.value)} />
         </label>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 700 }}>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 600 }}>
           Consigne
           <textarea className="mairie-champ" value={consigne} maxLength={400} onChange={(e) => setConsigne(e.target.value)} />
         </label>
@@ -1480,7 +1480,7 @@ function CarteMairie({ lieux, demandes, zones, zonesRisque, risques, communeId, 
   // Champs propres aux zones de risque, communs au tracé et à l'import
   const champsRisque = (
     <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-      <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 700, flex: 1, minWidth: 160 }}>
+      <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 600, flex: 1, minWidth: 160 }}>
         Risque
         <select className="mairie-champ" value={risqueChoisi} onChange={(e) => setRisque(e.target.value)}>
           {choixRisques.map((r) => (
@@ -1490,7 +1490,7 @@ function CarteMairie({ lieux, demandes, zones, zonesRisque, risques, communeId, 
           ))}
         </select>
       </label>
-      <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 700, flex: 1, minWidth: 160 }}>
+      <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 600, flex: 1, minWidth: 160 }}>
         Source
         <input className="mairie-champ" value={source} maxLength={120} placeholder="TIM 2024, DICRIM 2022…" onChange={(e) => setSource(e.target.value)} />
       </label>
@@ -1511,7 +1511,7 @@ function CarteMairie({ lieux, demandes, zones, zonesRisque, risques, communeId, 
       const c = coordonneesDemande(d)
       if (!c) return []
       const urgent = d.situation === 'blesse' || d.situation === 'evac' || d.personne_vulnerable
-      return [{ id: `demande-${d.id}`, ...c, couleur: urgent ? '#c2410c' : '#e9a23b', titre: `${d.reference} · ${libelleStatut[d.statut]}` }]
+      return [{ id: `demande-${d.id}`, ...c, couleur: urgent ? '#d9480f' : '#f29b6f', titre: `${d.reference} · ${libelleStatut[d.statut]}` }]
     }),
   ]
   const sansPosition = ouvertes.filter((d) => !coordonneesDemande(d)).length
@@ -1529,28 +1529,28 @@ function CarteMairie({ lieux, demandes, zones, zonesRisque, risques, communeId, 
         zones={zones}
         zonesRisque={zonesRisque}
         trace={trace?.points}
-        couleurTrace={trace?.type === 'risque' ? '#0e3a52' : undefined}
+        couleurTrace={trace?.type === 'risque' ? '#12384a' : undefined}
         onClicCarte={trace ? ajouterPoint : undefined}
         centre={centre}
         hauteur={380}
       />
       <div className="texte-doux" style={{ display: 'flex', gap: 14, flexWrap: 'wrap', fontSize: 13 }}>
-        {mode === 'crise' && <Legende couleur="#c2410c" texte="Demande prioritaire" />}
-        {mode === 'crise' && <Legende couleur="#e9a23b" texte="Autre demande" />}
+        {mode === 'crise' && <Legende couleur="#d9480f" texte="Demande prioritaire" />}
+        {mode === 'crise' && <Legende couleur="#f29b6f" texte="Autre demande" />}
         <Legende couleur={couleurLieu.accueil} texte="Accueil" />
         <Legende couleur={couleurLieu.soins} texte="Secours" />
         <Legende couleur={couleurLieu.eau} texte="Eau" />
-        {mode === 'crise' && <Legende couleur="#d92d20" texte="Zone touchée (à éviter)" />}
-        <Legende couleur="#86ddff" texte="Zone exposée à un risque" />
+        {mode === 'crise' && <Legende couleur="rgba(217,45,32,.45)" bord="2px solid #b42318" texte="Zone touchée (à éviter)" />}
+        <Legende couleur="rgba(176,221,230,.5)" bord="2px dashed #12384A" texte="Zone exposée à un risque" />
       </div>
       {trace ? (
         <form onSubmit={enregistrer} style={{ display: 'flex', flexDirection: 'column', gap: 10, borderTop: '1px solid var(--bordure)', paddingTop: 12 }}>
-          <p style={{ fontSize: 14, fontWeight: 700 }}>
+          <p style={{ fontSize: 14, fontWeight: 600 }}>
             {trace.type === 'risque' ? 'Zone exposée à un risque : r' : 'Zone à éviter : r'}eprenez le contour en cliquant sur la carte ({trace.points.length} point
             {trace.points.length > 1 ? 's' : ''}, 3 minimum).
           </p>
           {trace.type === 'risque' && champsRisque}
-          <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 700 }}>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 600 }}>
             Nom de la zone
             <input
               className="mairie-champ"
@@ -1560,7 +1560,7 @@ function CarteMairie({ lieux, demandes, zones, zonesRisque, risques, communeId, 
               onChange={(e) => setNom(e.target.value)}
             />
           </label>
-          <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 700 }}>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 600 }}>
             Consigne
             <input
               className="mairie-champ"
@@ -1588,12 +1588,12 @@ function CarteMairie({ lieux, demandes, zones, zonesRisque, risques, communeId, 
         </form>
       ) : importees ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, borderTop: '1px solid var(--bordure)', paddingTop: 12 }}>
-          <p style={{ fontSize: 14, fontWeight: 700 }}>
+          <p style={{ fontSize: 14, fontWeight: 600 }}>
             {importees.length} zone{importees.length > 1 ? 's' : ''} trouvée{importees.length > 1 ? 's' : ''} : {importees.map((z) => z.nom).slice(0, 4).join(', ')}
             {importees.length > 4 ? '…' : ''}
           </p>
           {champsRisque}
-          <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 700 }}>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 600 }}>
             Consigne (facultative, pour toutes les zones)
             <input className="mairie-champ" value={consigne} maxLength={300} onChange={(e) => setConsigne(e.target.value)} />
           </label>
@@ -1673,10 +1673,11 @@ function CarteMairie({ lieux, demandes, zones, zonesRisque, risques, communeId, 
   )
 }
 
-function Legende({ couleur, texte }: { couleur: string; texte: string }) {
+// Pastille ronde pour les repères ; carré bordé (comme sur la carte des habitants) pour les zones
+function Legende({ couleur, texte, bord }: { couleur: string; texte: string; bord?: string }) {
   return (
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-      <span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: 5, background: couleur }} />
+      <span aria-hidden="true" style={bord ? { width: 18, height: 12, borderRadius: 3, background: couleur, border: bord } : { width: 10, height: 10, borderRadius: 5, background: couleur }} />
       {texte}
     </span>
   )
@@ -1730,7 +1731,7 @@ function PanneauRisques({ risques, communeId, onEnregistre }: { risques: string[
         }}
         style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'flex-end' }}
       >
-        <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 700, flex: 1, minWidth: 180 }}>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 600, flex: 1, minWidth: 180 }}>
           Ajouter un risque
           <input className="mairie-champ" value={saisie} maxLength={60} onChange={(e) => setSaisie(e.target.value)} />
         </label>
@@ -1864,7 +1865,7 @@ function PanneauPosition({ position, communeId, communeNom, onEnregistre }: { po
             Placer le centre ailleurs
           </button>
         )}
-        <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 700, maxWidth: 160 }}>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 600, maxWidth: 160 }}>
           Rayon (km)
           <input className="mairie-champ" inputMode="decimal" value={rayon} onChange={(e) => setRayon(e.target.value)} />
         </label>
@@ -1961,11 +1962,11 @@ function PanneauLieux({ lieux, communeId }: { lieux: LieuServeur[]; communeId: s
       ))}
       {ouvert ? (
         <form onSubmit={ajouter} style={{ display: 'flex', flexDirection: 'column', gap: 10, borderTop: '1px solid var(--bordure)', paddingTop: 12 }}>
-          <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 700 }}>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 600 }}>
             Nom du lieu
             <input className="mairie-champ" value={lieu.nom} maxLength={120} onChange={(e) => setLieu({ ...lieu, nom: e.target.value })} />
           </label>
-          <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 700 }}>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 600 }}>
             Type
             <select className="mairie-champ" value={lieu.type} onChange={(e) => setLieu({ ...lieu, type: e.target.value as LieuServeur['type'] })}>
               {(Object.keys(libelleLieu) as LieuServeur['type'][]).map((t) => (
@@ -1976,11 +1977,11 @@ function PanneauLieux({ lieux, communeId }: { lieux: LieuServeur[]; communeId: s
             </select>
           </label>
           <ChampAdresse onChoix={setAdresse} obligatoire />
-          <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 700 }}>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 600 }}>
             Précisions (horaires, services)
             <input className="mairie-champ" value={lieu.details} maxLength={140} onChange={(e) => setLieu({ ...lieu, details: e.target.value })} />
           </label>
-          <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 700 }}>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 600 }}>
             Places (facultatif)
             <input className="mairie-champ" inputMode="numeric" value={lieu.places} onChange={(e) => setLieu({ ...lieu, places: e.target.value.replace(/\D/g, '') })} />
           </label>
@@ -2070,7 +2071,7 @@ function PageRenforts({
       {onglets.length > 0 && <nav className="mairie-etapes" aria-label="Onglets" style={{ gridTemplateColumns: `repeat(${onglets.length}, minmax(0, 1fr))` }}>
         {onglets.map((o) => (
           <Link key={o.id} to={o.id ? `/mairie/renforts/${o.id}` : '/mairie/renforts'} className="mairie-etape" aria-current={ongletVisible === o.id ? 'page' : undefined} style={{ textDecoration: 'none' }}>
-            <span style={{ fontSize: 16, fontWeight: 800 }}>{o.titre}</span>
+            <span style={{ fontSize: 16, fontWeight: 600 }}>{o.titre}</span>
             <span style={{ fontWeight: 400 }}>{o.detail}</span>
           </Link>
         ))}
@@ -2142,7 +2143,7 @@ function PageRenforts({
   )
 }
 
-// Réseau d'entraide : tous ceux qui peuvent aider, en trois onglets. Les habitants volontaires d'abord (le cœur de Vigipop),
+// Réseau d'entraide : tous ceux qui peuvent aider, en trois onglets. Les habitants volontaires d'abord (le cœur de vigiPop),
 // puis les partenaires de la mairie : bénévoles d'association (Protection civile, réserve communale) et entreprises.
 function OngletsReseau({ onglet, donnees, communeId, centre }: { onglet: string; donnees: Donnees; communeId: string; centre: [number, number] }) {
   const enCrise = !!donnees.crise
@@ -2159,7 +2160,7 @@ function OngletsReseau({ onglet, donnees, communeId, centre }: { onglet: string;
       <nav className="mairie-etapes" aria-label="Onglets" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
         {onglets.map((o) => (
           <Link key={o.id} to={o.id ? `/mairie/reseau/${o.id}` : '/mairie/reseau'} className="mairie-etape" aria-current={actuel === o.id ? 'page' : undefined} style={{ textDecoration: 'none' }}>
-            <span style={{ fontSize: 16, fontWeight: 800 }}>{o.titre}</span>
+            <span style={{ fontSize: 16, fontWeight: 600 }}>{o.titre}</span>
             <span style={{ fontWeight: 400 }}>{o.detail}</span>
           </Link>
         ))}
@@ -2436,7 +2437,7 @@ function PanneauHebergement({ demandes, volontaires, hebergements, communeId, au
                   </span>
                 ))}
                 {v.telephone && (
-                  <a href={lienTelephone(v.telephone)} style={{ fontSize: 14, fontWeight: 700 }}>
+                  <a href={lienTelephone(v.telephone)} style={{ fontSize: 14, fontWeight: 600 }}>
                     Appeler le {v.telephone}
                   </a>
                 )}
@@ -2568,7 +2569,7 @@ function HebergementDemande({ demande, volontaires, hebergements, communeId, onA
           })}
         </ul>
       )}
-      {message && <span role="alert" style={{ color: 'var(--urgence-fonce)', fontWeight: 700 }}>{message}</span>}
+      {message && <span role="alert" style={{ color: 'var(--urgence-fonce)', fontWeight: 600 }}>{message}</span>}
     </div>
   )
 }
@@ -2618,7 +2619,7 @@ type PropsMissions = {
   modele: ModeleMission | null
 }
 
-const champ = { display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 700 } as const
+const champ = { display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 600 } as const
 
 function PanneauMissions({ missions, reponses, volontaires, benevoles, demandes, communeId, coordinateurNom, modele }: PropsMissions) {
   // Le modèle vient de « Besoins à couvrir » (eau, médicaments) : une aide aux personnes

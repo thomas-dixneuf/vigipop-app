@@ -45,7 +45,7 @@ export default function BandeauHorsLigne() {
         <Icone nom="alerte" taille={18} couleur="var(--bleu-nuit)" />
       </span>
       <p style={{ maxWidth: 440 }}>
-        <strong>Vous êtes hors ligne.</strong> Vous pouvez continuer à utiliser Vigipop : vos demandes et vos réponses
+        <strong>Vous êtes hors ligne.</strong> Vous pouvez continuer à utiliser vigiPop : vos demandes et vos réponses
         partiront automatiquement dès le retour du réseau.
       </p>
     </div>
