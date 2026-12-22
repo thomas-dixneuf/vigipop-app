@@ -2,6 +2,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import BarreNav from '../components/BarreNav.tsx'
 import BoutonInstallerApp from '../components/BoutonInstallerApp.tsx'
 import Icone from '../components/Icone.tsx'
+import { relaisDisponible } from '../relais/transport.ts'
 import { useInstallationPossible } from '../outils/installation.ts'
 import { serveur } from '../services/serveur.ts'
 import { useAppState } from '../state/AppState.tsx'
@@ -74,10 +75,16 @@ export default function Profil() {
         )}
 
         <section className="carte" style={{ padding: 0, borderRadius: 16 }}>
-          <Link to="/aider" style={{ ...ligne, borderBottom: mode === 'veille' ? '1px solid var(--bleu-voile)' : 'none' }}>
+          <Link to="/aider" style={{ ...ligne, borderBottom: mode === 'veille' || relaisDisponible ? '1px solid var(--bleu-voile)' : 'none' }}>
             Ce que je peux offrir à mes voisins
             <Icone nom="chevron" taille={18} couleur="var(--texte-doux)" />
           </Link>
+          {relaisDisponible && (
+            <Link to="/relais" style={{ ...ligne, borderBottom: mode === 'veille' ? '1px solid var(--bleu-voile)' : 'none' }}>
+              Relais sans réseau
+              <Icone nom="chevron" taille={18} couleur="var(--texte-doux)" />
+            </Link>
+          )}
           {mode === 'veille' && (
             <button type="button" onClick={revoirVisite} style={ligne}>
               Revoir la visite guidée

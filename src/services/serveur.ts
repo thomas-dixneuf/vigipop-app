@@ -106,8 +106,8 @@ export type DemandeServeur = {
   statut: StatutDemande
   // Ce que la mairie a prévu, lu par l'habitant (migration 0010)
   reponse_mairie?: string
-  // Demande arrivée par SMS (migration 0013) et texte reçu
-  source?: 'app' | 'sms'
+  // Demande arrivée par SMS (migration 0013, avec le texte reçu) ou par des téléphones voisins (migration 0028)
+  source?: 'app' | 'sms' | 'relais'
   message_sms?: string | null
   created_at: string
   updated_at: string

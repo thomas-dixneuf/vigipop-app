@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { abandonner, envoyerRelu, oublierEnvoyes, useReseau, type Geste, type TableMairie } from './horsLigne.ts'
 
@@ -14,7 +14,7 @@ export function quand(iso: string) {
 
 const pluriel = (n: number, un: string, plusieurs: string) => `${n} ${n > 1 ? plusieurs : un}`
 
-export function BandeauReseau({ copieDu, surPage, onReessayer }: { copieDu: string | null; surPage: boolean; onReessayer: () => Promise<void> }) {
+export function BandeauReseau({ relie, copieDu, surPage, onReessayer }: { relie: boolean; copieDu: string | null; surPage: boolean; onReessayer: () => Promise<void> }) {
   const { horsLigne, depuis, file, envoyes } = useReseau()
   const [essai, setEssai] = useState(false)
   const aRelire = file.filter((g) => g.relire || g.probleme).length
@@ -30,7 +30,9 @@ export function BandeauReseau({ copieDu, surPage, onReessayer }: { copieDu: stri
       <div className="mairie-bandeau-reseau" role="status">
         <span>
           <strong>Sans réseau{depuis ? ` depuis ${quand(depuis)}` : ''}.</strong> Vous continuez à travailler sur cet ordinateur
-          {copieDu ? `, avec les informations reçues à ${quand(copieDu)}` : ''}. Les nouvelles demandes n’arrivent pas ici : gardez le téléphone à portée de main.
+          {copieDu ? `, avec les informations reçues à ${quand(copieDu)}` : ''}. {relie
+            ? 'Le téléphone relié apporte les demandes de ses voisins et les SMS partagés ; celles envoyées par Internet attendent.'
+            : 'Les nouvelles demandes n’arrivent pas ici : gardez le téléphone à portée de main.'}
           {file.length > 0 && <strong> {pluriel(file.length, 'geste attend', 'gestes attendent')} d’être {file.length > 1 ? 'envoyés' : 'envoyé'}.</strong>}
         </span>
         <span className="mairie-bandeau-reseau-gestes">
@@ -117,6 +119,7 @@ const Croix = () => (
 
 const marche = [
   'Lire toutes les demandes reçues avant la coupure, avec les adresses et les numéros',
+  'Recevoir des demandes par le téléphone d’un agent relié en Bluetooth, ou en collant un SMS',
   'Appeler un habitant, un volontaire, un bénévole ou une entreprise (par la ligne téléphonique)',
   'Voir qui peut aider, le réseau d’entraide, les lieux et la carte de la commune',
   'Imprimer la liste des demandes ou l’exporter vers un tableur',
@@ -130,14 +133,14 @@ const attend: { texte: string; detail: string }[] = [
   { texte: 'Écrire à un habitant ou aux volontaires, proposer une mission, changer la consigne', detail: 'À relire avant l’envoi' },
 ]
 const impossible: { texte: string; faire: string }[] = [
-  { texte: 'Recevoir de nouvelles demandes', faire: 'Notez celles qui arrivent par téléphone ou à l’accueil.' },
+  { texte: 'Recevoir les demandes envoyées par Internet', faire: 'Elles arriveront au retour du réseau. Notez celles faites par téléphone ou à l’accueil.' },
   { texte: 'Déclencher ou terminer le mode crise', faire: 'Sirène, porte-à-porte, haut-parleur ; préfecture pour FR-Alert.' },
   { texte: 'Proposer un foyer, un transport ou du matériel dans l’app d’un volontaire', faire: 'Appelez-le : son numéro s’affiche à la place du bouton.' },
   { texte: 'Ajouter un lieu ou importer une carte de zone', faire: 'L’adresse et le fichier se vérifient en ligne.' },
   { texte: 'Se connecter sur un autre ordinateur', faire: 'Restez connecté sur celui-ci.' },
 ]
 
-export function PageSansReseau({ copieDu, stockagePlein }: { copieDu: string | null; stockagePlein: boolean }) {
+export function PageSansReseau({ copieDu, stockagePlein, children }: { copieDu: string | null; stockagePlein: boolean; children: ReactNode }) {
   const { horsLigne, file } = useReseau()
   return (
     <div className="mairie-pile">
@@ -147,6 +150,7 @@ export function PageSansReseau({ copieDu, stockagePlein }: { copieDu: string | n
           La copie de cet ordinateur est incomplète : son espace de stockage est plein. Imprimez la liste des demandes par précaution.
         </p>
       )}
+      {children}
       <div className="mairie-reseau-colonnes">
         <section className="mairie-panneau" aria-labelledby="titre-marche">
           <h2 id="titre-marche" className="mairie-reseau-titre">

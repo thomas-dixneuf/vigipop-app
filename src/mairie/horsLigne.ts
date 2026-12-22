@@ -155,6 +155,20 @@ const detacher = (file: Geste[], cible: string) =>
     return liees.length ? { ...g, version: version(), valeur: { ...g.valeur, ...Object.fromEntries(liees.map((c) => [c, null])) } } : g
   })
 
+// Une demande reçue par SMS puis par les téléphones voisins change d'identifiant : les gestes en attente suivent
+export function rattacher(ancien: string, nouveau: string) {
+  const file = lireFile()
+  if (!file.some((g) => g.cible === ancien || Object.values(g.valeur).includes(ancien))) return
+  ecrireFile(
+    file.map((g) => ({
+      ...g,
+      version: version(),
+      cible: g.cible === ancien ? nouveau : g.cible,
+      valeur: Object.fromEntries(Object.entries(g.valeur).map(([c, v]) => [c, v === ancien ? nouveau : v])),
+    })),
+  )
+}
+
 export function abandonner(g: Geste) {
   const reste = lireFile().filter((x) => !memeFiche(x, g))
   ecrireFile(g.type === 'insert' ? detacher(reste, g.cible) : reste)
@@ -402,8 +416,9 @@ export function niveauSession(s: Session): string {
 
 // Déconnexion : les données de la commune quittent l'ordinateur, même sans réseau
 export async function seDeconnecter() {
-  const n = etat.file.length
-  const perte = n ? ` ${n} geste${n > 1 ? 's' : ''} en attente d’envoi ${n > 1 ? 'seront perdus' : 'sera perdu'}.` : ''
+  // Demandes arrivées par un téléphone ou un SMS, que le serveur n'a pas encore
+  const n = etat.file.length + (lireCache<{ deposee: boolean }[]>(`relais-${commune}`)?.valeur.filter((r) => !r.deposee).length ?? 0)
+  const perte = n ? ` ${n} envoi${n > 1 ? 's' : ''} en attente ${n > 1 ? 'seront perdus' : 'sera perdu'}.` : ''
   if (etat.horsLigne) {
     if (!window.confirm(`Se déconnecter sans réseau ?${perte} La copie de cet ordinateur sera effacée et vous ne pourrez pas vous reconnecter avant le retour du réseau.`)) return
   } else if (n && !window.confirm(`Se déconnecter ?${perte}`)) return

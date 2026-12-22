@@ -47,6 +47,14 @@ par SMS reçu (à vérifier sur le devis de la passerelle choisie).
   de 48 h), elle remplace la demande SMS en gardant ce que la mairie a déjà fait (statut,
   réponse). Un SMS reçu après la demande de l'app est seulement noté dans le journal.
 
+### Si l'ordinateur de la mairie n'a pas Internet
+La passerelle ci-dessus a besoin d'Internet des deux côtés. Sans Internet, l'habitant envoie son SMS à un vrai mobile de la
+mairie (`VITE_SMS_CELLULE`), et l'agent qui le reçoit le fait entrer dans l'espace mairie :
+- téléphone Android relié en Bluetooth : « Partager » le SMS, choisir vigiPop, vérifier le numéro, « Transmettre » ;
+- sinon : page « Sans réseau », « En collant un SMS reçu ».
+La demande part sur le serveur au retour d'Internet, sans doublon. Détails : `docs/RELAIS-BLUETOOTH.md`.
+Le SMS a besoin d'une antenne qui fonctionne : il ne remplace ni le 112, ni le relais entre téléphones.
+
 ## 2. Code de connexion par SMS (désactivé : la connexion se fait par e-mail)
 
 Choix de Thomas (20/11/2026) : la connexion se fait par un code reçu **par e-mail** (gratuit,

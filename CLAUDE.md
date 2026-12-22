@@ -117,6 +117,11 @@ les secours et l'alerte officielle (FR-Alert), elle ne les remplace jamais.
   gestes gardés puis envoyés au retour ; messages, missions et consigne à relire avant l'envoi ; jamais d'écrasement du travail d'un autre poste.
   L'écran montre toujours ce qui est possible, en attente ou bloqué (`data-reseau`, page `#/mairie/sans-reseau`) et ce que l'habitant ne voit
   pas encore. Ne jamais écrire « 100 % sans réseau ». Impression et export des demandes, bilan de crise sans donnée nominative.
+- **Relais sans Internet** (22/12/2026, `docs/RELAIS-BLUETOOTH.md`, migration 0028) : téléphones Android qui se passent les demandes
+  par Bluetooth (choix de l'habitant, éteint par défaut), jusqu'à un téléphone qui a Internet ou à l'ordinateur de la mairie relié
+  au téléphone d'un agent. Demandes **chiffrées** pour la commune, annonces de la mairie **signées** : ne jamais relayer en clair.
+  Format des paquets en double (`src/relais/paquets.ts` et `supabase/functions/recevoir-relais`) : modifier les deux ensemble.
+  Le plugin Android ne fait que transporter. Toujours dire « sans garantie d'arrivée » ; iPhone et navigateur : rien n'est affiché.
 - **Textes** : écriture inclusive dans les questionnaires habitants (« Blessé(e) », « Sinistré(e) »). Pas de besoin
   « Animaux » dans la demande d'aide. « Je suis en sécurité » peut être annulé (avec confirmation).
 - Accessibilité : zones tactiles ≥ 44 px, vrais `<button>` et `<a>`, contrastes AA.

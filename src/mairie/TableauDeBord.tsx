@@ -29,6 +29,19 @@ import {
   type Resultat,
 } from './horsLigne.ts'
 import { chargerReseau, cleReseau, prechargerCopies } from './copies.ts'
+import PanneauTelephone, { type Diffusion } from './PanneauTelephone.tsx'
+import {
+  annoncerAuTelephone,
+  avecRelayees,
+  deposerRelayees,
+  fermerRelais,
+  ouvrirRelais,
+  preparerAnnonce,
+  preparerCles,
+  publierAnnonce,
+  relayees,
+  useLien,
+} from './lienTelephone.ts'
 import { BandeauReseau, EnAttente, PageSansReseau } from './SansReseau.tsx'
 import { prechargerCarte } from '../outils/carteHorsLigne.ts'
 import { besoins as listeBesoins, centreCommune, libelleLieu, ressources as listeRessources, situations } from '../data/fictif.ts'
@@ -251,6 +264,7 @@ const libelleAction: Record<string, string> = {
   entraide_refusee: 'Aide refusée',
   entraide_annulee: 'Aide annulée',
   sms_recu: 'Demande reçue par SMS',
+  relais_recu: 'Demande reçue par des téléphones voisins',
   sms_doublon: 'SMS en double ignoré',
   entreprise_sollicitee: 'Entreprise sollicitée',
   entreprise_engagee: 'Matériel engagé',
@@ -309,8 +323,12 @@ export default function TableauDeBord({ coordinateur }: { coordinateur: Coordina
   const [recues, setRecues] = useState<Donnees | null>(() => lireCopie(commune))
   const reseau = useReseau()
   const { horsLigne } = reseau
+  const lien = useLien()
   // Ce qui s'affiche : la dernière copie du serveur, avec les gestes de ce poste qui attendent d'être envoyés
-  const donnees = useMemo(() => (recues ? avecGestes(recues, commune, reseau.file) : null), [recues, commune, reseau.file])
+  const donnees = useMemo(
+    () => (recues ? avecGestes({ ...recues, demandes: avecRelayees(recues.demandes, lien.recues) }, commune, reseau.file) : null),
+    [recues, commune, reseau.file, lien.recues],
+  )
   // Première connexion de la mairie : elle renseigne d'abord les risques de sa commune
   // Elle peut passer l'étape si elle ne les connaît pas encore : l'écran revient alors tous les 7 jours,
   // et un rappel reste sur l'Accueil tant que les risques ne sont pas renseignés.
@@ -372,9 +390,11 @@ export default function TableauDeBord({ coordinateur }: { coordinateur: Coordina
     let lues = await avecReseau(lire)
     if (!lues) return signalerCoupure()
     // Retour du réseau : les gestes en attente partent d'abord, puis on relit le résultat
-    if (await viderFile()) lues = (await avecReseau(lire)) ?? lues
+    // et avant eux les demandes arrivées par un téléphone ou un SMS
+    const deposees = await deposerRelayees()
+    if ((await viderFile()) || deposees) lues = (await avecReseau(lire)) ?? lues
     signalerRetour()
-    definirReference(lignesServeur(lues, commune))
+    definirReference(lignesServeur({ ...lues, demandes: avecRelayees(lues.demandes, relayees()) }, commune))
     setRecues(lues)
     setCopieDu(new Date().toISOString())
     setStockagePlein(!garderCopie(commune, lues))
@@ -383,6 +403,7 @@ export default function TableauDeBord({ coordinateur }: { coordinateur: Coordina
   // Tout changement (habitant ou autre coordinateur) recharge le tableau en direct
   useEffect(() => {
     ouvrirFile(commune)
+    ouvrirRelais(commune)
     const copie = lireCopie(commune)
     if (copie) definirReference(lignesServeur(copie, commune))
     // eslint-disable-next-line react/set-state-in-effect
@@ -402,8 +423,37 @@ export default function TableauDeBord({ coordinateur }: { coordinateur: Coordina
       void client.removeChannel(canal)
       window.clearInterval(minuteur)
       window.removeEventListener('online', enLigne)
+      fermerRelais()
     }
   }, [client, commune, charger])
+
+  // Demande arrivée pendant la coupure : son suivi se compare à ce qui était affiché, comme pour les autres
+  useEffect(() => {
+    if (recues && lien.recues.length) definirReference(lignesServeur({ ...recues, demandes: avecRelayees(recues.demandes, lien.recues) }, commune))
+  }, [recues, lien.recues, commune])
+
+  // Annonce signée pour les téléphones sans Internet : crise, consigne, lieux ouverts, accusés de réception.
+  // Avec Internet, ce que les habitants voient déjà ; pendant une coupure, seulement ce que la cellule choisit de faire passer.
+  const [diffusion, setDiffusion] = useState<Diffusion | null>(null)
+  const crise = recues?.crise ?? null
+  const aDiffuser: Diffusion | null = useMemo(() => {
+    if (!crise || !donnees) return null
+    const [c] = superposer('crises', [crise], reseau.file)
+    return { titre: c.titre, consigne: c.consigne, ouverts: donnees.lieux.filter((l) => l.ouvert).map((l) => l.id) }
+  }, [crise, donnees, reseau.file])
+  useEffect(() => {
+    if (!crise || !recues || !lien.cles) return
+    const choisie = horsLigne && diffusion ? diffusion : { titre: crise.titre, consigne: crise.consigne, ouverts: recues.lieux.filter((l) => l.ouvert).map((l) => l.id) }
+    let annule = false
+    void preparerAnnonce({ id: crise.id, titre: choisie.titre, consigne: choisie.consigne, depuis: crise.declenchee_a }, choisie.ouverts, recues.demandes).then((p) => {
+      if (!p || annule) return
+      annoncerAuTelephone(p)
+      if (!horsLigne) void publierAnnonce(p)
+    })
+    return () => {
+      annule = true
+    }
+  }, [crise, recues, lien.cles, lien.recues, horsLigne, diffusion])
 
   // Fin de la coupure simulée (démonstration)
   const simulee = useRef(reseau.simulee)
@@ -422,7 +472,10 @@ export default function TableauDeBord({ coordinateur }: { coordinateur: Coordina
   const criseId = recues?.crise?.id
   useEffect(() => {
     if (!pret) return
-    const garder = () => void prechargerCopies(commune)
+    const garder = () => {
+      void prechargerCopies(commune)
+      void preparerCles(commune)
+    }
     garder()
     if (!serveurLocal) void prechargerCarte([lat, lng])
     const minuteur = window.setInterval(garder, 10 * 60 * 1000)
@@ -499,7 +552,7 @@ export default function TableauDeBord({ coordinateur }: { coordinateur: Coordina
           <span>{donnees.crise.titre}</span>
         </div>
       )}
-      <BandeauReseau copieDu={copieDu} surPage={page === 'sans-reseau'} onReessayer={charger} />
+      <BandeauReseau relie={lien.lien === 'relie'} copieDu={copieDu} surPage={page === 'sans-reseau'} onReessayer={charger} />
 
       {!donnees ? (
         <p style={{ padding: 24 }}>
@@ -618,7 +671,17 @@ export default function TableauDeBord({ coordinateur }: { coordinateur: Coordina
                 </div>
               </div>
             )}
-            {page === 'sans-reseau' && <PageSansReseau copieDu={copieDu} stockagePlein={stockagePlein} />}
+            {page === 'sans-reseau' && (
+              <PageSansReseau copieDu={copieDu} stockagePlein={stockagePlein}>
+                <PanneauTelephone
+                  demandes={donnees.demandes}
+                  aDiffuser={aDiffuser}
+                  diffusee={!!diffusion && JSON.stringify(diffusion) === JSON.stringify(aDiffuser)}
+                  onDiffuser={() => setDiffusion(aDiffuser)}
+                  onRecue={() => void charger()}
+                />
+              </PageSansReseau>
+            )}
             {page === 'bilan' && (
               <div className="mairie-contenu">
                 <div className="mairie-colonne">
@@ -839,6 +902,7 @@ function Demandes({ donnees, communeId, communeNom, coordinateurNom }: { donnees
   const [gardees, setGardees] = useState<string[]>([])
   // Ce qui vient de se passer, dit en clair après chaque geste (ou l'échec)
   const [retour, setRetour] = useState<{ texte: string; erreur?: boolean; etape?: Filtre } | null>(null)
+  const { recues: lienRecues } = useLien()
   // Demande dont on confirme la clôture
   const [aClore, setAClore] = useState<string | null>(null)
   const changerEtape = (f: Filtre) => {
@@ -1034,13 +1098,18 @@ function Demandes({ donnees, communeId, communeNom, coordinateurNom }: { donnees
             </ol>
             <p className="mairie-progression-detail">
               {d.suivie_par && d.statut !== 'transmise' ? `Suivie par ${d.suivie_par}. ` : ''}
-              {file.some((g) => g.table === 'demandes' && g.cible === d.id) ? null : ceQueVoitLHabitant[d.statut]}
+              {lienRecues.some((r) => r.demande.id === d.id && !r.deposee)
+                ? 'Arrivée sans Internet : appelez l’habitant si vous le pouvez, il ne voit pas encore votre suivi.'
+                : file.some((g) => g.table === 'demandes' && g.cible === d.id)
+                  ? null
+                  : ceQueVoitLHabitant[d.statut]}
             </p>
             <EnAttente table="demandes" cible={d.id} texte={(g) => `Pas encore envoyé. ${ceQueVoitLHabitant[(g.avant?.statut as StatutDemande | undefined) ?? 'transmise'].replace('voit', 'voit toujours')}`} />
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
               {urgent && <span className="mairie-etiquette mairie-etiquette--urgent">Prioritaire</span>}
               {d.personne_vulnerable && <span className="mairie-etiquette mairie-etiquette--urgent">Personne vulnérable</span>}
               {d.source === 'sms' && <span className="mairie-etiquette">Reçue par SMS</span>}
+              {d.source === 'relais' && <span className="mairie-etiquette">Reçue par des téléphones voisins</span>}
               <span className="mairie-etiquette">
                 {d.personnes} personne{d.personnes > 1 ? 's' : ''}
               </span>

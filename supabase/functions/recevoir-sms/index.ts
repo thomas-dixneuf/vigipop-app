@@ -11,6 +11,10 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4'
 
 const situations: Record<string, string> = {
+  // Libellés de l'app (src/data/fictif.ts), puis ceux des versions précédentes
+  'sinistré(e), en sécurité': 'sinistre',
+  'bloqué(e) chez moi': 'bloque',
+  'blessé(e)': 'blesse',
   'sinistré, en sécurité': 'sinistre',
   'bloqué chez moi': 'bloque',
   "besoin d'évacuation": 'evac',

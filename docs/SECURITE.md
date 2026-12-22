@@ -60,6 +60,11 @@ session valide (double authentification). À demander à la commune : session de
 disque chiffré (BitLocker), pas d'ordinateur partagé. À citer dans le contrat RGPD avec la commune.
 Détails : `docs/MAIRIE-SANS-RESEAU.md`.
 
+## Relais entre téléphones
+Une demande relayée est chiffrée pour la commune : les téléphones qui la transportent ne peuvent pas la lire. La clé privée de
+la commune est dans la table `cles_relais` (cellule de crise seulement, double authentification) et sur les ordinateurs de la
+cellule, avec la copie locale : même protection à demander. Ordinateur volé : renouveler la clé (`docs/RELAIS-BLUETOOTH.md`).
+
 ## À faire hors du code (Thomas)
 - Double authentification sur Google (Gmail), GitHub, Supabase, Firebase, Apple, OVH, WordPress.
 - Gestionnaire de mots de passe, un mot de passe long et différent par service.

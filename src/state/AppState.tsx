@@ -12,6 +12,8 @@ import {
 } from '../data/fictif'
 import { distanceMetres } from '../outils/carte'
 import { communeFictive, memeCommune, nomDeCommune } from '../outils/commune'
+import { confierMaDemande, ecouterAnnonces, maDemandeRecue, noterCommune, reglerBesoin, reprendreMaDemande } from '../relais/relais.ts'
+import { relaisDisponible } from '../relais/transport.ts'
 import { prechargerCarte } from '../outils/carteHorsLigne'
 import {
   assurerSession,
@@ -51,6 +53,13 @@ export type Demande = {
   reponseMairie?: string
   // Commune qui traite la demande : celle où l'on se trouvait en l'envoyant (absente : sa commune)
   communeId?: string
+  // Relais entre téléphones (absents des demandes enregistrées avant) : preuve que la demande est à ce téléphone,
+  // heure de la première et de la dernière version
+  jeton?: string
+  cree?: number
+  maj?: number
+  // La mairie l'a reçue par un voisin, et l'a confirmé
+  recueParRelais?: boolean
 }
 
 export type Utilisateur = {
@@ -152,6 +161,8 @@ type Etat = {
   ouvertureSignalee: string | null
   // Compte effacé après 3 ans sans ouverture : message au lancement et recréation pré-remplie
   compteEfface: boolean
+  // Dernière lecture réussie du serveur : une annonce relayée plus ancienne est ignorée
+  serveurLu: { commune: string; a: number } | null
 }
 
 type AppStateValue = Etat & {
@@ -166,7 +177,7 @@ type AppStateValue = Etat & {
   declarerEnSecurite: () => void
   // Clic par erreur : on revient à « Êtes-vous en sécurité ? »
   annulerEnSecurite: () => void
-  enregistrerDemande: (demande: Omit<Demande, 'id' | 'statut' | 'envoyee'> & { id?: string }) => void
+  enregistrerDemande: (demande: Omit<Demande, 'id' | 'statut' | 'envoyee' | 'jeton' | 'cree' | 'maj' | 'recueParRelais'> & { id?: string }) => void
   connecter: (utilisateur: Utilisateur, nouveauCompte: boolean) => void
   lancerVisite: () => void
   terminerVisite: () => void
@@ -251,6 +262,7 @@ const etatInitial: Etat = {
   idCompte: null,
   ouvertureSignalee: null,
   compteEfface: false,
+  serveurLu: null,
 }
 
 // Ce qui reste sur le téléphone après une déconnexion : uniquement les informations publiques
@@ -275,6 +287,7 @@ function etatPublic(e: Etat): Etat {
     geolocProposee: e.geolocProposee,
     // Le message « compte effacé » doit survivre à l'effacement des données personnelles
     compteEfface: e.compteEfface,
+    serveurLu: e.serveurLu,
   }
 }
 
@@ -375,7 +388,10 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   // Clés déjà annoncées, lues de façon synchrone pour ne jamais notifier deux fois
   const dejaAnnoncees = useRef(new Set([...etat.notifications.map((n) => n.cle), ...etat.notificationsEffacees]))
 
+  // Dernier état, lu par les événements du relais
+  const etatCourant = useRef(etat)
   useEffect(() => {
+    etatCourant.current = etat
     try {
       localStorage.setItem(CLE_STOCKAGE, JSON.stringify(etat))
     } catch {
@@ -484,8 +500,10 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       .eq('id', id)
       .maybeSingle()
       .then(({ data }) => {
-        const commune = data as { nom: string; risques?: string[] } | null
+        const commune = data as ({ nom: string; risques?: string[] } & Parameters<typeof noterCommune>[1]) | null
         if (!commune) return
+        // Clés de la commune et dernière annonce signée, pour le relais entre téléphones
+        if (relaisDisponible) noterCommune(id, commune)
         const nom = commune.nom?.trim() || null
         const risques = commune.risques ?? []
         setEtat((e) =>
@@ -499,6 +517,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       .eq('commune_id', id)
       .order('created_at')
       .then(({ data, error }) => !error && setEtat((e) => (pourElle(e) ? { ...e, zonesRisque: data as ZoneRisqueServeur[] } : e)))
+    const lectureA = Date.now()
     const [crise, lieux, mission, zones] = await Promise.all([
       serveur.from('crises').select('id, titre, consigne, active, declenchee_a').eq('commune_id', id).eq('active', true).maybeSingle(),
       serveur.from('lieux').select('id, type, nom, details, distance, places, ouvert, adresse, lat, lng').eq('commune_id', id).order('nom'),
@@ -520,6 +539,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         // Missions closes par la mairie : on oublie les réponses qui s'y rapportaient
         missionAcceptee: e.missionAcceptee && ouvertes.has(e.missionAcceptee) ? e.missionAcceptee : null,
         missionsRefusees: e.missionsRefusees.filter((id) => ouvertes.has(id)),
+        serveurLu: { commune: id, a: lectureA },
       }
       if (active) {
         return { ...suite, mode: 'crise', alerte: { id: active.id, titre: active.titre, consigne: active.consigne, heure: heure(active.declenchee_a) } }
@@ -569,7 +589,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     ;(async () => {
       try {
         await assurerSession(client)
-        const ligne = {
+        const ligne: Record<string, unknown> = {
           id: demande.id,
           commune_id: demande.communeId ?? COMMUNE_ID,
           reference: demande.reference,
@@ -581,13 +601,24 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
           prenom: demande.prenom,
           telephone: demande.telephone,
           nom: demande.nom ?? '',
+          ...(demande.jeton && demande.maj ? { jeton_relais: demande.jeton, maj_relais: new Date(demande.maj).toISOString() } : {}),
         }
         let { error } = await client.from('demandes').upsert(ligne)
+        // Colonnes absentes tant que la migration 0028 n'est pas lancée : la demande part quand même
+        if (error && /_relais/.test(error.message)) {
+          delete ligne.jeton_relais
+          delete ligne.maj_relais
+          ;({ error } = await client.from('demandes').upsert(ligne))
+        }
         // Colonne « nom » absente tant que la migration 0019 n'est pas lancée : la demande part quand même, sans le nom
         if (error && /nom/.test(error.message)) {
-          const { nom: _nom, ...sansNom } = ligne
-          void _nom
-          ;({ error } = await client.from('demandes').upsert(sansNom))
+          delete ligne.nom
+          ;({ error } = await client.from('demandes').upsert(ligne))
+        }
+        // Déjà arrivée par un voisin : ce téléphone la reprend à son nom, puis envoie sa dernière version
+        if (error && demande.jeton) {
+          const { data: reprise } = await client.rpc('reprendre_demande_relais', { p_id: demande.id, p_jeton: demande.jeton })
+          if (reprise) ({ error } = await client.from('demandes').upsert(ligne))
         }
         if (!error) marquer()
       } catch {
@@ -598,6 +629,63 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       annule = true
     }
   }, [demande, enLigne, essai])
+
+  // ─── Relais entre téléphones, sans Internet (Android, docs/RELAIS-BLUETOOTH.md) ───
+  // Une demande qui n'est pas partie est aussi confiée, chiffrée, aux téléphones voisins
+  useEffect(() => {
+    if (!relaisDisponible) return
+    if (!demande || demande.envoyee) return reprendreMaDemande()
+    if (!demande.jeton || !demande.maj) return
+    // Laisse d'abord sa chance à l'envoi direct
+    const minuteur = window.setTimeout(
+      () =>
+        confierMaDemande(
+          {
+            id: demande.id,
+            jeton: demande.jeton!,
+            maj: demande.maj!,
+            cree: demande.cree ?? demande.maj!,
+            reference: demande.reference,
+            situation: demande.situation,
+            besoins: demande.besoins,
+            personnes: demande.personnes,
+            vulnerable: demande.personneVulnerable,
+            position: demande.position,
+            prenom: demande.prenom,
+            nom: demande.nom ?? '',
+            telephone: demande.telephone,
+          },
+          demande.communeId ?? COMMUNE_ID,
+        ),
+      5000,
+    )
+    return () => window.clearTimeout(minuteur)
+  }, [demande])
+  // Actif seulement quand il sert : crise, coupure ou demande en attente
+  const relaisUtile = etat.mode === 'crise' || !enLigne || (!!demande && !demande.envoyee)
+  useEffect(() => {
+    if (relaisDisponible) reglerBesoin(relaisUtile)
+  }, [relaisUtile])
+  // Annonce de la mairie arrivée par un voisin, signature déjà vérifiée
+  useEffect(() => {
+    if (!relaisDisponible) return
+    return ecouterAnnonces(async (commune, annonce, m) => {
+      const id = etatCourant.current.demande?.id
+      const recue = !!id && (await maDemandeRecue(annonce, id))
+      setEtat((e) => {
+        const suite = recue && e.demande?.id === id && !e.demande.envoyee && !e.demande.recueParRelais ? { ...e, demande: { ...e.demande, recueParRelais: true } } : e
+        // Le serveur a répondu depuis : lui seul fait foi
+        if (idActif(suite) !== commune || (suite.serveurLu?.commune === commune && suite.serveurLu.a >= m)) return suite
+        const { crise, ouverts } = annonce
+        return {
+          ...suite,
+          mode: 'crise',
+          alerte: { id: crise.id, titre: crise.titre, consigne: crise.consigne, heure: heure(crise.depuis) },
+          lieux: suite.lieux?.map((l) => ({ ...l, ouvert: ouverts.includes(l.id) })) ?? null,
+        }
+      })
+    })
+  }, [])
 
   // ─── Suivi en direct du statut décidé par la mairie ───
   const idSuivi = demande?.envoyee ? demande.id : null
@@ -818,6 +906,9 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
           envoyee: false,
           // La commune où l'on se trouve traite la demande ; une mise à jour garde la même
           communeId: id && e.demande?.id === id ? e.demande.communeId : idActif(e),
+          jeton: (id && e.demande?.id === id && e.demande.jeton) || crypto.randomUUID(),
+          cree: (id && e.demande?.id === id && e.demande.cree) || Date.now(),
+          maj: Date.now(),
         },
       })),
     // La visite guidée n'est proposée d'office qu'une fois par téléphone
