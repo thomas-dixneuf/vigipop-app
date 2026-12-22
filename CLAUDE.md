@@ -114,7 +114,7 @@ les secours et l'alerte officielle (FR-Alert), elle ne les remplace jamais.
   (compétences ; mobiliser → fin de mission). Chaque changement de statut passe au journal.
 - **Mairie hors ligne** : dernière liste gardée sur l'ordinateur (effacée à la déconnexion), impression
   et export des demandes, bilan de crise sans donnée nominative.
-- **Textes** : écriture inclusive dans les questionnaires habitants (« Blessé(e) », « Sinistré(e) »). Pas de besoin
+- **Textes** : jamais « jour J » (Thomas, 22/12/2026) : « en cas de crise » ou « le moment venu ». vigiPop agit (il montre, propose, prévient) et la mairie organise. Écriture inclusive dans les questionnaires habitants (« Blessé(e) », « Sinistré(e) »). Pas de besoin
   « Animaux » dans la demande d'aide. « Je suis en sécurité » peut être annulé (avec confirmation).
 - Accessibilité : zones tactiles ≥ 44 px, vrais `<button>` et `<a>`, contrastes AA.
 
