@@ -212,6 +212,10 @@ function Cadre({ children }: { children: React.ReactNode }) {
   )
 }
 
+// L'écran s'ouvre même sans réseau : dire que c'est la connexion Internet qui manque, pas le compte
+const SERVEUR_INJOIGNABLE =
+  'Pas d’accès au serveur vigiPop : se connecter demande Internet. Vérifiez le Wi-Fi, un VPN ou un antivirus, ou utilisez un ordinateur où l’espace mairie est déjà ouvert.'
+
 function ConnexionMairie() {
   const [oubli, setOubli] = useState(false)
   if (oubli) return <MotDePasseOublie onRetour={() => setOubli(false)} />
@@ -234,6 +238,7 @@ function MotDePasseOublie({ onRetour }: { onRetour: () => void }) {
     setErreur('')
     const { error } = await serveur!.auth.signInWithOtp({ email: email.trim().toLowerCase(), options: { shouldCreateUser: false } })
     setEnvoi(false)
+    if (error?.name === 'AuthRetryableFetchError') return setErreur(SERVEUR_INJOIGNABLE)
     if (error) return setErreur('Le code n’a pas pu être envoyé. Vérifiez l’adresse e-mail de la mairie, ou réessayez dans une minute.')
     setCodeEnvoye(true)
   }
@@ -246,7 +251,11 @@ function MotDePasseOublie({ onRetour }: { onRetour: () => void }) {
     setEnvoi(false)
     if (error) {
       sessionStorage.removeItem(CLE_NOUVEAU)
-      setErreur('Code incorrect ou expiré. Vérifiez l’e-mail (et les courriers indésirables), ou demandez un nouveau code.')
+      setErreur(
+        error.name === 'AuthRetryableFetchError'
+          ? SERVEUR_INJOIGNABLE
+          : 'Code incorrect ou expiré. Vérifiez l’e-mail (et les courriers indésirables), ou demandez un nouveau code.',
+      )
     }
   }
 
@@ -321,7 +330,7 @@ function ConnexionParMotDePasse({ onOubli }: { onOubli: () => void }) {
     if (error)
       setErreur(
         error.name === 'AuthRetryableFetchError'
-          ? 'Pas de réseau : la première connexion a besoin d’Internet. Utilisez un ordinateur où l’espace mairie est déjà ouvert.'
+          ? SERVEUR_INJOIGNABLE
           : 'E-mail ou mot de passe incorrect.',
       )
   }
