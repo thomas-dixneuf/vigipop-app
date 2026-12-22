@@ -6,7 +6,7 @@ import { libelleRessource, type Volontaire } from './aidants.ts'
 import type { Benevole, Entreprise } from './Partenaires.tsx'
 
 // Réseau d'entraide de la commune (18/12/2026) : la mairie fait vivre ses volontaires toute l'année,
-// voit où il en manque, et leur écrit. C'est ici qu'elle prépare la crise, pas le jour J.
+// voit où il en manque, et leur écrit. C'est ici qu'elle prépare la crise, pas pendant.
 
 type Inscrit = Volontaire & { disponible?: boolean }
 type Message = { id: string; texte: string; categorie: string; created_at: string }
@@ -23,7 +23,7 @@ function secteurDe(v: Inscrit, centre: [number, number]): Secteur {
   return dx > 0 ? 'Est' : 'Ouest'
 }
 
-// Ce qui manque le plus souvent le jour J : un véhicule et un toit dans chaque secteur
+// Ce qui manque le plus souvent en crise : un véhicule et un toit dans chaque secteur
 const essentiels = ['vehicule', 'heb'] as const
 
 type Props = { communeId: string; centre: [number, number]; enCrise: boolean; benevoles: Benevole[]; entreprises: Entreprise[] }
