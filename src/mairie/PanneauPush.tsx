@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { serveurMairie as serveur } from '../services/serveur.ts'
+import { useReseau } from './horsLigne.ts'
 
 const base64Url = (octets: ArrayBuffer | Uint8Array) =>
   btoa(String.fromCharCode(...new Uint8Array(octets)))
@@ -21,16 +22,19 @@ export default function PanneauPush() {
   const [etat, setEtat] = useState<'verification' | 'actif' | 'a-configurer'>('verification')
   const [cles, setCles] = useState<{ publique: string; privee: string } | null>(null)
 
+  const { horsLigne } = useReseau()
+
   useEffect(() => {
+    if (horsLigne) return
     void serveur!.functions
       .invoke<{ cle_publique: string }>('envoyer-push', { method: 'GET' })
       .then(({ data, error }) => setEtat(!error && data?.cle_publique ? 'actif' : 'a-configurer'))
-  }, [])
+  }, [horsLigne])
 
   return (
     <section className="mairie-panneau" aria-labelledby="titre-push">
       <h2 id="titre-push">Alertes sur les téléphones</h2>
-      {etat === 'verification' && <p className="texte-doux">Vérification…</p>}
+      {etat === 'verification' && <p className="texte-doux">{horsLigne ? 'Vérification impossible sans réseau.' : 'Vérification…'}</p>}
       {etat === 'actif' && (
         <p style={{ fontSize: 14 }}>
           <span className="mairie-etiquette mairie-etiquette--ok">✓ Actives</span> Les habitants qui ont activé les alertes sont prévenus même app fermée.

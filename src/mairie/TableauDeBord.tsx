@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import CarteInteractive, { type Repere } from '../components/CarteInteractive.tsx'
 import { LogoEnLigne } from '../components/Logo.tsx'
@@ -10,11 +10,32 @@ import { PanneauBenevoles, PanneauEntreprises, type Benevole, type Entreprise } 
 import { ActionsListe, PanneauBilan } from './Rapports.tsx'
 import { QuiPeutAider, RenfortsMission } from './Renforts.tsx'
 import { aidantsPour, correspondances, libelleBesoin, libelleRessource, type Engagement, type Volontaire } from './aidants.ts'
-import { ecrireCache, effacerCacheMairie, lireCache } from './cache.ts'
+import { ecrireCache, lireCache } from './cache.ts'
+import {
+  avecReseau,
+  definirReference,
+  envoyer,
+  ouvrirFile,
+  phrase,
+  seDeconnecter,
+  signalerCoupure,
+  signalerRetour,
+  simulerCoupure,
+  superposer,
+  useLecture,
+  useReseau,
+  viderFile,
+  type Geste,
+  type Resultat,
+} from './horsLigne.ts'
+import { chargerReseau, cleReseau, prechargerCopies } from './copies.ts'
+import { BandeauReseau, EnAttente, PageSansReseau } from './SansReseau.tsx'
+import { prechargerCarte } from '../outils/carteHorsLigne.ts'
 import { besoins as listeBesoins, centreCommune, libelleLieu, ressources as listeRessources, situations } from '../data/fictif.ts'
 import {
   heure,
   lienTelephone,
+  serveurLocal,
   serveurMairie as serveur,
   type CriseServeur,
   type DemandeServeur,
@@ -64,7 +85,7 @@ type Donnees = {
 
 // Pages de l'espace mairie : une liste simple, chaque page avec une ligne qui dit à quoi elle sert.
 // En crise : les demandes et tous ceux qui peuvent aider réunis sur une seule page, pour faire les liens sans changer de page.
-type Page = '' | 'renforts' | 'reseau' | 'lieux' | 'parametres' | 'bilan'
+type Page = '' | 'renforts' | 'reseau' | 'lieux' | 'parametres' | 'bilan' | 'sans-reseau'
 type InfoPage = { id: Page; titre: string; sous: string }
 // Tous ceux qui peuvent aider (habitants, Protection civile, entreprises) sont dans « Réseau d'entraide » ;
 // « Demandes et aidants » n'existe qu'en crise, ou hors crise tant qu'une demande attend une réponse.
@@ -83,6 +104,8 @@ function pagesMenu(enCrise: boolean, avecDemandes = enCrise): InfoPage[] {
 }
 // Rarement modifiés : en bas du menu, à part
 const pageParametres: InfoPage = { id: 'parametres', titre: 'Paramètres', sous: 'Risques de la commune, alertes' }
+// Dans le menu pendant une coupure, ou tant qu'un geste attend d'être envoyé ; sinon ouverte depuis « Paramètres »
+const pageSansReseau: InfoPage = { id: 'sans-reseau', titre: 'Sans réseau', sous: 'Ce qui marche, ce qui attend d’être envoyé' }
 // Anciennes adresses de pages, gardées pour les favoris
 const anciennesPages: Record<string, string> = {
   demandes: '/mairie/renforts',
@@ -94,7 +117,7 @@ const anciennesPages: Record<string, string> = {
 // Les demandes n'apparaissent qu'en crise, ou s'il reste une demande ouverte à traiter (annoncée sur l'Accueil).
 const demandeOuverte = (donnees: Donnees) => donnees.demandes.some((d) => d.statut === 'transmise' || d.statut === 'prise_en_charge')
 function pagesVisibles(donnees: Donnees): Page[] {
-  return [...pagesMenu(!!donnees.crise, demandeOuverte(donnees)), pageParametres].map((p) => p.id)
+  return [...pagesMenu(!!donnees.crise, demandeOuverte(donnees)), pageParametres, pageSansReseau].map((p) => p.id)
 }
 // Une phrase sous le titre de chaque page : à quoi elle sert, en une lecture
 function descriptionPage(page: Page, enCrise: boolean): string {
@@ -106,6 +129,7 @@ function descriptionPage(page: Page, enCrise: boolean): string {
     reseau: 'Tous ceux qui peuvent aider, toute l’année : les habitants volontaires, les bénévoles de la Protection civile et les entreprises qui prêtent du matériel.',
     lieux: 'Gymnases, salles et points d’eau : seuls les lieux ouverts s’affichent chez les habitants.',
     parametres: 'Réglages rarement modifiés : risques connus de la commune (DICRIM) et alertes sur les téléphones.',
+    'sans-reseau': 'Pendant une coupure, vous continuez sur la copie de cet ordinateur. Voici ce qui marche et ce qui attend.',
     bilan: 'Tout ce que la cellule de crise a fait, et le bilan à transmettre (sans nom ni numéro).',
   }[page]
 }
@@ -237,11 +261,56 @@ const libelleAction: Record<string, string> = {
   sms_fusionne: 'Demande SMS rejointe par l\'app',
 }
 
+// Copie du tableau sur l'ordinateur. Les zones exposées, parfois très lourdes, sont gardées à part :
+// si la place manque, la liste des demandes passe avant elles.
+function lireCopie(commune: string): Donnees | null {
+  const copie = lireCache<Donnees>(`tableau-${commune}`)?.valeur
+  return copie ? { ...copie, zonesRisque: lireCache<ZoneRisqueServeur[]>(`zones-${commune}`)?.valeur ?? copie.zonesRisque ?? [] } : null
+}
+function garderCopie(commune: string, lues: Donnees) {
+  const gardee = ecrireCache(`tableau-${commune}`, { ...lues, zonesRisque: [] })
+  return ecrireCache(`zones-${commune}`, lues.zonesRisque) && gardee
+}
+
+// Les fiches telles que le serveur les a envoyées, pour repérer plus tard ce qu'un collègue a changé
+const lignesServeur = (d: Donnees, commune: string) => ({
+  demandes: d.demandes,
+  lieux: d.lieux,
+  missions: d.missions,
+  zones_danger: d.zones,
+  zones_risque: d.zonesRisque,
+  entreprises_convention: d.entreprises ?? [],
+  benevoles_association: d.benevoles ?? [],
+  crises: d.crise ? [d.crise] : [],
+  communes: [{ id: commune, risques: d.risques, ...d.position }],
+})
+
+function avecGestes(d: Donnees, commune: string, file: Geste[]): Donnees {
+  if (file.length === 0) return d
+  const [ville] = superposer('communes', [{ id: commune, risques: d.risques, ...d.position }], file)
+  return {
+    ...d,
+    risques: ville.risques,
+    position: ville.lat != null && ville.lng != null ? { lat: ville.lat, lng: ville.lng, rayon_km: ville.rayon_km ?? 5 } : null,
+    demandes: superposer('demandes', d.demandes, file),
+    lieux: superposer('lieux', d.lieux, file),
+    missions: superposer('missions', d.missions, file),
+    zones: superposer('zones_danger', d.zones, file),
+    zonesRisque: superposer('zones_risque', d.zonesRisque, file),
+    entreprises: superposer('entreprises_convention', d.entreprises ?? [], file, { statut: 'disponible' }),
+    benevoles: superposer('benevoles_association', d.benevoles ?? [], file, { statut: 'disponible' }),
+  }
+}
+
 export default function TableauDeBord({ coordinateur }: { coordinateur: Coordinateur }) {
   const client = serveur!
   const commune = coordinateur.communeId
   // Dernière liste reçue, gardée sur l'ordinateur : affichée tout de suite, et si le serveur ne répond plus
-  const [donnees, setDonnees] = useState<Donnees | null>(() => lireCache<Donnees>(`tableau-${commune}`)?.valeur ?? null)
+  const [recues, setRecues] = useState<Donnees | null>(() => lireCopie(commune))
+  const reseau = useReseau()
+  const { horsLigne } = reseau
+  // Ce qui s'affiche : la dernière copie du serveur, avec les gestes de ce poste qui attendent d'être envoyés
+  const donnees = useMemo(() => (recues ? avecGestes(recues, commune, reseau.file) : null), [recues, commune, reseau.file])
   // Première connexion de la mairie : elle renseigne d'abord les risques de sa commune
   // Elle peut passer l'étape si elle ne les connaît pas encore : l'écran revient alors tous les 7 jours,
   // et un rappel reste sur l'Accueil tant que les risques ne sont pas renseignés.
@@ -249,9 +318,10 @@ export default function TableauDeBord({ coordinateur }: { coordinateur: Coordina
   const premierPassage = !passageTermine && !!donnees && donnees.risques.length === 0
   const setPremierPassage = (v: boolean) => setPassageTermine(!v)
   const [copieDu, setCopieDu] = useState<string | null>(() => lireCache<Donnees>(`tableau-${commune}`)?.a ?? null)
-  const [erreur, setErreur] = useState('')
+  const [stockagePlein, setStockagePlein] = useState(false)
 
-  const charger = useCallback(async () => {
+  // Lit tout le tableau ; null : serveur injoignable
+  const lire = useCallback(async (): Promise<Donnees | null> => {
     const [crise, demandes, lieux, missions, reponses, volontaires, hebergements, zones, journal, communeLue, entraides, zonesRisque, entreprises, benevoles] = await Promise.all([
       client.from('crises').select('id, titre, consigne, active, declenchee_a').eq('commune_id', commune).eq('active', true).maybeSingle(),
       client.from('demandes').select('*').eq('commune_id', commune).order('created_at', { ascending: false }).limit(300),
@@ -272,15 +342,9 @@ export default function TableauDeBord({ coordinateur }: { coordinateur: Coordina
       client.from('benevoles_association').select('*').eq('commune_id', commune).order('nom'),
     ])
     const echec = [crise, demandes, lieux, missions, reponses, volontaires, hebergements, zones, journal].find((r) => r.error)
-    if (echec) {
-      setErreur(navigator.onLine ? 'Connexion au serveur perdue.' : 'Vous êtes hors ligne.')
-      setCopieDu(lireCache(`tableau-${commune}`)?.a ?? null)
-      return
-    }
-    setErreur('')
-    setCopieDu(null)
+    if (echec) return null
     const criseActive = crise.data as CriseServeur | null
-    const lues: Donnees = {
+    return {
       crise: criseActive,
       risques: (communeLue.data as { risques?: string[] } | null)?.risques ?? [],
       hebergementAuto: (communeLue.data as { hebergement_auto?: boolean } | null)?.hebergement_auto ?? true,
@@ -302,12 +366,25 @@ export default function TableauDeBord({ coordinateur }: { coordinateur: Coordina
       entreprises: (entreprises.data as Entreprise[] | null) ?? [],
       benevoles: (benevoles.data as Benevole[] | null) ?? [],
     }
-    setDonnees(lues)
-    ecrireCache(`tableau-${commune}`, lues)
   }, [client, commune])
+
+  const charger = useCallback(async () => {
+    let lues = await avecReseau(lire)
+    if (!lues) return signalerCoupure()
+    // Retour du réseau : les gestes en attente partent d'abord, puis on relit le résultat
+    if (await viderFile()) lues = (await avecReseau(lire)) ?? lues
+    signalerRetour()
+    definirReference(lignesServeur(lues, commune))
+    setRecues(lues)
+    setCopieDu(new Date().toISOString())
+    setStockagePlein(!garderCopie(commune, lues))
+  }, [lire, commune])
 
   // Tout changement (habitant ou autre coordinateur) recharge le tableau en direct
   useEffect(() => {
+    ouvrirFile(commune)
+    const copie = lireCopie(commune)
+    if (copie) definirReference(lignesServeur(copie, commune))
     // eslint-disable-next-line react/set-state-in-effect
     void charger()
     const filtre = `commune_id=eq.${commune}`
@@ -327,6 +404,30 @@ export default function TableauDeBord({ coordinateur }: { coordinateur: Coordina
       window.removeEventListener('online', enLigne)
     }
   }, [client, commune, charger])
+
+  // Fin de la coupure simulée (démonstration)
+  const simulee = useRef(reseau.simulee)
+  useEffect(() => {
+    // eslint-disable-next-line react/set-state-in-effect
+    if (simulee.current && !reseau.simulee) void charger()
+    simulee.current = reseau.simulee
+  }, [reseau.simulee, charger])
+
+  // Pendant que le réseau marche, l'ordinateur garde aussi ce qui servira pendant une coupure :
+  // réseau d'entraide, bilan, fond de carte de la commune
+  const lat = recues?.position?.lat ?? centreCommune[0]
+  const lng = recues?.position?.lng ?? centreCommune[1]
+  const pret = !!recues && !horsLigne
+  // Une crise commence ou se termine : le bilan change, la copie est refaite tout de suite
+  const criseId = recues?.crise?.id
+  useEffect(() => {
+    if (!pret) return
+    const garder = () => void prechargerCopies(commune)
+    garder()
+    if (!serveurLocal) void prechargerCarte([lat, lng])
+    const minuteur = window.setInterval(garder, 10 * 60 * 1000)
+    return () => window.clearInterval(minuteur)
+  }, [pret, commune, lat, lng, criseId])
 
   // Nouvelle demande : le nombre s'affiche dans l'onglet du navigateur et un son retentit (coupable),
   // pour qu'une demande ne passe pas inaperçue quand l'agent est au téléphone ou sur une autre page
@@ -355,7 +456,7 @@ export default function TableauDeBord({ coordinateur }: { coordinateur: Coordina
   const centre: [number, number] = donnees?.position ? [donnees.position.lat, donnees.position.lng] : centreCommune
 
   return (
-    <div className="mairie">
+    <div className="mairie" data-sans-reseau={horsLigne || undefined}>
       <header className="mairie-barre">
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <span className="logo-sur-bleu" style={{ display: 'flex' }}>
@@ -375,14 +476,16 @@ export default function TableauDeBord({ coordinateur }: { coordinateur: Coordina
           <button type="button" className="mairie-bouton mairie-bouton--barre" aria-pressed={son} onClick={basculerSon}>
             {son ? 'Son des alertes : activé' : 'Son des alertes : coupé'}
           </button>
+          {serveurLocal && (
+            <button type="button" className="mairie-bouton mairie-bouton--barre" aria-pressed={reseau.simulee} onClick={() => simulerCoupure(!reseau.simulee)}>
+              {reseau.simulee ? 'Rétablir le réseau (démo)' : 'Simuler une coupure (démo)'}
+            </button>
+          )}
           <BoutonInstaller />
           <button
             type="button"
             className="mairie-bouton"
-            onClick={() => {
-              effacerCacheMairie()
-              void client.auth.signOut()
-            }}
+            onClick={() => void seDeconnecter()}
           >
             Se déconnecter
           </button>
@@ -396,19 +499,12 @@ export default function TableauDeBord({ coordinateur }: { coordinateur: Coordina
           <span>{donnees.crise.titre}</span>
         </div>
       )}
-      {erreur && (
-        <p role="alert" style={{ background: 'var(--urgence-pale)', color: 'var(--urgence-fonce)', padding: '10px 24px', fontWeight: 600 }}>
-          {erreur}{' '}
-          {donnees && copieDu
-            ? `Vous voyez la liste enregistrée sur cet ordinateur à ${heure(copieDu)} : imprimez-la si la coupure dure. Les changements reprendront au retour du réseau.`
-            : donnees
-              ? 'Vous voyez la dernière liste reçue : imprimez-la si la coupure dure. Nouvel essai automatique.'
-              : 'Nouvel essai automatique.'}
-        </p>
-      )}
+      <BandeauReseau copieDu={copieDu} surPage={page === 'sans-reseau'} onReessayer={charger} />
 
       {!donnees ? (
-        <p style={{ padding: 24 }}>Chargement…</p>
+        <p style={{ padding: 24 }}>
+          {horsLigne ? 'Cet ordinateur n’a pas encore de copie des informations de la commune. Elles s’afficheront au retour du réseau.' : 'Chargement…'}
+        </p>
       ) : premierPassage && !donnees.crise ? (
         <PremierPassage
           risques={donnees.risques}
@@ -429,10 +525,10 @@ export default function TableauDeBord({ coordinateur }: { coordinateur: Coordina
         <Navigate to="/mairie" replace />
       ) : (
         <div className="mairie-cadre">
-          <Navigation page={page} donnees={donnees} />
+          <Navigation page={page} donnees={donnees} sansReseau={horsLigne || reseau.file.length > 0} enAttente={reseau.file.length} />
           <main className="mairie-page" aria-labelledby="titre-page">
             <h1 id="titre-page" className="mairie-titre-page">
-              {[...pagesMenu(!!donnees.crise, demandeOuverte(donnees)), pageParametres].find((p) => p.id === page)?.titre ?? 'Accueil'}
+              {[...pagesMenu(!!donnees.crise, demandeOuverte(donnees)), pageParametres, pageSansReseau].find((p) => p.id === page)?.titre ?? 'Accueil'}
             </h1>
             {descriptionPage(page, !!donnees.crise) && <p className="mairie-description-page">{descriptionPage(page, !!donnees.crise)}</p>}
             {page === '' && (
@@ -502,6 +598,15 @@ export default function TableauDeBord({ coordinateur }: { coordinateur: Coordina
                   <PanneauRisques risques={donnees.risques} communeId={commune} onEnregistre={() => void charger()} />
                 </div>
                 <div className="mairie-colonne">
+                  <section className="mairie-panneau" aria-labelledby="titre-coupure">
+                    <h2 id="titre-coupure">En cas de coupure de réseau</h2>
+                    <p className="texte-doux" style={{ margin: 0 }}>
+                      Cet ordinateur garde une copie des informations de la commune. Voyez d’avance ce qui marche encore sans réseau.
+                    </p>
+                    <Link to="/mairie/sans-reseau" className="mairie-bouton" style={{ alignSelf: 'flex-start' }}>
+                      Voir ce qui marche sans réseau
+                    </Link>
+                  </section>
                   <PanneauPosition position={donnees.position ?? null} communeId={commune} communeNom={coordinateur.communeNom} onEnregistre={() => void charger()} />
                   {/* Réglage technique des notifications : pour l'équipe vigiPop, pas pour l'agent de mairie */}
                   <details className="mairie-panneau">
@@ -513,6 +618,7 @@ export default function TableauDeBord({ coordinateur }: { coordinateur: Coordina
                 </div>
               </div>
             )}
+            {page === 'sans-reseau' && <PageSansReseau copieDu={copieDu} stockagePlein={stockagePlein} />}
             {page === 'bilan' && (
               <div className="mairie-contenu">
                 <div className="mairie-colonne">
@@ -533,11 +639,12 @@ export default function TableauDeBord({ coordinateur }: { coordinateur: Coordina
 // Menu des pages : une liste simple, avec le nombre de choses qui attendent la cellule.
 // L'explication de chaque lien n'est plus écrite dessous (choix de Thomas, 19/12/2026) : elle apparaît dans une
 // bulle au survol ou au clavier, et reste lue par les lecteurs d'écran.
-function Navigation({ page, donnees }: { page: Page; donnees: Donnees }) {
+function Navigation({ page, donnees, sansReseau, enAttente }: { page: Page; donnees: Donnees; sansReseau: boolean; enAttente: number }) {
   const enCrise = !!donnees.crise
   const [bulle, setBulle] = useState<{ texte: string; top: number; left: number } | null>(null)
   const attente: Partial<Record<Page, number>> = {
     renforts: donnees.demandes.filter((d) => d.statut === 'transmise').length,
+    'sans-reseau': enAttente,
   }
   // Bulle placée à droite du lien, hors de la barre (qui défile et couperait une bulle intérieure)
   const montrer = (p: InfoPage) => (e: { currentTarget: HTMLElement }) => {
@@ -562,7 +669,7 @@ function Navigation({ page, donnees }: { page: Page; donnees: Donnees }) {
         <span>{p.titre}</span>
         <span className="sr-only">{` : ${p.sous}`}</span>
       </span>
-      {attente[p.id] ? <span className="mairie-nav-compteur" aria-label={`${attente[p.id]} à traiter`}>{attente[p.id]}</span> : null}
+      {attente[p.id] ? <span className={`mairie-nav-compteur${p.id === 'sans-reseau' ? ' mairie-nav-compteur--attente' : ''}`} aria-label={`${attente[p.id]} ${p.id === 'sans-reseau' ? 'en attente d’envoi' : 'à traiter'}`}>{attente[p.id]}</span> : null}
     </Link>
   )
   // Hors crise, le menu ne montre que les informations de la mairie
@@ -570,7 +677,10 @@ function Navigation({ page, donnees }: { page: Page; donnees: Donnees }) {
   return (
     <nav className="mairie-nav" aria-label="Pages de l'espace mairie">
       <div className="mairie-nav-bloc">{pages.map(lien)}</div>
-      <div className="mairie-nav-bloc mairie-nav-bas">{lien(pageParametres)}</div>
+      <div className="mairie-nav-bloc mairie-nav-bas">
+        {sansReseau && lien(pageSansReseau)}
+        {lien(pageParametres)}
+      </div>
       {bulle && (
         <span className="mairie-bulle" aria-hidden="true" style={{ top: bulle.top, left: bulle.left }}>
           {bulle.texte}
@@ -647,14 +757,8 @@ function AFaire({ donnees }: { donnees: Donnees }) {
 // Accueil en veille : ce qui doit être prêt avant une crise
 function Preparation({ donnees, communeId }: { donnees: Donnees; communeId: string }) {
   // Tous les volontaires inscrits (hors crise, ils ne sont pas « disponibles » : leurs offres attendent une crise)
-  const [reseau, setReseau] = useState<number | null>(null)
-  useEffect(() => {
-    void serveur!
-      .from('volontaires')
-      .select('ressources')
-      .eq('commune_id', communeId)
-      .then(({ data }) => setReseau(((data as { ressources: string[] }[] | null) ?? []).filter((v) => v.ressources.length > 0).length))
-  }, [communeId])
+  const { copie } = useLecture(cleReseau(communeId), () => chargerReseau(communeId))
+  const reseau = copie ? copie.valeur.inscrits.length : null
   const points = [
     {
       ok: (reseau ?? 0) >= 10,
@@ -714,6 +818,7 @@ type Filtre = 'a-traiter' | 'en-cours' | 'terminees'
 // Demandes terminées : celles de la crise en cours, ou des dernières 48 h hors crise.
 // À la fin d'une crise, le serveur clôt les demandes encore ouvertes (migration 0010).
 function Demandes({ donnees, communeId, communeNom, coordinateurNom }: { donnees: Donnees; communeId: string; communeNom: string; coordinateurNom: string }) {
+  const { file, horsLigne } = useReseau()
   const demandes = donnees.demandes
   const depuis = donnees.crise?.declenchee_a ?? null
   const [filtre, setFiltre] = useState<Filtre>('a-traiter')
@@ -759,13 +864,18 @@ function Demandes({ donnees, communeId, communeNom, coordinateurNom }: { donnees
 
   // Après chaque geste : la demande reste visible et une phrase dit ce qui a changé, pour la mairie et pour l'habitant
   const garder = (d: DemandeServeur) => setGardees((g) => (g.includes(d.id) ? g : [...g, d.id]))
-  const annoncer = (d: DemandeServeur, statut: StatutDemande, erreur: boolean) => {
-    if (erreur) {
+  const annoncer = (d: DemandeServeur, statut: StatutDemande, r: Resultat) => {
+    if (r.erreur) {
       setRetour({ texte: `${d.reference} : le changement n'a pas été enregistré. Vérifiez la connexion et réessayez.`, erreur: true })
       return
     }
     garder(d)
     const etape = etapeDe({ ...d, statut })
+    if (r.differe)
+      return setRetour({
+        texte: `${d.reference} : « ${libelleStatut[statut]} » sur cet ordinateur. L’habitant ne le voit pas encore. ${r.relire ? 'Vous relirez le message avant son envoi, au retour du réseau.' : 'Envoi automatique au retour du réseau.'}`,
+        etape: etape === filtre ? undefined : etape,
+      })
     setRetour({
       texte: {
         transmise: `${d.reference} est de nouveau dans « 1. Nouvelles ».`,
@@ -777,8 +887,7 @@ function Demandes({ donnees, communeId, communeNom, coordinateurNom }: { donnees
     })
   }
   const changerStatut = async (d: DemandeServeur, statut: StatutDemande) => {
-    const { error } = await serveur!.from('demandes').update({ statut }).eq('id', d.id)
-    annoncer(d, statut, !!error)
+    annoncer(d, statut, await envoyer({ table: 'demandes', type: 'update', cible: d.id, valeur: { statut }, libelle: `${d.reference} : « ${libelleStatut[statut]} »` }))
   }
   // Plus de bouton « Prendre en charge » : la demande passe « en cours » dès que la cellule agit
   // (appel, aidant proposé, bénévole mobilisé, entreprise sollicitée), avec le nom de qui s'en occupe.
@@ -788,15 +897,21 @@ function Demandes({ donnees, communeId, communeNom, coordinateurNom }: { donnees
       for (const b of besoinsAvecMission(d)) void creerMissionDemande(d, b, donnees.missions, communeId, coordinateurNom)
     if (d.statut === 'transmise' || !d.suivie_par) {
       const statut = d.statut === 'transmise' ? 'prise_en_charge' : d.statut
-      void suivre(d, statut).then((r) => (d.statut === 'transmise' ? annoncer(d, statut, !!r?.error) : undefined))
+      void suivre(d, statut).then((r) => (d.statut === 'transmise' ? annoncer(d, statut, r) : undefined))
     }
   }
-  const suivre = async (d: DemandeServeur, statut: StatutDemande, extra: Record<string, string> = {}) => {
-    const { error } = await serveur!.from('demandes').update({ statut, suivie_par: coordinateurNom, ...extra }).eq('id', d.id)
-    // Colonne « suivie_par » absente tant que la migration 0020 n'est pas lancée : le statut change quand même
-    if (error) return serveur!.from('demandes').update({ statut, ...extra }).eq('id', d.id)
-    return { error }
-  }
+  // Un message rédigé pour l'habitant pendant une coupure est relu avant de partir : « à 15 h » n'a plus de sens à 18 h
+  const suivre = (d: DemandeServeur, statut: StatutDemande, extra: Record<string, string> = {}, relire = false) =>
+    envoyer({
+      table: 'demandes',
+      type: 'update',
+      cible: d.id,
+      valeur: { statut, suivie_par: coordinateurNom, ...extra },
+      // Colonne « suivie_par » absente tant que la migration 0020 n'est pas lancée : le statut change quand même
+      repli: ['suivie_par'],
+      libelle: `${d.reference} : « ${libelleStatut[statut]} »`,
+      relire,
+    })
 
   // « Aide organisée » : la mairie dit à l'habitant ce qui est prévu ; il le lit dans l'app
   const organiser = async (e: FormEvent) => {
@@ -804,16 +919,16 @@ function Demandes({ donnees, communeId, communeNom, coordinateurNom }: { donnees
     if (!organisation || organisation.texte.trim().length < 3) return
     const d = demandes.find((x) => x.id === organisation.id)
     if (!d) return
-    const r = await suivre(d, 'aide_organisee', { reponse_mairie: organisation.texte.trim() })
-    annoncer(d, 'aide_organisee', !!r?.error)
-    if (!r?.error) setOrganisation(null)
+    const r = await suivre(d, 'aide_organisee', { reponse_mairie: organisation.texte.trim() }, true)
+    annoncer(d, 'aide_organisee', r)
+    if (!r.erreur) setOrganisation(null)
   }
 
   // Clôture : on dit pourquoi, et la raison est envoyée à l'habitant (sauf doublon)
   const clore = async (d: DemandeServeur, motif: (typeof motifsCloture)[number]) => {
     const r = await suivre(d, 'close', motif.message ? { reponse_mairie: motif.message } : {})
     setAClore(null)
-    annoncer(d, 'close', !!r?.error)
+    annoncer(d, 'close', r)
   }
 
   return (
@@ -919,8 +1034,9 @@ function Demandes({ donnees, communeId, communeNom, coordinateurNom }: { donnees
             </ol>
             <p className="mairie-progression-detail">
               {d.suivie_par && d.statut !== 'transmise' ? `Suivie par ${d.suivie_par}. ` : ''}
-              {ceQueVoitLHabitant[d.statut]}
+              {file.some((g) => g.table === 'demandes' && g.cible === d.id) ? null : ceQueVoitLHabitant[d.statut]}
             </p>
+            <EnAttente table="demandes" cible={d.id} texte={(g) => `Pas encore envoyé. ${ceQueVoitLHabitant[(g.avant?.statut as StatutDemande | undefined) ?? 'transmise'].replace('voit', 'voit toujours')}`} />
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
               {urgent && <span className="mairie-etiquette mairie-etiquette--urgent">Prioritaire</span>}
               {d.personne_vulnerable && <span className="mairie-etiquette mairie-etiquette--urgent">Personne vulnérable</span>}
@@ -963,13 +1079,13 @@ function Demandes({ donnees, communeId, communeNom, coordinateurNom }: { donnees
             </div>
             {d.reponse_mairie && (
               <div style={{ fontSize: 14, background: 'var(--bleu-voile)', borderRadius: 8, padding: '8px 10px' }}>
-                <strong>Message envoyé à l'habitant :</strong> {d.reponse_mairie}
+                <strong>{file.some((g) => g.table === 'demandes' && g.cible === d.id && 'reponse_mairie' in g.valeur) ? 'Message pas encore envoyé :' : "Message envoyé à l'habitant :"}</strong> {d.reponse_mairie}
               </div>
             )}
             {organisation?.id === d.id ? (
               <form onSubmit={(e) => void organiser(e)} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 600 }}>
-                  Ce qui est prévu (envoyé à l'habitant)
+                  {horsLigne ? 'Ce qui est prévu (à relire avant l’envoi, au retour du réseau)' : "Ce qui est prévu (envoyé à l'habitant)"}
                   <textarea
                     className="mairie-champ"
                     value={organisation.texte}
@@ -981,7 +1097,7 @@ function Demandes({ donnees, communeId, communeNom, coordinateurNom }: { donnees
                 </label>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                   <button type="submit" className="mairie-bouton mairie-bouton--principal" disabled={organisation.texte.trim().length < 3}>
-                    Envoyer à l'habitant
+                    {horsLigne ? 'Préparer le message' : "Envoyer à l'habitant"}
                   </button>
                   <button type="button" className="mairie-bouton" onClick={() => setOrganisation(null)}>
                     Annuler
@@ -996,22 +1112,22 @@ function Demandes({ donnees, communeId, communeNom, coordinateurNom }: { donnees
                 </button>
               )}
               {(d.statut === 'transmise' || d.statut === 'prise_en_charge') && (
-                <button type="button" className="mairie-bouton" onClick={() => setOrganisation({ id: d.id, texte: d.reponse_mairie ?? '' })}>
+                <button type="button" className="mairie-bouton" data-reseau="differe" onClick={() => setOrganisation({ id: d.id, texte: d.reponse_mairie ?? '' })}>
                   Dire à l'habitant ce qui est prévu
                 </button>
               )}
               {d.statut !== 'close' && (
-                <button type="button" className="mairie-bouton" aria-expanded={aClore === d.id} onClick={() => setAClore(aClore === d.id ? null : d.id)}>
+                <button type="button" className="mairie-bouton" data-reseau="differe" aria-expanded={aClore === d.id} onClick={() => setAClore(aClore === d.id ? null : d.id)}>
                   Clore…
                 </button>
               )}
               {d.statut === 'aide_organisee' && (
-                <button type="button" className="mairie-bouton" onClick={() => setOrganisation({ id: d.id, texte: d.reponse_mairie ?? '' })}>
+                <button type="button" className="mairie-bouton" data-reseau="differe" onClick={() => setOrganisation({ id: d.id, texte: d.reponse_mairie ?? '' })}>
                   Modifier le message
                 </button>
               )}
               {d.statut === 'close' && (
-                <button type="button" className="mairie-bouton" onClick={() => void changerStatut(d, 'transmise')}>
+                <button type="button" className="mairie-bouton" data-reseau="differe" onClick={() => void changerStatut(d, 'transmise')}>
                   Rouvrir
                 </button>
               )}
@@ -1044,17 +1160,29 @@ function Demandes({ donnees, communeId, communeNom, coordinateurNom }: { donnees
 }
 
 // Position GPS d'une demande : l'adresse la plus proche, lisible et à dicter aux secours, plus le lien vers la carte
+// Adresse déjà trouvée : gardée sur l'ordinateur, lisible pendant une coupure
+async function adresseGardee(lat: number, lng: number) {
+  const cle = `${lat.toFixed(5)},${lng.toFixed(5)}`
+  const gardees = () => lireCache<Record<string, string>>('adresses')?.valeur ?? {}
+  const connue = gardees()[cle]
+  if (connue) return connue
+  const trouvee = await adresseProche(lat, lng)
+  if (trouvee) ecrireCache('adresses', { ...gardees(), [cle]: trouvee })
+  return trouvee
+}
+
 function AdresseProche({ lat, lng }: { lat: number; lng: number }) {
+  const { horsLigne } = useReseau()
   const [adresse, setAdresse] = useState<string | null | undefined>(undefined)
   useEffect(() => {
     let annule = false
-    void adresseProche(lat, lng).then((a) => {
+    void adresseGardee(lat, lng).then((a) => {
       if (!annule) setAdresse(a)
     })
     return () => {
       annule = true
     }
-  }, [lat, lng])
+  }, [lat, lng, horsLigne])
   const carte = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=18/${lat}/${lng}`
   return (
     <>
@@ -1065,9 +1193,13 @@ function AdresseProche({ lat, lng }: { lat: number; lng: number }) {
       ) : (
         <>Position GPS : {adresse === undefined ? 'recherche de l’adresse…' : `${lat}, ${lng}`} · </>
       )}
-      <a href={carte} target="_blank" rel="noreferrer">
-        voir sur la carte
-      </a>
+      {horsLigne ? (
+        <Link to="/mairie">repère sur la carte de l’Accueil</Link>
+      ) : (
+        <a href={carte} target="_blank" rel="noreferrer">
+          voir sur la carte
+        </a>
+      )}
     </>
   )
 }
@@ -1094,9 +1226,9 @@ const besoinsAvecMission = (d: DemandeServeur) => d.besoins.filter((b) => corres
 
 // Crée la mission d'un besoin de la demande, si elle n'existe pas déjà. L'adresse de l'habitant n'y figure pas :
 // la mission part à plusieurs volontaires, la cellule donne l'adresse à celui qui accepte.
-async function creerMissionDemande(d: DemandeServeur, besoin: string, missions: MissionServeur[], communeId: string, coordinateurNom: string) {
+async function creerMissionDemande(d: DemandeServeur, besoin: string, missions: MissionServeur[], communeId: string, coordinateurNom: string): Promise<Resultat> {
   const modele = correspondances[besoin]?.mission
-  if (!modele || missionsDe(d, missions).some((m) => m.categorie === modele.categorie && m.titre.startsWith(modele.titre))) return null
+  if (!modele || missionsDe(d, missions).some((m) => m.categorie === modele.categorie && m.titre.startsWith(modele.titre))) return { erreur: false, differe: false, relire: false }
   const mission = {
     commune_id: communeId,
     titre: `${modele.titre} · ${d.reference}`,
@@ -1109,10 +1241,8 @@ async function creerMissionDemande(d: DemandeServeur, besoin: string, missions: 
     equipe: '1 volontaire',
     consignes: `Pour ${d.personnes} personne${d.personnes > 1 ? 's' : ''} (demande ${d.reference}). Quand vous acceptez, la cellule de crise vous appelle avec l'adresse. N'entrez jamais dans une zone inondée.`,
   }
-  const { error } = await serveur!.from('missions').insert({ ...mission, demande_id: d.id })
-  // Colonne demande_id absente tant que la migration 0021 n'est pas lancée : la mission part quand même
-  if (error) return (await serveur!.from('missions').insert(mission)).error
-  return null
+  // Pendant une coupure, elle attend d'être relue : elle préviendrait des volontaires des heures plus tard
+  return envoyer({ table: 'missions', type: 'insert', valeur: { ...mission, demande_id: d.id }, repli: ['demande_id'], libelle: `Mission aux volontaires : ${mission.titre}`, relire: true })
 }
 
 function AideDemande({ demande, donnees, communeId, coordinateurNom, onAgir }: { demande: DemandeServeur; donnees: Donnees; communeId: string; coordinateurNom: string; onAgir: () => void }) {
@@ -1144,6 +1274,8 @@ function AideDemande({ demande, donnees, communeId, coordinateurNom, onAgir }: {
     setMessage(error ? 'Échec : une sollicitation est peut-être déjà en cours.' : `${nomVolontaire(v.auteur)} est sollicité dans son app.`)
   }
   const mission = c?.mission ? missionsDe(demande, donnees.missions).find((m) => m.categorie === c.mission!.categorie && m.titre.startsWith(c.mission!.titre)) : undefined
+  const { file, horsLigne } = useReseau()
+  const missionEnAttente = !!mission && file.some((g) => g.table === 'missions' && g.type === 'insert' && g.cible === mission.id)
   const acceptes = mission ? donnees.reponses.filter((r) => r.mission_id === mission.id && r.reponse === 'acceptee') : []
   const concernes = mission ? donnees.volontaires.filter((v) => v.ressources.includes(mission.categorie)).length : 0
   const candidatsEntraide = (besoin === 'transport' || besoin === 'materiel') && !entraide
@@ -1177,14 +1309,15 @@ function AideDemande({ demande, donnees, communeId, coordinateurNom, onAgir }: {
                 : `demandé à ${nomVolontaire(entraide.aidant)}, réponse attendue`
               : 'aucun volontaire sollicité pour le moment'}
           </span>
+          {horsLigne && !entraide && candidatsEntraide.length > 0 && <SansReseauAppelez />}
           {!entraide && (
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               {candidatsEntraide.length > 0 && (
-                <button type="button" className="mairie-bouton mairie-bouton--principal" onClick={() => void relancer()}>
+                <button type="button" className="mairie-bouton mairie-bouton--principal" data-reseau="bloque" disabled={horsLigne} onClick={() => void relancer()}>
                   Proposer au plus proche
                 </button>
               )}
-              {candidatsEntraide.length > 0 && (
+              {candidatsEntraide.length > 0 && !horsLigne && (
                 <select className="mairie-champ" aria-label="Choisir un volontaire" value="" onChange={(e) => {
                   const v = candidatsEntraide.find((x) => x.auteur === e.target.value)
                   if (v) void proposer(v)
@@ -1206,7 +1339,7 @@ function AideDemande({ demande, donnees, communeId, coordinateurNom, onAgir }: {
           {mission ? (
             <>
               <span>
-                <strong>Mission envoyée :</strong> {mission.titre} · {acceptes.length > 0 ? `✓ acceptée par ${acceptes.map((r) => r.prenom || 'un volontaire').join(', ')}` : `${concernes} volontaire${concernes > 1 ? 's' : ''} prévenu${concernes > 1 ? 's' : ''} dans l'app, réponse attendue`}
+                <strong>{missionEnAttente ? 'Mission à envoyer au retour du réseau :' : 'Mission envoyée :'}</strong> {mission.titre} · {missionEnAttente ? 'les volontaires ne sont pas prévenus, appelez-les' : acceptes.length > 0 ? `✓ acceptée par ${acceptes.map((r) => r.prenom || 'un volontaire').join(', ')}` : `${concernes} volontaire${concernes > 1 ? 's' : ''} prévenu${concernes > 1 ? 's' : ''} dans l'app, réponse attendue`}
               </span>
               {acceptes.length > 0 && <span className="texte-doux">Appelez le volontaire pour lui donner l'adresse de l'habitant.</span>}
               <RenfortsMission mission={mission} benevoles={donnees.benevoles ?? []} onAgir={onAgir} />
@@ -1220,8 +1353,8 @@ function AideDemande({ demande, donnees, communeId, coordinateurNom, onAgir }: {
                 onClick={async () => {
                   onAgir()
                   if (demande.statut !== 'transmise') {
-                    const erreur = await creerMissionDemande(demande, besoin, donnees.missions, communeId, coordinateurNom)
-                    setMessage(erreur ? "Échec : la mission n'a pas été créée." : 'Mission envoyée aux volontaires.')
+                    const r = await creerMissionDemande(demande, besoin, donnees.missions, communeId, coordinateurNom)
+                    setMessage(phrase(r, "Échec : la mission n'a pas été créée.", 'Mission envoyée aux volontaires.'))
                   }
                 }}
               >
@@ -1257,15 +1390,21 @@ function AideDemande({ demande, donnees, communeId, coordinateurNom, onAgir }: {
   )
 }
 
+// Demander à un volontaire passe par son app : sans réseau, il reste le téléphone
+function SansReseauAppelez() {
+  return <span className="mairie-manque">Sans réseau, vigiPop ne peut pas prévenir le volontaire. Appelez-le : son numéro est dans la liste.</span>
+}
+
 function PanneauCrise({ crise, communeId, risques }: { crise: CriseServeur | null; communeId: string; risques: string[] }) {
   const [titre, setTitre] = useState(crise?.titre ?? '')
   const [consigne, setConsigne] = useState(crise?.consigne ?? '')
   const [confirme, setConfirme] = useState(false)
   const [message, setMessage] = useState('')
+  const { horsLigne } = useReseau()
 
   const declencher = async (e: FormEvent) => {
     e.preventDefault()
-    if (!confirme) return
+    if (!confirme || horsLigne) return
     const { error } = await serveur!.from('crises').insert({ commune_id: communeId, titre: titre.trim(), consigne: consigne.trim() })
     setMessage(error ? "Échec du déclenchement : vérifiez la connexion." : '')
     setConfirme(false)
@@ -1273,8 +1412,8 @@ function PanneauCrise({ crise, communeId, risques }: { crise: CriseServeur | nul
 
   const modifier = async () => {
     if (!crise) return
-    const { error } = await serveur!.from('crises').update({ titre: titre.trim(), consigne: consigne.trim() }).eq('id', crise.id)
-    setMessage(error ? 'Échec de la modification.' : 'Consigne mise à jour chez les habitants.')
+    const r = await envoyer({ table: 'crises', type: 'update', cible: crise.id, valeur: { titre: titre.trim(), consigne: consigne.trim() }, libelle: `Consigne aux habitants : ${titre.trim()}`, relire: true })
+    setMessage(r.differe ? 'Préparée sur cet ordinateur : les habitants ne la voient pas. Vous la relirez avant l’envoi, au retour du réseau.' : phrase(r, 'Échec de la modification.', 'Consigne mise à jour chez les habitants.'))
   }
 
   const terminer = async () => {
@@ -1290,6 +1429,13 @@ function PanneauCrise({ crise, communeId, risques }: { crise: CriseServeur | nul
   return (
     <section className="mairie-panneau" aria-labelledby="titre-crise" style={crise ? { borderColor: 'var(--danger)', borderWidth: 2 } : undefined}>
       <h2 id="titre-crise">{crise ? `Crise en cours depuis ${heure(crise.declenchee_a)}` : 'Déclencher le mode crise'}</h2>
+      {horsLigne && (
+        <p className="mairie-sans-reseau-note" role="note">
+          <strong>Sans réseau, vigiPop ne peut pas alerter les habitants.</strong>{' '}
+          {crise ? 'La consigne affichée chez eux reste celle d’avant la coupure.' : 'Vous pouvez préparer le texte ici.'} Pour prévenir maintenant : sirène, porte-à-porte,
+          véhicule avec haut-parleur, et la préfecture pour FR-Alert.
+        </p>
+      )}
       {!crise && (
         <div className="mairie-onglets" aria-label="Modèles">
           {modelesCrise(risques).map((m) => (
@@ -1318,10 +1464,10 @@ function PanneauCrise({ crise, communeId, risques }: { crise: CriseServeur | nul
         </label>
         {crise ? (
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <button type="button" className="mairie-bouton mairie-bouton--principal" disabled={!valide} onClick={() => void modifier()}>
-              Mettre à jour la consigne
+            <button type="button" className="mairie-bouton mairie-bouton--principal" disabled={!valide} data-reseau="differe" onClick={() => void modifier()}>
+              {horsLigne ? 'Préparer la nouvelle consigne' : 'Mettre à jour la consigne'}
             </button>
-            <button type="button" className="mairie-bouton" onClick={() => void terminer()}>
+            <button type="button" className="mairie-bouton" data-reseau="bloque" disabled={horsLigne} onClick={() => void terminer()}>
               Terminer la crise
             </button>
           </div>
@@ -1333,10 +1479,10 @@ function PanneauCrise({ crise, communeId, risques }: { crise: CriseServeur | nul
               Je confirme : tous les habitants de la commune verront cette alerte.
             </label>
             {/* Bouton toujours net : s'il manque quelque chose, une phrase le dit */}
-            <button type="submit" className="mairie-bouton mairie-bouton--urgence" aria-disabled={!valide || !confirme} onClick={(e) => (!valide || !confirme) && e.preventDefault()}>
+            <button type="submit" className="mairie-bouton mairie-bouton--urgence" data-reseau="bloque" disabled={horsLigne} aria-disabled={!valide || !confirme} onClick={(e) => (!valide || !confirme) && e.preventDefault()}>
               Déclencher le mode crise
             </button>
-            {(!valide || !confirme) && (
+            {!horsLigne && (!valide || !confirme) && (
               <p className="mairie-manque">
                 {!valide ? 'Choisissez un modèle ou écrivez l’alerte et la consigne.' : 'Cochez « Je confirme » pour déclencher.'}
               </p>
@@ -1385,6 +1531,7 @@ function CarteMairie({ lieux, demandes, zones, zonesRisque, risques, communeId, 
   const [risque, setRisque] = useState('')
   const [source, setSource] = useState('TIM')
   const [importees, setImportees] = useState<ZoneImportee[] | null>(null)
+  const { horsLigne } = useReseau()
   const [message, setMessage] = useState('')
   const ajouterPoint = useCallback((p: [number, number]) => setTrace((t) => (t ? { ...t, points: [...t.points, p] } : t)), [])
   const risqueChoisi = risque || choixRisques[0] || ''
@@ -1398,26 +1545,21 @@ function CarteMairie({ lieux, demandes, zones, zonesRisque, risques, communeId, 
   const enregistrer = async (e: FormEvent) => {
     e.preventDefault()
     if (!trace || trace.points.length < 3) return
-    const { error } =
+    const zone = { commune_id: communeId, nom: nom.trim(), consigne: consigne.trim(), points: trace.points }
+    const r =
       trace.type === 'danger'
-        ? await serveur!.from('zones_danger').insert({ commune_id: communeId, nom: nom.trim(), consigne: consigne.trim(), points: trace.points })
-        : await serveur!.from('zones_risque').insert({
-            commune_id: communeId,
-            risque: risqueChoisi,
-            nom: nom.trim(),
-            consigne: consigne.trim(),
-            source: source.trim() || 'TIM',
-            points: trace.points,
-          })
-    if (error) {
-      setMessage("Échec : la zone n'a pas été publiée.")
-      return
-    }
+        ? await envoyer({ table: 'zones_danger', type: 'insert', valeur: zone, libelle: `Zone à éviter : ${zone.nom}` })
+        : await envoyer({ table: 'zones_risque', type: 'insert', valeur: { ...zone, risque: risqueChoisi, source: source.trim() || 'TIM' }, libelle: `Zone exposée : ${zone.nom}` })
     setMessage(
-      trace.type === 'danger'
-        ? 'Zone publiée : elle apparaît en rouge chez les habitants.'
-        : 'Zone de risque publiée : les habitants la voient en pointillés, en veille comme en crise.',
+      phrase(
+        r,
+        "Échec : la zone n'a pas été publiée.",
+        trace.type === 'danger'
+          ? 'Zone publiée : elle apparaît en rouge chez les habitants.'
+          : 'Zone de risque publiée : les habitants la voient en pointillés, en veille comme en crise.',
+      ),
     )
+    if (r.erreur) return
     setTrace(null)
     setNom('')
     setConsigne('')
@@ -1467,14 +1609,14 @@ function CarteMairie({ lieux, demandes, zones, zonesRisque, risques, communeId, 
 
   const retirer = async (z: ZoneServeur) => {
     if (!window.confirm(`Retirer la zone « ${z.nom} » de la carte des habitants ?`)) return
-    const { error } = await serveur!.from('zones_danger').update({ active: false }).eq('id', z.id)
-    setMessage(error ? 'Échec : la zone est toujours affichée.' : '')
+    const r = await envoyer({ table: 'zones_danger', type: 'update', cible: z.id, valeur: { active: false }, libelle: `Zone à éviter retirée : ${z.nom}` })
+    setMessage(phrase(r, 'Échec : la zone est toujours affichée.', ''))
   }
 
   const retirerRisque = async (z: ZoneRisqueServeur) => {
     if (!window.confirm(`Supprimer la zone de risque « ${z.nom} » ? Elle disparaîtra de la carte des habitants.`)) return
-    const { error } = await serveur!.from('zones_risque').delete().eq('id', z.id)
-    setMessage(error ? 'Échec : la zone est toujours affichée.' : '')
+    const r = await envoyer({ table: 'zones_risque', type: 'delete', cible: z.id, libelle: `Zone exposée supprimée : ${z.nom}` })
+    setMessage(phrase(r, 'Échec : la zone est toujours affichée.', ''))
   }
 
   // Champs propres aux zones de risque, communs au tracé et à l'import
@@ -1573,6 +1715,7 @@ function CarteMairie({ lieux, demandes, zones, zonesRisque, risques, communeId, 
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <button
               type="submit"
+              data-reseau="differe"
               className={trace.type === 'danger' ? 'mairie-bouton mairie-bouton--urgence' : 'mairie-bouton mairie-bouton--principal'}
               disabled={trace.points.length < 3 || nom.trim().length < 3 || (trace.type === 'risque' && !risqueChoisi)}
             >
@@ -1598,7 +1741,7 @@ function CarteMairie({ lieux, demandes, zones, zonesRisque, risques, communeId, 
             <input className="mairie-champ" value={consigne} maxLength={300} onChange={(e) => setConsigne(e.target.value)} />
           </label>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <button type="button" className="mairie-bouton mairie-bouton--principal" disabled={!risqueChoisi} onClick={() => void importer()}>
+            <button type="button" className="mairie-bouton mairie-bouton--principal" data-reseau="bloque" disabled={!risqueChoisi || horsLigne} onClick={() => void importer()}>
               Importer sur la carte
             </button>
             <button type="button" className="mairie-bouton" onClick={() => setImportees(null)}>
@@ -1638,8 +1781,9 @@ function CarteMairie({ lieux, demandes, zones, zonesRisque, risques, communeId, 
           <span style={{ fontSize: 14 }}>
             <strong style={{ color: 'var(--danger)' }}>{z.nom}</strong>
             {z.consigne ? <span className="texte-doux"> · {z.consigne}</span> : null}
+            <EnAttente table="zones_danger" cible={z.id} />
           </span>
-          <button type="button" className="mairie-bouton" onClick={() => void retirer(z)}>
+          <button type="button" className="mairie-bouton" data-reseau="differe" onClick={() => void retirer(z)}>
             Retirer
           </button>
         </div>
@@ -1690,9 +1834,9 @@ function PanneauRisques({ risques, communeId, onEnregistre }: { risques: string[
   const [saisie, setSaisie] = useState('')
   const [message, setMessage] = useState('')
   const enregistrer = async (liste: string[]) => {
-    const { error } = await serveur!.from('communes').update({ risques: liste }).eq('id', communeId)
-    setMessage(error ? "Échec : les risques n'ont pas été enregistrés." : '')
-    if (!error) onEnregistre()
+    const r = await envoyer({ table: 'communes', type: 'update', cible: communeId, valeur: { risques: liste }, libelle: `Risques de la commune : ${liste.join(', ') || 'aucun'}` })
+    setMessage(phrase(r, "Échec : les risques n'ont pas été enregistrés.", ''))
+    if (!r.erreur && !r.differe) onEnregistre()
   }
   const ajouter = (r: string) => {
     const propre = r.trim().slice(0, 60)
@@ -1836,12 +1980,12 @@ function PanneauPosition({ position, communeId, communeNom, onEnregistre }: { po
     const km = Number(rayon.replace(',', '.'))
     if (!(km >= 0.5 && km <= 50)) return setMessage('Rayon entre 0,5 et 50 km.')
     const modifs = centreChoisi ? { lat: centreChoisi.lat, lng: centreChoisi.lng, rayon_km: km } : { rayon_km: km }
-    const { data, error } = await serveur!.from('communes').update(modifs).eq('id', communeId).select('id')
-    if (error || !data?.length) return setMessage('Non enregistré. Lancez d’abord la migration 0015 dans Supabase.')
-    setMessage('Enregistré.')
+    const r = await envoyer({ table: 'communes', type: 'update', cible: communeId, valeur: modifs, libelle: `Visiteurs géolocalisés : rayon ${String(km).replace('.', ',')} km` })
+    setMessage(phrase(r, 'Non enregistré. Lancez d’abord la migration 0015 dans Supabase.', 'Enregistré.'))
+    if (r.erreur) return
     setCentre(null)
     setDeplacer(false)
-    onEnregistre()
+    if (!r.differe) onEnregistre()
   }
   return (
     <section className="mairie-panneau" aria-labelledby="titre-position">
@@ -1887,18 +2031,19 @@ const lieuVide = { nom: '', type: 'accueil' as LieuServeur['type'], details: '',
 function PanneauLieux({ lieux, communeId }: { lieux: LieuServeur[]; communeId: string }) {
   const [ouvert, setOuvert] = useState(false)
   const [lieu, setLieu] = useState(lieuVide)
+  const { file, horsLigne } = useReseau()
   const [adresse, setAdresse] = useState<ResultatAdresse | null>(null)
   const [message, setMessage] = useState('')
   // La requête Supabase ne part qu'une fois attendue : sans await, rien n'était envoyé
   const basculer = async (l: LieuServeur) => {
     if (l.ouvert && !window.confirm(`Fermer « ${l.nom} » ? Il disparaîtra de la carte des habitants.`)) return
-    const { error } = await serveur!.from('lieux').update({ ouvert: !l.ouvert }).eq('id', l.id)
-    setMessage(error ? "Échec : le lieu n'a pas changé d'état." : '')
+    const r = await envoyer({ table: 'lieux', type: 'update', cible: l.id, valeur: { ouvert: !l.ouvert }, libelle: `${l.nom} : ${l.ouvert ? 'fermé' : 'ouvert'}` })
+    setMessage(phrase(r, "Échec : le lieu n'a pas changé d'état.", ''))
   }
   const supprimer = async (l: LieuServeur) => {
     if (!window.confirm(`Supprimer « ${l.nom} » ? Il disparaîtra de la carte des habitants.`)) return
-    const { error } = await serveur!.from('lieux').delete().eq('id', l.id)
-    setMessage(error ? "Échec : le lieu n'a pas été supprimé." : 'Lieu supprimé.')
+    const r = await envoyer({ table: 'lieux', type: 'delete', cible: l.id, libelle: `Lieu supprimé : ${l.nom}` })
+    setMessage(phrase(r, "Échec : le lieu n'a pas été supprimé.", 'Lieu supprimé.'))
   }
 
   const ajouter = async (e: FormEvent) => {
@@ -1943,19 +2088,21 @@ function PanneauLieux({ lieux, communeId }: { lieux: LieuServeur[]; communeId: s
               {l.places !== null ? ` · ${l.places} places` : ''}
               {!estPlace(l) ? ' · pas encore sur la carte' : ''}
             </span>
+            <EnAttente table="lieux" cible={l.id} texte={(g) => `Pas encore envoyé : les habitants voient toujours ce lieu ${g.avant?.ouvert ? 'ouvert' : 'fermé'}.`} />
           </div>
           <button
             type="button"
             role="switch"
+            data-reseau="differe"
             aria-checked={l.ouvert}
             aria-label={`${l.nom} visible des habitants`}
             onClick={() => void basculer(l)}
             className={`mairie-bouton${l.ouvert ? ' mairie-bouton--principal' : ''}`}
             style={{ minWidth: 150 }}
           >
-            {l.ouvert ? 'Ouvert · visible' : 'Fermé · caché'}
+            {file.some((g) => g.table === 'lieux' && g.cible === l.id) ? (l.ouvert ? 'Ouvert' : 'Fermé') : l.ouvert ? 'Ouvert · visible' : 'Fermé · caché'}
           </button>
-          <button type="button" className="mairie-bouton" aria-label={`Supprimer ${l.nom}`} onClick={() => void supprimer(l)}>
+          <button type="button" className="mairie-bouton" data-reseau="differe" aria-label={`Supprimer ${l.nom}`} onClick={() => void supprimer(l)}>
             Supprimer
           </button>
         </div>
@@ -1986,7 +2133,7 @@ function PanneauLieux({ lieux, communeId }: { lieux: LieuServeur[]; communeId: s
             <input className="mairie-champ" inputMode="numeric" value={lieu.places} onChange={(e) => setLieu({ ...lieu, places: e.target.value.replace(/\D/g, '') })} />
           </label>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <button type="submit" className="mairie-bouton mairie-bouton--principal" disabled={!valide}>
+            <button type="submit" className="mairie-bouton mairie-bouton--principal" data-reseau="bloque" disabled={!valide || horsLigne}>
               Ajouter le lieu
             </button>
             <button type="button" className="mairie-bouton" onClick={() => setOuvert(false)}>
@@ -1995,7 +2142,7 @@ function PanneauLieux({ lieux, communeId }: { lieux: LieuServeur[]; communeId: s
           </div>
         </form>
       ) : (
-        <button type="button" className="mairie-bouton mairie-bouton--principal" style={{ alignSelf: 'flex-start' }} onClick={() => setOuvert(true)}>
+        <button type="button" className="mairie-bouton mairie-bouton--principal" data-reseau="bloque" disabled={horsLigne} style={{ alignSelf: 'flex-start' }} onClick={() => setOuvert(true)}>
           Ajouter un lieu
         </button>
       )}
@@ -2260,6 +2407,7 @@ type PropsEntraides = { demandes: DemandeServeur[]; volontaires: Volontaire[]; e
 
 // Transport et matériel : suivi des sollicitations automatiques, annulation, relance ou choix d'un volontaire
 function PanneauEntraides({ demandes, volontaires, entraides, communeId }: PropsEntraides) {
+  const { horsLigne } = useReseau()
   const [message, setMessage] = useState('')
   const lignes = demandes
     .filter((d) => d.statut !== 'close')
@@ -2314,15 +2462,16 @@ function PanneauEntraides({ demandes, volontaires, entraides, communeId }: Props
             )}
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
               {e ? (
-                <button type="button" className="mairie-bouton" onClick={() => void annuler(e)}>
+                <button type="button" className="mairie-bouton" data-reseau="bloque" disabled={horsLigne} onClick={() => void annuler(e)}>
                   Annuler
                 </button>
               ) : (
                 <>
-                  <button type="button" className="mairie-bouton" onClick={() => void relancer(d.id)}>
+                  <button type="button" className="mairie-bouton" data-reseau="bloque" disabled={horsLigne} onClick={() => void relancer(d.id)}>
                     Relancer la recherche
                   </button>
-                  {candidats.length > 0 && (
+                  {candidats.length > 0 && horsLigne && <AppelerVolontaires volontaires={candidats} />}
+                  {candidats.length > 0 && !horsLigne && (
                     <select
                       className="mairie-champ"
                       aria-label={`Choisir un volontaire pour ${d.reference}`}
@@ -2353,6 +2502,18 @@ function PanneauEntraides({ demandes, volontaires, entraides, communeId }: Props
   )
 }
 
+// Sans réseau : les premiers volontaires à appeler, à la place du choix qui passe par leur app
+function AppelerVolontaires({ volontaires }: { volontaires: Volontaire[] }) {
+  return volontaires
+    .filter((v) => v.telephone)
+    .slice(0, 3)
+    .map((v) => (
+      <a key={v.auteur} href={lienTelephone(v.telephone)} className="mairie-bouton">
+        Appeler {v.prenom || 'le volontaire'} · {v.telephone}
+      </a>
+    ))
+}
+
 const actif = (h: Hebergement) => h.statut === 'proposee' || h.statut === 'acceptee'
 
 // Places restantes : on retire les personnes déjà proposées ou accueillies chez ce foyer
@@ -2366,6 +2527,7 @@ type PropsHebergement = { demandes: DemandeServeur[]; volontaires: Volontaire[];
 // la mairie supervise : elle peut changer de foyer ou relancer la recherche.
 function PanneauHebergement({ demandes, volontaires, hebergements, communeId, auto, onAuto }: PropsHebergement & { auto: boolean; onAuto: () => void }) {
   const [messageAuto, setMessageAuto] = useState('')
+  const { horsLigne } = useReseau()
   const basculerAuto = async () => {
     const { data, error } = await serveur!.from('communes').update({ hebergement_auto: !auto }).eq('id', communeId).select('id')
     setMessageAuto(error || !data?.length ? 'Non enregistré. Lancez d’abord la migration 0018 dans Supabase.' : '')
@@ -2391,7 +2553,7 @@ function PanneauHebergement({ demandes, volontaires, hebergements, communeId, au
               : 'Aucun foyer n’est sollicité tout seul : vous proposez vous-même un foyer pour chaque demande.'}
           </span>
         </span>
-        <button type="button" className="mairie-bouton" onClick={() => void basculerAuto()}>
+        <button type="button" className="mairie-bouton" data-reseau="bloque" disabled={horsLigne} onClick={() => void basculerAuto()}>
           {auto ? 'Désactiver' : 'Activer'}
         </button>
       </div>
@@ -2454,6 +2616,7 @@ function PanneauHebergement({ demandes, volontaires, hebergements, communeId, au
 function HebergementDemande({ demande, volontaires, hebergements, communeId, onAgir }: { demande: DemandeServeur; volontaires: Volontaire[]; hebergements: Hebergement[]; communeId: string; onAgir?: () => void }) {
   const [ouvert, setOuvert] = useState(false)
   const [message, setMessage] = useState('')
+  const { horsLigne } = useReseau()
   const lies = hebergements.filter((h) => h.demande_id === demande.id)
   const enCours = lies.find(actif)
   const refus = new Set(lies.filter((h) => h.statut === 'refusee').map((h) => h.hebergeur))
@@ -2510,7 +2673,7 @@ function HebergementDemande({ demande, volontaires, hebergements, communeId, onA
               Appeler l'hébergeur
             </a>
           )}
-          <button type="button" className="mairie-bouton" onClick={() => void changer(enCours)}>
+          <button type="button" className="mairie-bouton" data-reseau="bloque" disabled={horsLigne} onClick={() => void changer(enCours)}>
             Changer de foyer
           </button>
         </div>
@@ -2536,12 +2699,12 @@ function HebergementDemande({ demande, volontaires, hebergements, communeId, onA
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         {/* Comme le serveur : jamais deux fois le même foyer pour une demande */}
         {candidats.some((v) => !lies.some((h) => h.hebergeur === v.auteur)) && (
-          <button type="button" className="mairie-bouton mairie-bouton--principal" onClick={() => void relancer()}>
+          <button type="button" className="mairie-bouton mairie-bouton--principal" data-reseau="bloque" disabled={horsLigne} onClick={() => void relancer()}>
             Proposer au plus proche
           </button>
         )}
         <button type="button" className="mairie-bouton" aria-expanded={ouvert} onClick={() => setOuvert(!ouvert)}>
-          {ouvert ? 'Fermer la liste' : 'Choisir un foyer'}
+          {ouvert ? 'Fermer la liste' : horsLigne ? 'Voir les foyers à appeler' : 'Choisir un foyer'}
         </button>
       </div>
       {ouvert && (
@@ -2561,9 +2724,17 @@ function HebergementDemande({ demande, volontaires, hebergements, communeId, onA
                   <br />
                   <span className="texte-doux">{v.adresse || 'Adresse non renseignée'}</span>
                 </span>
-                <button type="button" className="mairie-bouton mairie-bouton--principal" onClick={() => void proposer(v)}>
-                  Proposer
-                </button>
+                {horsLigne ? (
+                  v.telephone && (
+                    <a href={lienTelephone(v.telephone)} className="mairie-bouton" onClick={onAgir}>
+                      Appeler · {v.telephone}
+                    </a>
+                  )
+                ) : (
+                  <button type="button" className="mairie-bouton mairie-bouton--principal" onClick={() => void proposer(v)}>
+                    Proposer
+                  </button>
+                )}
               </li>
             )
           })}
@@ -2630,6 +2801,7 @@ function PanneauMissions({ missions, reponses, volontaires, benevoles, demandes,
   const [texteAdresse, setTexteAdresse] = useState('')
   const [adresse, setAdresse] = useState<ResultatAdresse | null>(null)
   const [message, setMessage] = useState('')
+  const { horsLigne } = useReseau()
 
   const ouvrir = (n: NatureMission) => {
     setForme(n)
@@ -2661,11 +2833,12 @@ function PanneauMissions({ missions, reponses, volontaires, benevoles, demandes,
       ...(forme === 'collective' && adresse ? { adresse: adresse.libelle, lat: adresse.lat, lng: adresse.lng } : {}),
     }
     const complet = { ...base, nature: forme, places, ...(demande ? { demande_id: demande.id } : {}) }
-    let { error } = await serveur!.from('missions').insert(complet)
     // Colonnes de la migration 0027 absentes : la mission part quand même
-    if (error) ({ error } = await serveur!.from('missions').insert(base))
-    if (error) {
-      setMessage("Échec : la mission n'a pas été proposée.")
+    const r = await envoyer({ table: 'missions', type: 'insert', valeur: complet, repli: ['nature', 'places', 'demande_id'], libelle: `Mission aux volontaires : ${base.titre}`, relire: true })
+    if (r.erreur) return setMessage("Échec : la mission n'a pas été proposée.")
+    if (r.differe) {
+      setMessage('Mission préparée : les volontaires ne sont pas prévenus. Appelez-les si c’est urgent. Vous la relirez avant l’envoi, au retour du réseau.')
+      setForme(null)
       return
     }
     setMessage(
@@ -2678,8 +2851,8 @@ function PanneauMissions({ missions, reponses, volontaires, benevoles, demandes,
 
   const clore = async (m: MissionServeur) => {
     if (!window.confirm(`Clore « ${m.titre} » ? Elle disparaîtra de l'app des volontaires.`)) return
-    const { error } = await serveur!.from('missions').update({ active: false }).eq('id', m.id)
-    setMessage(error ? 'Échec : la mission est toujours ouverte.' : '')
+    const r = await envoyer({ table: 'missions', type: 'update', cible: m.id, valeur: { active: false }, libelle: `Mission close : ${m.titre}` })
+    setMessage(phrase(r, 'Échec : la mission est toujours ouverte.', ''))
   }
 
   const valide =
@@ -2697,6 +2870,7 @@ function PanneauMissions({ missions, reponses, volontaires, benevoles, demandes,
     return (
       <div key={m.id} className="mairie-mission">
         <strong style={{ fontSize: 16 }}>{m.titre}</strong>
+        <EnAttente table="missions" cible={m.id} texte={() => 'Pas encore envoyée : les volontaires ne sont pas prévenus.'} />
         <span className="texte-doux">
           {m.rendez_vous}
           {collective ? ` · ${m.lieu}${m.adresse ? ` (${m.adresse})` : ''}` : ' · adresse donnée par téléphone'}
@@ -2726,7 +2900,7 @@ function PanneauMissions({ missions, reponses, volontaires, benevoles, demandes,
           </span>
         )}
         <RenfortsMission mission={m} benevoles={benevoles} />
-        <button type="button" className="mairie-bouton" style={{ alignSelf: 'flex-start' }} onClick={() => void clore(m)}>
+        <button type="button" className="mairie-bouton" data-reseau="differe" style={{ alignSelf: 'flex-start' }} onClick={() => void clore(m)}>
           {collective ? 'Clore l’action' : 'Clore la mission'}
         </button>
       </div>
@@ -2815,7 +2989,7 @@ function PanneauMissions({ missions, reponses, volontaires, benevoles, demandes,
       </label>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         <button type="submit" className="mairie-bouton mairie-bouton--principal" disabled={!valide}>
-          Proposer aux volontaires
+          {horsLigne ? 'Préparer la mission' : 'Proposer aux volontaires'}
         </button>
         <button type="button" className="mairie-bouton" onClick={() => setForme(null)}>
           Annuler

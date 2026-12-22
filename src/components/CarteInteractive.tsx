@@ -117,7 +117,7 @@ export default function CarteInteractive({ reperes, centre, position, selection,
       ...(position ? [L.latLng(position.lat, position.lng)] : []),
     ]
     if (!cadree.current && points.length > 0) {
-      instance.fitBounds(L.latLngBounds(points), { padding: [30, 30], maxZoom: 16 })
+      instance.fitBounds(L.latLngBounds(points), { padding: [30, 30], maxZoom: 16, animate: false }) // sans animation : elle finirait après la fermeture de la page
       cadree.current = true
     }
   }, [reperes, position, selection, onSelection, zones, zonesRisque, couleurTrace, trace, attenuerRisques])

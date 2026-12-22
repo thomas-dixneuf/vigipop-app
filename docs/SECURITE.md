@@ -52,6 +52,14 @@ habitants, `docs/CONNEXION.md`), puis le code de l'application d'authentificatio
 (10 caractères ou plus). Le code e-mail seul ne suffit jamais : la double authentification reste exigée. Coordinateur bloqué après la migration 0025 : recoller la fonction
 `est_coordinateur` de `0001_init.sql` (retour à l'ancien comportement).
 
+## Copie sur l'ordinateur de la mairie
+Pour rester utilisable pendant une coupure, l'espace mairie garde sur l'ordinateur les demandes, les volontaires et les
+partenaires de la commune (noms, numéros, adresses), non chiffrés. Pendant une coupure, une session déjà ouverte suffit
+pour les lire, sans nouveau code. Protections : effacement à la déconnexion et après 30 jours, rien n'est envoyé sans
+session valide (double authentification). À demander à la commune : session de l'ordinateur verrouillée par mot de passe,
+disque chiffré (BitLocker), pas d'ordinateur partagé. À citer dans le contrat RGPD avec la commune.
+Détails : `docs/MAIRIE-SANS-RESEAU.md`.
+
 ## À faire hors du code (Thomas)
 - Double authentification sur Google (Gmail), GitHub, Supabase, Firebase, Apple, OVH, WordPress.
 - Gestionnaire de mots de passe, un mot de passe long et différent par service.

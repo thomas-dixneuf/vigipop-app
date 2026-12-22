@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
-import { lienTelephone, serveurMairie as serveur } from '../services/serveur.ts'
+import { lienTelephone } from '../services/serveur.ts'
+import { envoyer, phrase } from './horsLigne.ts'
 
 // Partenaires de la commune (migration 0017), gérés par la mairie seule, jamais visibles des habitants :
 // - entreprises sous convention, qui prêtent du matériel ou des engins pendant une crise ;
@@ -137,23 +138,23 @@ export function PanneauEntreprises({ entreprises, communeId, enCrise }: { entrep
       precisions: v.precisions.trim(),
       convention_fin: v.convention_fin || null,
     }
-    const { error } = edition.id
-      ? await serveur!.from('entreprises_convention').update(ligne).eq('id', edition.id)
-      : await serveur!.from('entreprises_convention').insert({ ...ligne, commune_id: communeId })
-    if (error) return setMessage("Échec : l'entreprise n'a pas été enregistrée. La migration 0017 est-elle lancée ?")
-    setMessage(edition.id ? 'Fiche mise à jour.' : 'Entreprise ajoutée.')
+    const r = edition.id
+      ? await envoyer({ table: 'entreprises_convention', type: 'update', cible: edition.id, valeur: ligne, libelle: `Fiche entreprise : ${ligne.nom}` })
+      : await envoyer({ table: 'entreprises_convention', type: 'insert', valeur: { ...ligne, commune_id: communeId }, libelle: `Entreprise ajoutée : ${ligne.nom}` })
+    if (r.erreur) return setMessage("Échec : l'entreprise n'a pas été enregistrée. La migration 0017 est-elle lancée ?")
+    setMessage(phrase(r, '', edition.id ? 'Fiche mise à jour.' : 'Entreprise ajoutée.'))
     setEdition(null)
   }
 
   const changerStatut = async (e: Entreprise, statut: StatutEntreprise) => {
-    const { error } = await serveur!.from('entreprises_convention').update({ statut }).eq('id', e.id)
-    setMessage(error ? "Échec : le statut n'a pas changé." : '')
+    const r = await envoyer({ table: 'entreprises_convention', type: 'update', cible: e.id, valeur: { statut }, libelle: `${e.nom} : ${libelleStatutEntreprise[statut].toLowerCase()}` })
+    setMessage(phrase(r, "Échec : le statut n'a pas changé.", ''))
   }
 
   const supprimer = async (e: Entreprise) => {
     if (!window.confirm(`Retirer « ${e.nom} » des entreprises conventionnées ?`)) return
-    const { error } = await serveur!.from('entreprises_convention').delete().eq('id', e.id)
-    setMessage(error ? "Échec : l'entreprise est toujours dans la liste." : '')
+    const r = await envoyer({ table: 'entreprises_convention', type: 'delete', cible: e.id, libelle: `Entreprise retirée : ${e.nom}` })
+    setMessage(phrase(r, "Échec : l'entreprise est toujours dans la liste.", ''))
   }
 
   const siretValide = !edition || edition.valeurs.siret.replace(/\s/g, '') === '' || /^\d{14}$/.test(edition.valeurs.siret.replace(/\s/g, ''))
@@ -256,17 +257,17 @@ export function PanneauEntreprises({ entreprises, communeId, enCrise }: { entrep
                 </a>
               )}
               {enCrise && e.statut === 'disponible' && (
-                <button type="button" className="mairie-bouton mairie-bouton--principal" onClick={() => void changerStatut(e, 'sollicitee')}>
+                <button type="button" className="mairie-bouton mairie-bouton--principal" data-reseau="differe" onClick={() => void changerStatut(e, 'sollicitee')}>
                   Solliciter
                 </button>
               )}
               {e.statut === 'sollicitee' && (
-                <button type="button" className="mairie-bouton mairie-bouton--principal" onClick={() => void changerStatut(e, 'engagee')}>
+                <button type="button" className="mairie-bouton mairie-bouton--principal" data-reseau="differe" onClick={() => void changerStatut(e, 'engagee')}>
                   Matériel engagé
                 </button>
               )}
               {e.statut !== 'disponible' && (
-                <button type="button" className="mairie-bouton" onClick={() => void changerStatut(e, 'disponible')}>
+                <button type="button" className="mairie-bouton" data-reseau="differe" onClick={() => void changerStatut(e, 'disponible')}>
                   {e.statut === 'engagee' ? 'Matériel rendu' : 'Annuler la demande'}
                 </button>
               )}
@@ -286,7 +287,7 @@ export function PanneauEntreprises({ entreprises, communeId, enCrise }: { entrep
               </button>
               )}
               {!enCrise && (
-                <button type="button" className="mairie-bouton" onClick={() => void supprimer(e)}>
+                <button type="button" className="mairie-bouton" data-reseau="differe" onClick={() => void supprimer(e)}>
                   Retirer
                 </button>
               )}
@@ -317,30 +318,33 @@ export function PanneauBenevoles({ benevoles, communeId, enCrise }: { benevoles:
     if (!edition) return
     const v = edition.valeurs
     const ligne = { nom: v.nom.trim(), telephone: v.telephone.trim(), association: v.association.trim() || 'Réserve communale de sécurité civile', qualifications: v.qualifications }
-    const { error } = edition.id
-      ? await serveur!.from('benevoles_association').update(ligne).eq('id', edition.id)
-      : await serveur!.from('benevoles_association').insert({ ...ligne, commune_id: communeId })
-    if (error) return setMessage("Échec : le bénévole n'a pas été enregistré. La migration 0017 est-elle lancée ?")
-    setMessage(edition.id ? 'Fiche mise à jour.' : 'Bénévole ajouté.')
+    const r = edition.id
+      ? await envoyer({ table: 'benevoles_association', type: 'update', cible: edition.id, valeur: ligne, libelle: `Fiche bénévole : ${ligne.nom}` })
+      : await envoyer({ table: 'benevoles_association', type: 'insert', valeur: { ...ligne, commune_id: communeId }, libelle: `Bénévole ajouté : ${ligne.nom}` })
+    if (r.erreur) return setMessage("Échec : le bénévole n'a pas été enregistré. La migration 0017 est-elle lancée ?")
+    setMessage(phrase(r, '', edition.id ? 'Fiche mise à jour.' : 'Bénévole ajouté.'))
     setEdition(null)
   }
 
   const changerStatut = async (b: Benevole, statut: StatutBenevole) => {
-    const { error } = await serveur!.from('benevoles_association').update({ statut }).eq('id', b.id)
-    setMessage(error ? "Échec : le statut n'a pas changé." : '')
+    const r = await envoyer({ table: 'benevoles_association', type: 'update', cible: b.id, valeur: { statut }, libelle: `${b.nom} : ${libelleStatutBenevole[statut].toLowerCase()}` })
+    setMessage(phrase(r, "Échec : le statut n'a pas changé.", ''))
   }
 
   const mobiliserTous = async () => {
-    const ids = visibles.filter((b) => b.statut === 'disponible').map((b) => b.id)
-    if (ids.length === 0 || !window.confirm(`Marquer ${ids.length} bénévole${ids.length > 1 ? 's' : ''} comme mobilisé${ids.length > 1 ? 's' : ''} ? Pensez à les prévenir.`)) return
-    const { error } = await serveur!.from('benevoles_association').update({ statut: 'mobilise' }).in('id', ids)
-    setMessage(error ? 'Échec : la mobilisation n’a pas été enregistrée.' : '')
+    const libres = visibles.filter((b) => b.statut === 'disponible')
+    if (libres.length === 0 || !window.confirm(`Marquer ${libres.length} bénévole${libres.length > 1 ? 's' : ''} comme mobilisé${libres.length > 1 ? 's' : ''} ? Pensez à les prévenir.`)) return
+    const resultats = await Promise.all(
+      libres.map((b) => envoyer({ table: 'benevoles_association', type: 'update', cible: b.id, valeur: { statut: 'mobilise' }, libelle: `${b.nom} : mobilisé` })),
+    )
+    const r = resultats.find((x) => x.erreur) ?? resultats.find((x) => x.differe) ?? resultats[0]
+    setMessage(phrase(r, 'Échec : la mobilisation n’a pas été enregistrée pour tous. Vérifiez la liste.', ''))
   }
 
   const supprimer = async (b: Benevole) => {
     if (!window.confirm(`Retirer ${b.nom} de la liste des bénévoles ?`)) return
-    const { error } = await serveur!.from('benevoles_association').delete().eq('id', b.id)
-    setMessage(error ? 'Échec : le bénévole est toujours dans la liste.' : '')
+    const r = await envoyer({ table: 'benevoles_association', type: 'delete', cible: b.id, libelle: `Bénévole retiré : ${b.nom}` })
+    setMessage(phrase(r, 'Échec : le bénévole est toujours dans la liste.', ''))
   }
 
   return (
@@ -397,7 +401,7 @@ export function PanneauBenevoles({ benevoles, communeId, enCrise }: { benevoles:
             Ajouter un bénévole
           </button>
           {enCrise && visibles.some((b) => b.statut === 'disponible') && (
-            <button type="button" className="mairie-bouton" onClick={() => void mobiliserTous()}>
+            <button type="button" className="mairie-bouton" data-reseau="differe" onClick={() => void mobiliserTous()}>
               Mobiliser les disponibles{filtre ? ` (${filtre})` : ''}
             </button>
           )}
@@ -434,21 +438,21 @@ export function PanneauBenevoles({ benevoles, communeId, enCrise }: { benevoles:
               </a>
             )}
             {enCrise && b.statut === 'disponible' && (
-              <button type="button" className="mairie-bouton mairie-bouton--principal" onClick={() => void changerStatut(b, 'mobilise')}>
+              <button type="button" className="mairie-bouton mairie-bouton--principal" data-reseau="differe" onClick={() => void changerStatut(b, 'mobilise')}>
                 Mobiliser
               </button>
             )}
             {b.statut === 'mobilise' && (
-              <button type="button" className="mairie-bouton" onClick={() => void changerStatut(b, 'disponible')}>
+              <button type="button" className="mairie-bouton" data-reseau="differe" onClick={() => void changerStatut(b, 'disponible')}>
                 Fin de mission
               </button>
             )}
             {b.statut !== 'indisponible' ? (
-              <button type="button" className="mairie-bouton" onClick={() => void changerStatut(b, 'indisponible')}>
+              <button type="button" className="mairie-bouton" data-reseau="differe" onClick={() => void changerStatut(b, 'indisponible')}>
                 Indisponible
               </button>
             ) : (
-              <button type="button" className="mairie-bouton" onClick={() => void changerStatut(b, 'disponible')}>
+              <button type="button" className="mairie-bouton" data-reseau="differe" onClick={() => void changerStatut(b, 'disponible')}>
                 De nouveau disponible
               </button>
             )}
@@ -458,7 +462,7 @@ export function PanneauBenevoles({ benevoles, communeId, enCrise }: { benevoles:
               </button>
             )}
             {!enCrise && (
-              <button type="button" className="mairie-bouton" onClick={() => void supprimer(b)}>
+              <button type="button" className="mairie-bouton" data-reseau="differe" onClick={() => void supprimer(b)}>
                 Retirer
               </button>
             )}

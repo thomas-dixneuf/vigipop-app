@@ -7,55 +7,67 @@ import { comptesDemo } from '../services/serveurLocal.ts'
 import BoutonInstaller from './BoutonInstaller.tsx'
 import DoubleAuthentification from './DoubleAuthentification.tsx'
 import TableauDeBord, { type Coordinateur } from './TableauDeBord.tsx'
-import { ecrireCache, effacerCacheMairie, lireCache } from './cache.ts'
+import { ecrireCache, lireCache } from './cache.ts'
+import { avecReseau, etatReseau, niveauSession, seDeconnecter, sessionGardee, signalerCoupure } from './horsLigne.ts'
 import './mairie.css'
 
 // Point d'entrée de l'espace mairie (#/mairie) : connexion coordinateur, puis tableau de bord
 export default function MairieApp() {
   const [session, setSession] = useState<Session | null>(null)
-  const [coordinateur, setCoordinateur] = useState<Coordinateur | null | 'refuse'>(null)
+  const [coordinateur, setCoordinateur] = useState<Coordinateur | null | 'refuse' | 'injoignable'>(null)
   const [pret, setPret] = useState(false)
-  // Niveau de la session : 'aal2' une fois le code de double authentification validé (lu dans le jeton, sans réseau)
-  const [niveauLu, setNiveauLu] = useState<{ session: string; niveau: string } | null>(null)
   // Relit le drapeau « nouveau mot de passe » une fois celui-ci choisi
   const [, setMotDePasseChange] = useState(0)
 
   useEffect(() => {
     if (!serveur) return
     const client = serveur
+    let annule = false
+    // Sans réseau, une session de plus d'une heure ne peut pas être renouvelée : l'espace mairie s'ouvre quand même,
+    // sur la copie de cet ordinateur. Le serveur redemandera une session valide avant tout envoi.
+    const ouvrirSansReseau = () => {
+      if (annule) return
+      const gardee = sessionGardee()
+      if (gardee) {
+        signalerCoupure()
+        setSession((s) => s ?? gardee)
+      }
+      setPret(true)
+    }
+    const minuteur = window.setTimeout(ouvrirSansReseau, navigator.onLine ? 5000 : 0)
     void client.auth.getSession().then(({ data }) => {
+      window.clearTimeout(minuteur)
+      if (annule) return
+      if (!data.session) return ouvrirSansReseau()
       setSession(data.session)
       setPret(true)
     })
-    const { data } = client.auth.onAuthStateChange((_e, s) => setSession(s))
-    return () => data.subscription.unsubscribe()
-  }, [])
-
-  useEffect(() => {
-    if (!serveur || serveurLocal || !session || session.user.is_anonymous) return
-    let annule = false
-    void serveur.auth.mfa.getAuthenticatorAssuranceLevel().then(({ data }) => {
-      if (!annule) setNiveauLu({ session: session.user.id, niveau: data?.currentLevel ?? 'aal1' })
+    const { data } = client.auth.onAuthStateChange((e, s) => {
+      // Démarrage sans réseau : « pas de session » veut dire « pas encore vérifiée »
+      if (e === 'INITIAL_SESSION' && !s) return
+      setSession(s)
     })
     return () => {
       annule = true
+      window.clearTimeout(minuteur)
+      data.subscription.unsubscribe()
     }
-  }, [session])
+  }, [])
 
   // Un compte n'est coordinateur que s'il figure dans la table coordinateurs
   useEffect(() => {
     if (!serveur || !session || session.user.is_anonymous) return
     let annule = false
-    void serveur
-      .from('coordinateurs')
-      .select('nom, commune_id, communes(nom)')
-      .eq('user_id', session.user.id)
-      .maybeSingle()
-      .then(({ data, error }) => {
+    const cle = `coordinateur-${session.user.id}`
+    // Serveur injoignable : on reprend le rattachement connu, pour ouvrir la dernière liste reçue
+    const reprendre = () => setCoordinateur(lireCache<Coordinateur>(cle)?.valeur ?? 'injoignable')
+    // eslint-disable-next-line react/set-state-in-effect
+    if (etatReseau().horsLigne) reprendre()
+    void avecReseau(() => serveur!.from('coordinateurs').select('nom, commune_id, communes(nom)').eq('user_id', session.user.id).maybeSingle())
+      .then((r) => {
         if (annule) return
-        const cle = `coordinateur-${session.user.id}`
-        // Serveur injoignable : on reprend le rattachement connu, pour ouvrir la dernière liste reçue
-        if (error) return setCoordinateur(lireCache<Coordinateur>(cle)?.valeur ?? null)
+        if (!r || r.error) return reprendre()
+        const { data } = r
         if (!data) return setCoordinateur('refuse')
         const commune = data.communes as unknown as { nom: string } | null
         const lu = { nom: data.nom, communeId: data.commune_id, communeNom: commune?.nom ?? '' }
@@ -90,29 +102,38 @@ export default function MairieApp() {
         <button
           type="button"
           className="mairie-bouton"
-          onClick={() => {
-            effacerCacheMairie()
-            void serveur!.auth.signOut()
-          }}
+          onClick={() => void seDeconnecter()}
         >
           Se déconnecter
         </button>
       </Cadre>
     )
   }
+  if (coordinateur === 'injoignable') {
+    return (
+      <Cadre>
+        <h1 style={{ fontSize: 22, fontWeight: 600, color: 'var(--bleu-nuit)' }}>Pas de réseau</h1>
+        <p style={{ lineHeight: 1.5 }}>
+          Cet ordinateur n’a pas encore de copie des informations de votre commune. Ouvrez l’espace mairie une première fois avec du réseau :
+          il s’ouvrira ensuite même pendant une coupure.
+        </p>
+        <button type="button" className="mairie-bouton mairie-bouton--principal" onClick={() => window.location.reload()}>
+          Réessayer
+        </button>
+      </Cadre>
+    )
+  }
   // Démonstration hors ligne (données fictives) : pas de double authentification
-  const niveau = serveurLocal ? 'aal2' : niveauLu?.session === session.user.id ? niveauLu.niveau : null
-  if (!coordinateur || !niveau) return null
+  // 'aal2' une fois le code validé : lu dans le jeton, sans réseau
+  const niveau = serveurLocal ? 'aal2' : niveauSession(session)
+  if (!coordinateur) return null
 
   if (niveau !== 'aal2') {
     return (
       <Cadre>
         <DoubleAuthentification
           serveur={serveur}
-          onDeconnexion={() => {
-            effacerCacheMairie()
-            void serveur!.auth.signOut()
-          }}
+          onDeconnexion={() => void seDeconnecter()}
         />
       </Cadre>
     )
@@ -297,7 +318,12 @@ function ConnexionParMotDePasse({ onOubli }: { onOubli: () => void }) {
     setErreur('')
     const { error } = await serveur!.auth.signInWithPassword({ email: email.trim(), password: motDePasse })
     setEnvoi(false)
-    if (error) setErreur('E-mail ou mot de passe incorrect.')
+    if (error)
+      setErreur(
+        error.name === 'AuthRetryableFetchError'
+          ? 'Pas de réseau : la première connexion a besoin d’Internet. Utilisez un ordinateur où l’espace mairie est déjà ouvert.'
+          : 'E-mail ou mot de passe incorrect.',
+      )
   }
 
   return (

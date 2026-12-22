@@ -112,8 +112,11 @@ les secours et l'alerte officielle (FR-Alert), elle ne les remplace jamais.
 - **Partenaires** (migration 0017, mairie seule) : entreprises sous convention (matériel, SIRET, fin de convention ;
   solliciter → matériel engagé → rendu) et bénévoles d'association type réserve communale / Protection civile
   (compétences ; mobiliser → fin de mission). Chaque changement de statut passe au journal.
-- **Mairie hors ligne** : dernière liste gardée sur l'ordinateur (effacée à la déconnexion), impression
-  et export des demandes, bilan de crise sans donnée nominative.
+- **Mairie hors ligne** (22/12/2026, `docs/MAIRIE-SANS-RESEAU.md`) : l'espace mairie s'ouvre et se lit sans réseau sur un ordinateur
+  déjà connecté (copie locale, 30 jours, effacée à la déconnexion). **Toute écriture passe par `envoyer()`** (`src/mairie/horsLigne.ts`) :
+  gestes gardés puis envoyés au retour ; messages, missions et consigne à relire avant l'envoi ; jamais d'écrasement du travail d'un autre poste.
+  L'écran montre toujours ce qui est possible, en attente ou bloqué (`data-reseau`, page `#/mairie/sans-reseau`) et ce que l'habitant ne voit
+  pas encore. Ne jamais écrire « 100 % sans réseau ». Impression et export des demandes, bilan de crise sans donnée nominative.
 - **Textes** : écriture inclusive dans les questionnaires habitants (« Blessé(e) », « Sinistré(e) »). Pas de besoin
   « Animaux » dans la demande d'aide. « Je suis en sécurité » peut être annulé (avec confirmation).
 - Accessibilité : zones tactiles ≥ 44 px, vrais `<button>` et `<a>`, contrastes AA.

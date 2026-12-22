@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { lienTelephone, serveurMairie as serveur, type MissionServeur } from '../services/serveur.ts'
+import { lienTelephone, type MissionServeur } from '../services/serveur.ts'
 import { distanceLisible, distanceMetres, type Coordonnees } from '../outils/carte.ts'
 import type { Benevole, Entreprise, StatutBenevole, StatutEntreprise } from './Partenaires.tsx'
+import { envoyer, phrase } from './horsLigne.ts'
 import { aidantsPour, benevolesPourMission, correspondances, libelleBesoin, libelleRessource, type Engagement, type Volontaire } from './aidants.ts'
 
 // Tous ceux qui peuvent aider, réunis : habitants volontaires, bénévoles de la Protection civile,
@@ -52,13 +53,15 @@ export function QuiPeutAider({ volontaires, benevoles, entreprises, engagements,
 
   const statutBenevole = async (b: Benevole, statut: StatutBenevole) => {
     if (statut === 'mobilise') onAgir?.()
-    const { error } = await serveur!.from('benevoles_association').update({ statut }).eq('id', b.id)
-    setMessage(error ? "Échec : le statut n'a pas changé." : statut === 'mobilise' ? `${b.nom} est noté mobilisé. Appelez-le pour lui donner la mission.` : '')
+    const r = await envoyer({ table: 'benevoles_association', type: 'update', cible: b.id, valeur: { statut }, libelle: `${b.nom} : ${statut === 'mobilise' ? 'mobilisé' : 'de nouveau disponible'}` })
+    const appel = statut === 'mobilise' ? `${b.nom} est noté mobilisé. Appelez-le pour lui donner la mission.` : ''
+    setMessage(r.differe ? `${appel} ${phrase(r, '', '')}`.trim() : phrase(r, "Échec : le statut n'a pas changé.", appel))
   }
   const statutEntreprise = async (e: Entreprise, statut: StatutEntreprise) => {
     if (statut === 'sollicitee') onAgir?.()
-    const { error } = await serveur!.from('entreprises_convention').update({ statut }).eq('id', e.id)
-    setMessage(error ? "Échec : le statut n'a pas changé." : statut === 'sollicitee' ? `${e.nom} est notée sollicitée. Appelez son numéro d'astreinte.` : '')
+    const r = await envoyer({ table: 'entreprises_convention', type: 'update', cible: e.id, valeur: { statut }, libelle: `${e.nom} : ${{ sollicitee: 'sollicitée', engagee: 'matériel engagé', disponible: 'matériel rendu' }[statut]}` })
+    const appel = statut === 'sollicitee' ? `${e.nom} est notée sollicitée. Appelez son numéro d'astreinte.` : ''
+    setMessage(r.differe ? `${appel} ${phrase(r, '', '')}`.trim() : phrase(r, "Échec : le statut n'a pas changé.", appel))
   }
 
   const bouton = 'mairie-bouton'
@@ -136,12 +139,12 @@ export function QuiPeutAider({ volontaires, benevoles, entreprises, engagements,
             <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
               {appeler(b.telephone)}
               {enCrise && b.statut === 'disponible' && (
-                <button type="button" className={`${bouton} mairie-bouton--principal`} onClick={() => void statutBenevole(b, 'mobilise')}>
+                <button type="button" className={`${bouton} mairie-bouton--principal`} data-reseau="differe" onClick={() => void statutBenevole(b, 'mobilise')}>
                   Mobiliser
                 </button>
               )}
               {b.statut === 'mobilise' && (
-                <button type="button" className={bouton} onClick={() => void statutBenevole(b, 'disponible')}>
+                <button type="button" className={bouton} data-reseau="differe" onClick={() => void statutBenevole(b, 'disponible')}>
                   Fin de mission
                 </button>
               )}
@@ -175,17 +178,17 @@ export function QuiPeutAider({ volontaires, benevoles, entreprises, engagements,
           <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             {appeler(e.telephone)}
             {enCrise && e.statut === 'disponible' && (
-              <button type="button" className={`${bouton} mairie-bouton--principal`} onClick={() => void statutEntreprise(e, 'sollicitee')}>
+              <button type="button" className={`${bouton} mairie-bouton--principal`} data-reseau="differe" onClick={() => void statutEntreprise(e, 'sollicitee')}>
                 Solliciter le matériel
               </button>
             )}
             {e.statut === 'sollicitee' && (
-              <button type="button" className={`${bouton} mairie-bouton--principal`} onClick={() => void statutEntreprise(e, 'engagee')}>
+              <button type="button" className={`${bouton} mairie-bouton--principal`} data-reseau="differe" onClick={() => void statutEntreprise(e, 'engagee')}>
                 Matériel engagé
               </button>
             )}
             {e.statut === 'engagee' && (
-              <button type="button" className={bouton} onClick={() => void statutEntreprise(e, 'disponible')}>
+              <button type="button" className={bouton} data-reseau="differe" onClick={() => void statutEntreprise(e, 'disponible')}>
                 Matériel rendu
               </button>
             )}
@@ -274,11 +277,11 @@ export function RenfortsMission({ mission, benevoles, onAgir }: { mission: Missi
 
   const changer = async (b: Benevole, ajouter: boolean) => {
     if (ajouter) onAgir?.()
-    const modif = ajouter ? { statut: 'mobilise', mission_id: mission.id } : { statut: 'disponible', mission_id: null }
-    let { error } = await serveur!.from('benevoles_association').update(modif).eq('id', b.id)
+    const valeur = ajouter ? { statut: 'mobilise', mission_id: mission.id } : { statut: 'disponible', mission_id: null }
     // Colonne mission_id absente tant que la migration 0021 n'est pas lancée : le statut change quand même
-    if (error) ({ error } = await serveur!.from('benevoles_association').update({ statut: modif.statut }).eq('id', b.id))
-    setMessage(error ? "Échec : le bénévole n'a pas été ajouté." : ajouter ? `${b.nom} ajouté à la mission. Appelez-le pour lui donner le rendez-vous.` : '')
+    const r = await envoyer({ table: 'benevoles_association', type: 'update', cible: b.id, valeur, repli: ['mission_id'], libelle: `${b.nom} : ${ajouter ? 'ajouté à' : 'retiré de'} « ${mission.titre} »` })
+    const appel = ajouter ? `${b.nom} ajouté à la mission. Appelez-le pour lui donner le rendez-vous.` : ''
+    setMessage(r.differe ? `${appel} ${phrase(r, '', '')}`.trim() : phrase(r, "Échec : le bénévole n'a pas été ajouté.", appel))
   }
 
   return (
@@ -303,7 +306,7 @@ export function RenfortsMission({ mission, benevoles, onAgir }: { mission: Missi
                     Appeler · {b.telephone}
                   </a>
                 )}
-                <button type="button" className="mairie-bouton" onClick={() => void changer(b, false)}>
+                <button type="button" className="mairie-bouton" data-reseau="differe" onClick={() => void changer(b, false)}>
                   Retirer
                 </button>
               </span>
@@ -328,7 +331,7 @@ export function RenfortsMission({ mission, benevoles, onAgir }: { mission: Missi
                     ))}
                   </span>
                 </span>
-                <button type="button" className="mairie-bouton mairie-bouton--principal" onClick={() => void changer(b, true)}>
+                <button type="button" className="mairie-bouton mairie-bouton--principal" data-reseau="differe" onClick={() => void changer(b, true)}>
                   Ajouter à la mission
                 </button>
               </li>
