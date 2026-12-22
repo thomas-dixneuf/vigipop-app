@@ -119,7 +119,7 @@ const Croix = () => (
 
 const marche = [
   'Lire toutes les demandes reçues avant la coupure, avec les adresses et les numéros',
-  'Recevoir des demandes par le téléphone d’un agent relié en Bluetooth, ou en collant un SMS',
+  'Recevoir les demandes et les SMS d’aide par le téléphone de la mairie relié en Bluetooth',
   'Appeler un habitant, un volontaire, un bénévole ou une entreprise (par la ligne téléphonique)',
   'Voir qui peut aider, le réseau d’entraide, les lieux et la carte de la commune',
   'Imprimer la liste des demandes ou l’exporter vers un tableur',
