@@ -37,6 +37,11 @@ android {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
+        // Téléphone de la mairie : la même app, avec le droit de lire les SMS (src/passerelle, docs/RELAIS-BLUETOOTH.md)
+        passerelle {
+            initWith debug
+            matchingFallbacks = ['debug']
+        }
     }
 }
 
@@ -52,6 +57,8 @@ dependencies {
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')
+    // Relais entre téléphones proches (Bluetooth / Wi-Fi sans Internet)
+    implementation "com.google.android.gms:play-services-nearby:19.3.0"
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"

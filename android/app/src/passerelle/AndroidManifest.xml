@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Version « passerelle », pour le téléphone de la mairie seulement : elle lit les SMS d'aide écrits par vigiPop.
+     Jamais publiée sur le Play Store, qui réserve cette autorisation aux applications de messagerie. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.RECEIVE_SMS" />
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
+</manifest>

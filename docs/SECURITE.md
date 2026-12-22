@@ -52,6 +52,22 @@ habitants, `docs/CONNEXION.md`), puis le code de l'application d'authentificatio
 (10 caractères ou plus). Le code e-mail seul ne suffit jamais : la double authentification reste exigée. Coordinateur bloqué après la migration 0025 : recoller la fonction
 `est_coordinateur` de `0001_init.sql` (retour à l'ancien comportement).
 
+## Copie sur l'ordinateur de la mairie
+Pour rester utilisable pendant une coupure, l'espace mairie garde sur l'ordinateur les demandes, les volontaires et les
+partenaires de la commune (noms, numéros, adresses), non chiffrés. Pendant une coupure, une session déjà ouverte suffit
+pour les lire, sans nouveau code. Protections : effacement à la déconnexion et après 30 jours, rien n'est envoyé sans
+session valide (double authentification). À demander à la commune : session de l'ordinateur verrouillée par mot de passe,
+disque chiffré (BitLocker), pas d'ordinateur partagé. À citer dans le contrat RGPD avec la commune.
+Détails : `docs/MAIRIE-SANS-RESEAU.md`.
+
+## Relais entre téléphones
+Une demande relayée est chiffrée pour la commune : les téléphones qui la transportent ne peuvent pas la lire. La clé privée de
+la commune est dans la table `cles_relais` (cellule de crise seulement, double authentification) et sur les ordinateurs de la
+cellule, avec la copie locale : même protection à demander. Ordinateur volé : renouveler la clé (`docs/RELAIS-BLUETOOTH.md`).
+La version « passerelle » peut lire les SMS : à installer seulement sur un téléphone de la mairie réservé à cet usage, jamais sur un
+téléphone personnel. Elle ne garde et ne transmet que les SMS commençant par « VIGIPOP ». Un SMS n'est pas chiffré, et son numéro
+d'expéditeur peut être imité : la mairie rappelle avant d'envoyer quelqu'un.
+
 ## À faire hors du code (Thomas)
 - Double authentification sur Google (Gmail), GitHub, Supabase, Firebase, Apple, OVH, WordPress.
 - Gestionnaire de mots de passe, un mot de passe long et différent par service.

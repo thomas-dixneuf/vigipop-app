@@ -1,4 +1,5 @@
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Navigate, Route, Routes, useNavigate } from 'react-router-dom'
 import AccesProtege from './components/AccesProtege.tsx'
 import Accueil from './screens/Accueil.tsx'
 import Aider from './screens/Aider.tsx'
@@ -20,9 +21,19 @@ import BandeauDemo from './components/BandeauDemo.tsx'
 import { serveurLocal } from './services/serveur.ts'
 import BandeauHorsLigne from './components/BandeauHorsLigne.tsx'
 import Signaler from './screens/Signaler.tsx'
+import Relais from './screens/Relais.tsx'
+import { ecouterPartage, reprendreMairie } from './relais/relais.ts'
+import { relaisDisponible } from './relais/transport.ts'
 
 // dansPresentation : la vue côte à côte affiche déjà le bandeau « Démonstration » dans son en-tête
 export default function App({ dansPresentation = false }: { dansPresentation?: boolean }) {
+  const navigate = useNavigate()
+  // SMS partagé vers vigiPop par un agent de la mairie : l'écran du relais le montre avant de le transmettre
+  useEffect(() => {
+    if (!relaisDisponible) return
+    reprendreMairie()
+    return ecouterPartage(() => navigate('/relais'))
+  }, [navigate])
   return (
     <>
     {serveurLocal && !dansPresentation && <BandeauDemo />}
@@ -44,6 +55,8 @@ export default function App({ dansPresentation = false }: { dansPresentation?: b
       <Route path="/entraide" element={<AccesProtege><Entraide /></AccesProtege>} />
       <Route path="/profil" element={<AccesProtege><Profil /></AccesProtege>} />
       <Route path="/profil/infos" element={<AccesProtege compteObligatoire><MesInfos /></AccesProtege>} />
+      {/* Relais entre téléphones sans Internet (Android) : ouvert à tous, il ne montre aucune donnée */}
+      <Route path="/relais" element={<Relais />} />
       <Route path="/notifications" element={<AccesProtege><Notifications /></AccesProtege>} />
       {/* Se proposer comme volontaire demande toujours un compte : la mairie doit savoir qui vient */}
       <Route path="/aider" element={<AccesProtege compteObligatoire><Aider /></AccesProtege>} />

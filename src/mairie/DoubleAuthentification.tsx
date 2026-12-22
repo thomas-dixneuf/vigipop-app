@@ -40,7 +40,8 @@ export default function DoubleAuthentification({ serveur, onDeconnexion }: { ser
     const { error } = await serveur.auth.mfa.challengeAndVerify({ factorId: facteur, code: code.trim() })
     setEnvoi(false)
     // Réussite : la session passe au niveau « double authentification » et l'espace mairie s'ouvre tout seul
-    if (error) setErreur('Code incorrect ou expiré. Tapez le code affiché en ce moment dans votre application.')
+    if (error?.name === 'AuthRetryableFetchError') setErreur('Pas de réseau : le code ne peut pas être vérifié. Réessayez au retour du réseau.')
+    else if (error) setErreur('Code incorrect ou expiré. Tapez le code affiché en ce moment dans votre application.')
   }
 
   return (

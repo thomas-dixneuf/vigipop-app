@@ -106,8 +106,8 @@ export type DemandeServeur = {
   statut: StatutDemande
   // Ce que la mairie a prévu, lu par l'habitant (migration 0010)
   reponse_mairie?: string
-  // Demande arrivée par SMS (migration 0013) et texte reçu
-  source?: 'app' | 'sms'
+  // Demande arrivée par SMS (migration 0013, avec le texte reçu) ou par des téléphones voisins (migration 0028)
+  source?: 'app' | 'sms' | 'relais'
   message_sms?: string | null
   created_at: string
   updated_at: string
@@ -188,3 +188,14 @@ export async function communeAProximite(client: SupabaseClient, lat: number, lng
 export function lienTelephone(numero: string) {
   return `tel:${numero.replace(/[\s.-]/g, '')}`
 }
+
+// Message de la mairie à tous les habitants avant une crise annoncée (migration 0029)
+export type MessagePreparation = { texte: string; a: string }
+type LigneMessage = { message_preparation?: string | null; message_preparation_a?: string | null }
+// undefined : colonnes absentes, migration pas encore lancée. null : aucun message, ou plus de 3 jours
+export function messageDeCommune(c: LigneMessage | null): MessagePreparation | null | undefined {
+  if (!c || !('message_preparation' in c)) return serveurLocal ? null : undefined
+  const { message_preparation: texte, message_preparation_a: a } = c
+  return texte && a && messageValable({ texte, a }, Date.now()) ? { texte, a } : null
+}
+export const messageValable = (m: MessagePreparation, maintenant: number) => Date.parse(m.a) > maintenant - 72 * 3600_000

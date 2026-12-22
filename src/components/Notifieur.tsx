@@ -3,7 +3,9 @@ import { Link, useLocation } from 'react-router-dom'
 import Icone from './Icone.tsx'
 import { abonnerPush, afficherAlerte, etatAlertes, preparerAlertesNatives } from '../outils/alertes.ts'
 import { Capacitor } from '@capacitor/core'
-import { COMMUNE_ID, serveur, type AidantServeur, type MonHebergementServeur, type PropositionHebergementServeur, type SollicitationServeur } from '../services/serveur.ts'
+import { useRelais } from '../relais/relais.ts'
+import { relaisDisponible } from '../relais/transport.ts'
+import { COMMUNE_ID, messageValable, serveur, type AidantServeur, type MonHebergementServeur, type PropositionHebergementServeur, type SollicitationServeur } from '../services/serveur.ts'
 import { useAppState, type NotificationApp } from '../state/AppState.tsx'
 
 type Evenement = Omit<NotificationApp, 'heure' | 'lue'>
@@ -19,7 +21,7 @@ const suiviDemande: Record<string, [string, string]> = {
 export default function Notifieur() {
   const { pathname } = useLocation()
   const espaceMairie = pathname.startsWith('/mairie')
-  const { mode, alerte, demande, disponible, ressources, utilisateur, missionServeur, mission, notifications, ajouterNotification } = useAppState()
+  const { mode, alerte, demande, disponible, ressources, utilisateur, missionServeur, mission, notifications, ajouterNotification, messagePreparation, visiteAFaire } = useAppState()
   const [bandeau, setBandeau] = useState<Evenement | null>(null)
   const derniereCrise = useRef<{ id: string; titre: string } | null>(null)
 
@@ -58,6 +60,32 @@ export default function Notifieur() {
     // Seuls le mode et l'alerte comptent ; la liste des notifications sert de mémoire
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, alerte?.id, alerte?.titre, alerte?.consigne])
+
+  // Avant une crise annoncée : message de la mairie, tant qu'Internet marche (même clé que la migration 0029)
+  useEffect(() => {
+    if (mode !== 'veille' || !messagePreparation || !messageValable(messagePreparation, Date.now())) return
+    annoncer.current({
+      cle: `preparation:${Math.floor(Date.parse(messagePreparation.a) / 1000)}`,
+      titre: 'Préparez-vous : message de votre mairie',
+      texte: messagePreparation.texte,
+      lien: '/accueil',
+      urgente: true,
+    })
+  }, [mode, messagePreparation])
+
+  // Relais sans réseau pas encore activé : un rappel par trimestre, hors crise, après la visite guidée
+  const { actif: relaisActif, cles } = useRelais()
+  const relaisAProposer = relaisDisponible && !!cles[COMMUNE_ID] && !relaisActif && !!utilisateur && !visiteAFaire && mode === 'veille'
+  useEffect(() => {
+    if (!relaisAProposer) return
+    const d = new Date()
+    annoncer.current({
+      cle: `relais:${d.getFullYear()}-${Math.floor(d.getMonth() / 3) + 1}`,
+      titre: 'Aidez vos voisins même sans Internet',
+      texte: 'Activez le relais une fois, au calme : il se met en marche seul pendant une crise ou une coupure.',
+      lien: '/relais',
+    })
+  }, [relaisAProposer])
 
   // Suivi de la demande d'aide
   useEffect(() => {

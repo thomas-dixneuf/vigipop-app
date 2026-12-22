@@ -37,9 +37,12 @@ export function urlsCommune([lat, lng]: [number, number]) {
   return urls
 }
 
-function lireDernier() {
+// Une date par commune : l'espace mairie et l'app habitant peuvent partager l'ordinateur
+const cleDernier = ([lat, lng]: [number, number]) => `${CLE_DERNIER}-${lat.toFixed(2)},${lng.toFixed(2)}`
+
+function lireDernier(centre: [number, number]) {
   try {
-    return Number(localStorage.getItem(CLE_DERNIER)) || 0
+    return Number(localStorage.getItem(cleDernier(centre))) || 0
   } catch {
     return 0
   }
@@ -47,7 +50,7 @@ function lireDernier() {
 
 // Ne bloque jamais rien : en cas d'échec, on réessaiera au prochain passage en ligne
 export async function prechargerCarte(centre: [number, number]) {
-  if (!('caches' in window) || Date.now() - lireDernier() < DELAI_MS) return
+  if (!('caches' in window) || Date.now() - lireDernier(centre) < DELAI_MS) return
   try {
     const cache = await caches.open(CACHE)
     let manquees = 0
@@ -63,7 +66,7 @@ export async function prechargerCarte(centre: [number, number]) {
         manquees++
       }
     }
-    if (manquees === 0) localStorage.setItem(CLE_DERNIER, String(Date.now()))
+    if (manquees === 0) localStorage.setItem(cleDernier(centre), String(Date.now()))
   } catch {
     // Stockage plein ou indisponible (navigation privée) : la carte en ligne reste utilisable
   }

@@ -523,3 +523,48 @@ a.mairie-bouton { display: inline-flex; align-items: center; justify-content: ce
   border-right-color: var(--bleu-nuit);
 }
 .mairie-nav-lien { min-height: 44px; }
+
+/* ─── Sans réseau (22/12/2026) : bleu clair des consignes, l'orange et le rouge restent aux urgences ─── */
+.mairie-bandeau-reseau {
+  background: var(--bleu-clair);
+  color: var(--bleu-nuit);
+  padding: 10px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  flex-wrap: wrap;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.mairie-bandeau-reseau > span:first-child { flex: 1; min-width: 260px; max-width: 92ch; }
+.mairie-bandeau-reseau-gestes { display: flex; gap: 8px; flex-wrap: wrap; }
+.mairie-en-attente { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; line-height: 1.4; color: var(--bleu-nuit); }
+/* Sans réseau, chaque bouton dit s'il marche plus tard (horloge) ou pas du tout (barré, en pointillés) */
+.mairie[data-sans-reseau] [data-reseau='differe']::after {
+  content: '';
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-left: 8px;
+  vertical-align: -2px;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.mairie[data-sans-reseau] [data-reseau='bloque']:disabled { opacity: 1; background: var(--blanc); border: 2px dashed var(--bordure); color: var(--texte-doux); }
+.mairie[data-sans-reseau] [data-reseau='bloque']:disabled::after { content: ' · réseau nécessaire'; font-weight: 400; }
+.mairie-sans-reseau-note { background: var(--bleu-voile); border-radius: 10px; padding: 10px 12px; font-size: 14px; line-height: 1.5; }
+.mairie-reseau-colonnes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: stretch; }
+@media (max-width: 1100px) { .mairie-reseau-colonnes { grid-template-columns: minmax(0, 1fr); } }
+.mairie-reseau-titre { display: flex; align-items: center; gap: 10px; }
+.mairie-reseau-pastille { width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.mairie-reseau-pastille--oui { background: var(--bleu); color: var(--blanc); }
+.mairie-reseau-pastille--attente { background: var(--bleu-clair); color: var(--bleu-nuit); }
+.mairie-reseau-pastille--non { background: var(--blanc); color: var(--texte-doux); border: 2px dashed var(--texte-doux); }
+.mairie-reseau-liste { list-style: none; margin: 0; padding: 0; font-size: 15px; line-height: 1.45; }
+.mairie-reseau-liste li { padding: 10px 0; border-top: 1px solid var(--filet); }
+.mairie-reseau-liste li:first-child { border-top: 0; }
+.mairie-reseau-liste .texte-doux { display: block; font-size: 14px; }
+[data-reseau='bloque'], [data-reseau='differe'] { padding-block: 8px; }
+.mairie-nav-compteur--attente { background: var(--bleu-clair); color: var(--bleu-nuit); }
+h3.mairie-intertitre { margin: 8px 0 0; }

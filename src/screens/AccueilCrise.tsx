@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import Bandeau112 from '../components/Bandeau112.tsx'
 import BarreNav from '../components/BarreNav.tsx'
 import BoutonDemo from '../components/BoutonDemo.tsx'
+import CarteRelais from '../components/CarteRelais.tsx'
 import EnTete from '../components/EnTete.tsx'
 import HebergementTrouve from '../components/HebergementTrouve.tsx'
 import Icone from '../components/Icone.tsx'
@@ -80,7 +81,7 @@ export default function AccueilCrise() {
           <Link to="/demande" className="carte" style={{ textDecoration: 'none', color: 'var(--texte)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, borderColor: 'var(--bleu)', borderWidth: 2 }}>
             <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
               <strong style={{ color: 'var(--bleu-nuit)' }}>Ma demande {demande.reference}</strong>
-              <span className="texte-doux">{demande.envoyee ? libelleStatut[demande.statut] : 'En attente de réseau'}</span>
+              <span className="texte-doux">{demande.envoyee ? libelleStatut[demande.statut] : demande.recueParRelais ? 'Reçue par la mairie' : 'En attente de réseau'}</span>
             </span>
             <Icone nom="chevron" taille={20} couleur="var(--texte-doux)" />
           </Link>
@@ -136,6 +137,8 @@ export default function AccueilCrise() {
         {!demande && enSecurite && <AnnulerSecurite onAnnuler={annulerEnSecurite} />}
 
         <Bandeau112 />
+
+        <CarteRelais />
 
         <section style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <h2 className="titre-section">Ouvert maintenant</h2>

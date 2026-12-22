@@ -1,14 +1,15 @@
 import { Link, Navigate } from 'react-router-dom'
 import HebergementTrouve from '../components/HebergementTrouve.tsx'
 import AidantsTrouves from '../components/AidantsTrouves.tsx'
+import CarteRelais from '../components/CarteRelais.tsx'
 import Icone from '../components/Icone.tsx'
 import { besoins, lieuxDemo, numeroSmsDemo, situations } from '../data/fictif.ts'
-import { serveur, type BesoinEntraide } from '../services/serveur.ts'
+import { COMMUNE_ID, serveur, type BesoinEntraide } from '../services/serveur.ts'
 import { useAppState } from '../state/AppState.tsx'
 
 export default function Confirmation() {
   // L'envoi différé (sans réseau) et le suivi du statut sont gérés dans AppState
-  const { demande, lieux, utilisateur, communeAffichee: commune } = useAppState()
+  const { demande, lieux, utilisateur, communeAffichee: commune, numeroSms: numeroCommune } = useAppState()
 
   if (!demande) return <Navigate to="/accueil" replace />
 
@@ -24,16 +25,18 @@ export default function Confirmation() {
   const situation = situations.find((s) => s.id === demande.situation)?.label
   const listeBesoins = besoins.filter((b) => demande.besoins.includes(b.id)).map((b) => b.label)
 
-  // Repli SMS : un SMS passe souvent quand Internet ne passe plus. Numéro de la cellule de crise
-  // fourni par la commune (VITE_SMS_CELLULE) ; sans numéro, l'habitant choisit le destinataire.
-  const numeroSms = (import.meta.env.VITE_SMS_CELLULE as string | undefined) ?? (serveur ? '' : numeroSmsDemo)
+  // Repli SMS : un SMS passe souvent quand Internet ne passe plus. Téléphone de la mairie si elle
+  // en a un (espace mairie, « Sans réseau »), sinon numéro commun de vigiPop (VITE_SMS_CELLULE) ; sans numéro, l'habitant choisit.
+  const numeroSms = numeroCommune || (import.meta.env.VITE_SMS_CELLULE as string | undefined) || (serveur ? '' : numeroSmsDemo)
   const texteSms = [
-    `VIGIPOP ${commune} réf. ${demande.reference}`,
+    // Le code dit au numéro commun à quelle mairie remettre la demande (migration 0030)
+    `VIGIPOP ${commune} réf. ${demande.reference} code ${(demande.communeId ?? COMMUNE_ID).slice(-8)}`,
     situation ? `Situation : ${situation}` : '',
     `${demande.personnes} personne${demande.personnes > 1 ? 's' : ''}${demande.personneVulnerable ? ' dont une vulnérable' : ''}`,
     listeBesoins.length ? `Besoins : ${listeBesoins.join(', ')}` : '',
     demande.position ? `Lieu : ${demande.position}` : '',
     demande.prenom ? `Prénom : ${demande.prenom}` : '',
+    demande.telephone ? `Tél. : ${demande.telephone}` : '',
   ]
     .filter(Boolean)
     .join('\n')
@@ -51,17 +54,19 @@ export default function Confirmation() {
 
   return (
     <div className="ecran">
-      <header style={{ background: demande.envoyee ? 'var(--bleu)' : 'var(--bleu-nuit)', color: 'var(--blanc)', padding: '28px 20px 22px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <header style={{ background: demande.envoyee || demande.recueParRelais ? 'var(--bleu)' : 'var(--bleu-nuit)', color: 'var(--blanc)', padding: '28px 20px 22px', display: 'flex', flexDirection: 'column', gap: 10 }}>
         <span style={{ width: 52, height: 52, borderRadius: 26, background: 'var(--bleu-nuit)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--bleu-clair)' }}>
-          <Icone nom={demande.envoyee ? 'valide' : 'alerte'} taille={28} epaisseur={2.8} />
+          <Icone nom={demande.envoyee || demande.recueParRelais ? 'valide' : 'alerte'} taille={28} epaisseur={2.8} />
         </span>
-        <h1 style={{ fontSize: 25, fontWeight: 600, lineHeight: 1.15 }} aria-live="polite">
-          {demande.envoyee ? 'Demande transmise' : 'Demande enregistrée'}
+        <h1 style={{ fontSize: 25, fontWeight: 600, lineHeight: 1.15, color: 'inherit' }} aria-live="polite">
+          {demande.envoyee || demande.recueParRelais ? 'Demande transmise' : 'Demande enregistrée'}
         </h1>
         <p style={{ fontSize: 15, lineHeight: 1.45, color: 'var(--bleu-voile)' }}>
           {demande.envoyee
             ? `Reçue par la cellule de crise de ${commune} à ${demande.envoyeeA}.${utilisateur ? ' Restez joignable sur ce téléphone.' : ''}`
-            : "Pas de réseau pour l'instant. Elle partira automatiquement dès que le téléphone en retrouve."}
+            : demande.recueParRelais
+              ? `Reçue par la cellule de crise de ${commune}, grâce aux téléphones de vos voisins. La suite s'affichera ici au retour du réseau.`
+              : "Pas de réseau pour l'instant. Elle partira automatiquement dès que le téléphone en retrouve."}
         </p>
       </header>
 
@@ -71,7 +76,7 @@ export default function Confirmation() {
             <span>Suivi de ma demande</span>
             <span>Réf. {demande.reference}</span>
           </div>
-          <Etape etat={demande.envoyee ? 'fait' : 'en-cours'} titre="Transmise" detail={demande.envoyee ? demande.envoyeeA : 'en attente de réseau'} />
+          <Etape etat={demande.envoyee || demande.recueParRelais ? 'fait' : 'en-cours'} titre="Transmise" detail={demande.envoyee ? demande.envoyeeA : demande.recueParRelais ? 'par vos voisins' : 'en attente de réseau'} />
           <Etape etat={etatEtape(2)} titre="Prise en charge" detail={demande.envoyee && rang === 1 ? 'en cours' : undefined} />
           <Etape etat={etatEtape(3)} titre="Aide organisée" />
           {demande.reponseMairie && (
@@ -86,7 +91,7 @@ export default function Confirmation() {
           </p>
         </section>
 
-        {!demande.envoyee && (
+        {!demande.envoyee && !demande.recueParRelais && (
           <section className="carte" style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
             <span style={{ fontSize: 16, fontWeight: 600, color: 'var(--bleu-nuit)' }}>Internet ne passe pas ? Essayez par SMS</span>
             <span className="texte-doux" style={{ lineHeight: 1.4 }}>
@@ -99,6 +104,8 @@ export default function Confirmation() {
             </a>
           </section>
         )}
+
+        {!demande.envoyee && !demande.recueParRelais && <CarteRelais pourMaDemande />}
 
         {demande.envoyee && <HebergementTrouve demande={demande.id} recherche={demande.besoins.includes('heb') && demande.statut !== 'close'} />}
         {demande.envoyee && demande.statut !== 'close' && (

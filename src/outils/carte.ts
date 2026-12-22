@@ -97,6 +97,8 @@ export function adresseProche(lat: number, lng: number): Promise<string | null> 
           // Service injoignable : on essaie le suivant
         }
       }
+      // Pas de réponse : on réessaiera au prochain affichage
+      adressesTrouvees.delete(cle)
       return null
     })()
     adressesTrouvees.set(cle, trouvee)

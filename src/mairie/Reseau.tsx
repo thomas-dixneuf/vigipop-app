@@ -1,15 +1,14 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { ressources as listeRessources } from '../data/fictif.ts'
 import { distanceMetres } from '../outils/carte.ts'
-import { heure, serveurMairie as serveur } from '../services/serveur.ts'
-import { libelleRessource, type Volontaire } from './aidants.ts'
+import { heure } from '../services/serveur.ts'
+import { libelleRessource } from './aidants.ts'
+import { chargerReseau, cleReseau, type Inscrit, type MessageVolontaires as Message } from './copies.ts'
+import { envoyer as envoyerGeste, useLecture, useReseau } from './horsLigne.ts'
 import type { Benevole, Entreprise } from './Partenaires.tsx'
 
 // Réseau d'entraide de la commune (18/12/2026) : la mairie fait vivre ses volontaires toute l'année,
 // voit où il en manque, et leur écrit. C'est ici qu'elle prépare la crise, pas pendant.
-
-type Inscrit = Volontaire & { disponible?: boolean }
-type Message = { id: string; texte: string; categorie: string; created_at: string }
 
 // Secteurs simples autour du centre de la commune : parlants pour un agent, sans découpage officiel
 const secteurs = ['Centre', 'Nord', 'Est', 'Sud', 'Ouest'] as const
@@ -29,28 +28,12 @@ const essentiels = ['vehicule', 'heb'] as const
 type Props = { communeId: string; centre: [number, number]; enCrise: boolean; benevoles: Benevole[]; entreprises: Entreprise[] }
 
 export default function PageReseau({ communeId, centre, enCrise, benevoles, entreprises }: Props) {
-  const [inscrits, setInscrits] = useState<Inscrit[] | null>(null)
-  const [messages, setMessages] = useState<Message[] | null>(null)
-
   // Relu après chaque message envoyé
   const [version, setVersion] = useState(0)
-  useEffect(() => {
-    let annule = false
-    void Promise.all([
-      serveur!.from('volontaires').select('*').eq('commune_id', communeId),
-      serveur!.from('messages_volontaires').select('*').eq('commune_id', communeId).order('created_at', { ascending: false }).limit(10),
-    ]).then(([v, m]) => {
-      if (annule) return
-      setInscrits(((v.data as Inscrit[] | null) ?? []).filter((x) => x.ressources.length > 0))
-      // Table absente tant que la migration 0027 n'est pas lancée
-      setMessages(m.error ? null : ((m.data as Message[] | null) ?? []))
-    })
-    return () => {
-      annule = true
-    }
-  }, [communeId, version])
-
-  if (!inscrits) return <p className="texte-doux">Chargement du réseau…</p>
+  const { copie, manque } = useLecture(cleReseau(communeId), () => chargerReseau(communeId), version)
+  if (!copie)
+    return <p className="texte-doux">{manque ? 'Cet ordinateur n’a pas encore de copie du réseau d’entraide. Il s’affichera au retour du réseau.' : 'Chargement du réseau…'}</p>
+  const { inscrits, messages } = copie.valeur
 
   const parType = listeRessources.map((r) => ({ ...r, n: inscrits.filter((v) => v.ressources.includes(r.id)).length }))
   const max = Math.max(1, ...parType.map((t) => t.n))
@@ -230,15 +213,23 @@ function EcrireAuxVolontaires({ communeId, inscrits, messages, onEnvoye }: { com
   const [texte, setTexte] = useState('')
   const [categorie, setCategorie] = useState('')
   const [retour, setRetour] = useState('')
+  const { horsLigne } = useReseau()
   const destinataires = inscrits.filter((v) => categorie === '' || v.ressources.includes(categorie)).length
 
   const envoyer = async (e: FormEvent) => {
     e.preventDefault()
-    if (!window.confirm(`Envoyer ce message à ${destinataires} volontaire${destinataires > 1 ? 's' : ''} ?`)) return
-    const { error } = await serveur!.from('messages_volontaires').insert({ commune_id: communeId, texte: texte.trim(), categorie })
-    if (error) return setRetour('Échec : le message n’est pas parti. Vérifiez que la migration 0027 est lancée.')
-    setRetour(`Message envoyé à ${destinataires} volontaire${destinataires > 1 ? 's' : ''} : ils le reçoivent sur leur téléphone et dans l’onglet Entraide.`)
+    if (!horsLigne && !window.confirm(`Envoyer ce message à ${destinataires} volontaire${destinataires > 1 ? 's' : ''} ?`)) return
+    const r = await envoyerGeste({
+      table: 'messages_volontaires',
+      type: 'insert',
+      valeur: { commune_id: communeId, texte: texte.trim(), categorie },
+      libelle: `Message aux volontaires (${categorie ? libelleRessource(categorie) : 'tous'})`,
+      relire: true,
+    })
+    if (r.erreur) return setRetour('Échec : le message n’est pas parti. Vérifiez que la migration 0027 est lancée.')
     setTexte('')
+    if (r.differe) return setRetour('Message préparé, pas encore envoyé. Vous le relirez avant l’envoi, au retour du réseau.')
+    setRetour(`Message envoyé à ${destinataires} volontaire${destinataires > 1 ? 's' : ''} : ils le reçoivent sur leur téléphone et dans l’onglet Entraide.`)
     onEnvoye()
   }
 
@@ -271,7 +262,7 @@ function EcrireAuxVolontaires({ communeId, inscrits, messages, onEnvoye }: { com
             <textarea className="mairie-champ" value={texte} maxLength={500} rows={4} onChange={(e) => setTexte(e.target.value)} />
           </label>
           <button type="submit" className="mairie-bouton mairie-bouton--principal" style={{ alignSelf: 'flex-start' }} disabled={texte.trim().length < 3 || destinataires === 0}>
-            Envoyer à {destinataires} volontaire{destinataires > 1 ? 's' : ''}
+            {horsLigne ? 'Préparer le message' : `Envoyer à ${destinataires} volontaire${destinataires > 1 ? 's' : ''}`}
           </button>
           {retour && (
             <p role="status" className="mairie-retour" style={{ margin: 0 }}>

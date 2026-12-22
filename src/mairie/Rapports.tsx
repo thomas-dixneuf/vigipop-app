@@ -1,7 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { besoins as listeBesoins, situations } from '../data/fictif.ts'
-import { heure, serveurMairie as serveur, type CriseServeur, type DemandeServeur, type StatutDemande } from '../services/serveur.ts'
+import { chargerBilan, chargerCrises, cleBilan, cleCrises } from './copies.ts'
+import { useLecture, useReseau } from './horsLigne.ts'
+import { quand } from './SansReseau.tsx'
+import { heure, type DemandeServeur, type StatutDemande } from '../services/serveur.ts'
 
 // Repli papier du plan communal de sauvegarde : la liste des demandes s'imprime ou
 // s'exporte (tableur), pour continuer à travailler si le réseau de la mairie tombe.
@@ -149,15 +152,6 @@ export function ActionsListe({ demandes, communeNom }: { demandes: DemandeServeu
 
 // ─── Bilan de crise : ce que la mairie présente ensuite à son conseil municipal ───
 
-type CriseBilan = CriseServeur & { terminee_a: string | null }
-type Statistiques = {
-  demandes: DemandeServeur[]
-  delais: number[]
-  missions: number
-  hebergements: number
-  entraides: number
-}
-
 function mediane(valeurs: number[]) {
   if (valeurs.length === 0) return null
   const tri = [...valeurs].sort((a, b) => a - b)
@@ -173,69 +167,17 @@ function duree(minutes: number | null) {
 }
 
 export function PanneauBilan({ communeId, communeNom }: { communeId: string; communeNom: string }) {
-  const [crises, setCrises] = useState<CriseBilan[] | null>(null)
-  const [choix, setChoix] = useState('')
-  const [stats, setStats] = useState<Statistiques | null>(null)
+  const [choisie, setChoix] = useState('')
   const [imprimeLe, setImprimeLe] = useState('')
+  const { copie: listeCrises, manque } = useLecture(cleCrises(communeId), () => chargerCrises(communeId))
+  const crises = listeCrises?.valeur
+  const crise = crises?.find((c) => c.id === choisie) ?? crises?.[0] ?? null
+  const { copie, manque: bilanManque } = useLecture(crise ? cleBilan(crise.id) : null, async () => (crise ? chargerBilan(communeId, crise) : null))
+  const { horsLigne } = useReseau()
+  const stats = copie?.valeur ?? null
 
-  useEffect(() => {
-    if (!serveur) return
-    void serveur
-      .from('crises')
-      .select('id, titre, consigne, active, declenchee_a, terminee_a')
-      .eq('commune_id', communeId)
-      .order('declenchee_a', { ascending: false })
-      .limit(10)
-      .then(({ data }) => {
-        const liste = (data as CriseBilan[] | null) ?? []
-        setCrises(liste)
-        if (liste.length) setChoix((c) => c || liste[0].id)
-      })
-  }, [communeId])
-
-  const crise = crises?.find((c) => c.id === choix) ?? null
-
-  useEffect(() => {
-    if (!serveur || !crise) return
-    const client = serveur
-    const debut = crise.declenchee_a
-    const fin = crise.terminee_a ?? new Date().toISOString()
-    let annule = false
-    void Promise.all([
-      // Toutes les demandes traitées pendant la crise, y compris celles arrivées juste avant son déclenchement
-      client.from('demandes').select('*').eq('commune_id', communeId).gte('updated_at', debut).lte('created_at', fin),
-      client.from('journal').select('action, details, created_at').eq('commune_id', communeId).gte('created_at', debut).lte('created_at', fin).limit(5000),
-      client.from('hebergements').select('statut, created_at').eq('commune_id', communeId).gte('created_at', debut).lte('created_at', fin),
-      client.from('entraides').select('statut, created_at').eq('commune_id', communeId).gte('created_at', debut).lte('created_at', fin),
-    ]).then(([demandes, journal, hebergements, entraides]) => {
-      if (annule) return
-      const liste = (demandes.data as DemandeServeur[] | null) ?? []
-      const evenements = (journal.data as { action: string; details: Record<string, string>; created_at: string }[] | null) ?? []
-      // Délai de prise en charge : du dépôt de la demande à son premier passage « prise en charge »
-      const premierePrise = new Map<string, string>()
-      for (const e of [...evenements].sort((a, b) => a.created_at.localeCompare(b.created_at))) {
-        if (e.action === 'statut_demande' && e.details.vers !== 'transmise' && !premierePrise.has(e.details.demande)) {
-          premierePrise.set(e.details.demande, e.created_at)
-        }
-      }
-      const delais = liste.flatMap((d) => {
-        const prise = premierePrise.get(d.reference)
-        return prise ? [(Date.parse(prise) - Date.parse(d.created_at)) / 60000] : []
-      })
-      setStats({
-        demandes: liste,
-        delais,
-        missions: evenements.filter((e) => e.action === 'mission_creee').length,
-        hebergements: ((hebergements.data as { statut: string }[] | null) ?? []).filter((h) => h.statut === 'acceptee').length,
-        entraides: ((entraides.data as { statut: string }[] | null) ?? []).filter((h) => h.statut === 'acceptee').length,
-      })
-    })
-    return () => {
-      annule = true
-    }
-  }, [crise, communeId])
-
-  if (!crises) return null
+  if (!crises)
+    return manque ? <p className="texte-doux">Cet ordinateur n’a pas encore de copie du bilan. Il s’affichera au retour du réseau.</p> : null
 
   const d = stats?.demandes ?? []
   const lignes: [string, string | number][] = [
@@ -300,7 +242,7 @@ export function PanneauBilan({ communeId, communeNom }: { communeId: string; com
         <>
           <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
             <span className="texte-doux">Crise</span>
-            <select className="mairie-champ" value={choix} onChange={(e) => setChoix(e.target.value)}>
+            <select className="mairie-champ" value={crise?.id ?? ''} onChange={(e) => setChoix(e.target.value)}>
               {crises.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.titre} · {dateHeure(c.declenchee_a)}
@@ -309,7 +251,8 @@ export function PanneauBilan({ communeId, communeNom }: { communeId: string; com
               ))}
             </select>
           </label>
-          {stats ? contenu : <p className="texte-doux">Calcul du bilan…</p>}
+          {stats ? contenu : <p className="texte-doux">{bilanManque ? 'Ce bilan n’est pas gardé sur cet ordinateur. Il s’affichera au retour du réseau.' : 'Calcul du bilan…'}</p>}
+          {horsLigne && copie && <p className="mairie-en-attente">Sans réseau : chiffres reçus à {quand(copie.a)}, sans vos gestes en attente.</p>}
           <p className="texte-doux" style={{ fontSize: 13 }}>
             Chiffres tirés des demandes et du journal de la crise. Aucune donnée nominative dans le bilan.
           </p>

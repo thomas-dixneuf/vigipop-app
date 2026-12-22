@@ -112,8 +112,19 @@ les secours et l'alerte officielle (FR-Alert), elle ne les remplace jamais.
 - **Partenaires** (migration 0017, mairie seule) : entreprises sous convention (matériel, SIRET, fin de convention ;
   solliciter → matériel engagé → rendu) et bénévoles d'association type réserve communale / Protection civile
   (compétences ; mobiliser → fin de mission). Chaque changement de statut passe au journal.
-- **Mairie hors ligne** : dernière liste gardée sur l'ordinateur (effacée à la déconnexion), impression
-  et export des demandes, bilan de crise sans donnée nominative.
+- **Mairie hors ligne** (22/12/2026, `docs/MAIRIE-SANS-RESEAU.md`) : l'espace mairie s'ouvre et se lit sans réseau sur un ordinateur
+  déjà connecté (copie locale, 30 jours, effacée à la déconnexion). **Toute écriture passe par `envoyer()`** (`src/mairie/horsLigne.ts`) :
+  gestes gardés puis envoyés au retour ; messages, missions et consigne à relire avant l'envoi ; jamais d'écrasement du travail d'un autre poste.
+  L'écran montre toujours ce qui est possible, en attente ou bloqué (`data-reseau`, page `#/mairie/sans-reseau`) et ce que l'habitant ne voit
+  pas encore. Ne jamais écrire « 100 % sans réseau ». Impression et export des demandes, bilan de crise sans donnée nominative.
+- **Relais sans Internet** (22/12/2026, `docs/RELAIS-BLUETOOTH.md`, migration 0028) : téléphones Android qui se passent les demandes
+  par Bluetooth (choix de l'habitant, éteint par défaut), jusqu'à un téléphone qui a Internet ou à l'ordinateur de la mairie relié
+  au téléphone d'un agent. Demandes **chiffrées** pour la commune, annonces de la mairie **signées** : ne jamais relayer en clair.
+  Format des paquets en double (`src/relais/paquets.ts` et `supabase/functions/recevoir-relais`) : modifier les deux ensemble.
+  **Avant la crise** (migration 0029) : relais proposé dans « Se préparer », message de la mairie à tous les habitants (« Prévenir avant une crise »).
+  **SMS traités par vigiPop, pas par les agents** (Thomas, 22/12) : **numéro unique vigiPop** pour toutes les communes
+  (`VITE_SMS_CELLULE`, code de la commune dans le SMS, migration 0030) ; en option, téléphone de la mairie (`communes.numero_sms`) en version « passerelle » (`android/app/src/passerelle`, jamais sur le Play Store). Permission SMS interdite dans l'app des habitants.
+  Le plugin Android ne fait que transporter. Toujours dire « sans garantie d'arrivée » ; iPhone et navigateur : rien n'est affiché.
 - **Textes** : jamais « jour J » (Thomas, 22/12/2026) : « en cas de crise » ou « le moment venu ». vigiPop agit (il montre, propose, prévient) et la mairie organise. Écriture inclusive dans les questionnaires habitants (« Blessé(e) », « Sinistré(e) »). Pas de besoin
   « Animaux » dans la demande d'aide. « Je suis en sécurité » peut être annulé (avec confirmation).
 - Accessibilité : zones tactiles ≥ 44 px, vrais `<button>` et `<a>`, contrastes AA.

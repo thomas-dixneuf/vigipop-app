@@ -69,7 +69,7 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: ./gradlew --no-daemon assembleDebug bundleRelease
+        run: ./gradlew --no-daemon assembleDebug assemblePasserelle bundleRelease
       - uses: actions/upload-artifact@v4
         with:
           name: vigipop-android-test-apk
@@ -86,9 +86,22 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk vigipop-test.apk
+          cp android/app/build/outputs/apk/passerelle/app-passerelle.apk vigipop-passerelle-mairie.apk
           gh release view android-test >/dev/null 2>&1 || gh release create android-test --prerelease \
             --title "App Android de test" --notes "Version de test, mise à jour à chaque modification de l'app. Ne pas diffuser au public."
-          gh release upload android-test vigipop-test.apk --clobber
+          gh release upload android-test vigipop-test.apk vigipop-passerelle-mairie.apk --clobber
+      # Même chose pour une branche en cours d'essai, sans toucher à l'app de test de main :
+      # https://github.com/thomas-dixneuf/vigipop-app/releases/download/android-essai/vigipop-essai.apk
+      - name: Lien direct de la version d'essai (hors main)
+        if: github.ref != 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk vigipop-essai.apk
+          cp android/app/build/outputs/apk/passerelle/app-passerelle.apk vigipop-passerelle-essai.apk
+          gh release view android-essai >/dev/null 2>&1 || gh release create android-essai --prerelease \
+            --title "App Android d'essai" --notes "Version d'essai d'une modification en cours. Ne pas diffuser au public."
+          gh release upload android-essai vigipop-essai.apk vigipop-passerelle-essai.apk --clobber
 
   ios:
     name: iOS
