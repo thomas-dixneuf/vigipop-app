@@ -360,7 +360,7 @@ function lireEtat(ouverture = true): Etat {
     if (etat.demande) etat.demande = { ...etat.demande, prenom: etat.demande.prenom ?? '', telephone: etat.demande.telephone ?? '' }
     // Volontaire disponible : on renvoie sa fiche à chaque ouverture, pour que la mairie ait
     // toujours ses offres à jour (places d'hébergement ajoutées par une version plus récente)
-    // Même chose pour les offres déclarées hors crise : la mairie sait sur qui compter avant le jour J
+    // Même chose pour les offres déclarées hors crise : la mairie sait sur qui compter avant la crise
     if (ouverture && (etat.disponible || (etat.offresEnregistrees && etat.ressources.length > 0))) etat.disponibiliteEnvoyee = false
     return etat
   } catch {

@@ -125,7 +125,7 @@ les secours et l'alerte officielle (FR-Alert), elle ne les remplace jamais.
   **SMS traités par vigiPop, pas par les agents** (Thomas, 22/12) : **numéro unique vigiPop** pour toutes les communes
   (`VITE_SMS_CELLULE`, code de la commune dans le SMS, migration 0030) ; en option, téléphone de la mairie (`communes.numero_sms`) en version « passerelle » (`android/app/src/passerelle`, jamais sur le Play Store). Permission SMS interdite dans l'app des habitants.
   Le plugin Android ne fait que transporter. Toujours dire « sans garantie d'arrivée » ; iPhone et navigateur : rien n'est affiché.
-- **Textes** : écriture inclusive dans les questionnaires habitants (« Blessé(e) », « Sinistré(e) »). Pas de besoin
+- **Textes** : jamais « jour J » (Thomas, 22/12/2026) : « en cas de crise » ou « le moment venu ». vigiPop agit (il montre, propose, prévient) et la mairie organise. Écriture inclusive dans les questionnaires habitants (« Blessé(e) », « Sinistré(e) »). Pas de besoin
   « Animaux » dans la demande d'aide. « Je suis en sécurité » peut être annulé (avec confirmation).
 - Accessibilité : zones tactiles ≥ 44 px, vrais `<button>` et `<a>`, contrastes AA.
 
