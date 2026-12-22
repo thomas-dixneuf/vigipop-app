@@ -171,6 +171,8 @@ begin
 end;
 $$;
 
+revoke execute on function public.fusionner_demande_sms() from public, anon, authenticated;
+
 -- L'habitant retrouve Internet : sa demande, arrivée par un voisin, redevient la sienne (il voit la réponse de la mairie)
 create or replace function public.proteger_maj_demande()
 returns trigger
