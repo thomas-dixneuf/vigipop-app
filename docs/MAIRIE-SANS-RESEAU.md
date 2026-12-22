@@ -3,7 +3,7 @@
 L'espace mairie reste utilisable sur un ordinateur où il a déjà été ouvert et connecté. Il travaille alors sur une
 copie locale et met de côté ce qui doit partir vers le serveur. Il ne « marche » pas entièrement sans réseau : les
 demandes envoyées par Internet attendent, et la plupart des habitants ne sont pas prévenus tant que le réseau n'est pas
-revenu. L'écran le dit. Des demandes peuvent arriver autrement : par le téléphone d'un agent relié en Bluetooth, ou en
+revenu. L'écran le dit. Des demandes peuvent arriver autrement : par le téléphone de la mairie relié en Bluetooth (relais et SMS lus automatiquement), ou en
 collant un SMS (`docs/RELAIS-BLUETOOTH.md`).
 
 ## Avant une crise
@@ -14,7 +14,7 @@ collant un SMS (`docs/RELAIS-BLUETOOTH.md`).
 ## Ce qui est possible
 | | Gestes |
 | --- | --- |
-| Tout de suite | Recevoir des demandes par le téléphone d'un agent ou un SMS collé ; lire les demandes, les aidants, les lieux, le journal et le bilan ; appeler ; imprimer ; exporter |
+| Tout de suite | Recevoir les demandes et les SMS d'aide par le téléphone de la mairie, ou coller un SMS ; lire les demandes, les aidants, les lieux, le journal et le bilan ; appeler ; imprimer ; exporter |
 | Envoyé tout seul au retour | Suivi d'une demande, lieu ouvert, fermé ou supprimé, bénévoles, entreprises, zones, risques, rayon des visiteurs, clôture d'une mission |
 | À relire avant l'envoi | Message à un habitant, mission, message aux volontaires, consigne : leur texte a pu vieillir pendant la coupure |
 | Impossible | Déclencher ou terminer la crise, proposer un foyer, un transport ou du matériel, ajouter un lieu, importer un GeoJSON, se connecter |

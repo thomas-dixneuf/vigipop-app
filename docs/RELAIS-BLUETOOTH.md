@@ -87,3 +87,13 @@ Version d'essai : https://github.com/thomas-dixneuf/vigipop-app/releases/downloa
 - La réponse écrite de la mairie et son suivi ne reviennent pas par le relais : seulement « reçue ».
 - Si l'app Android est fermée par l'utilisateur, le relais s'arrête.
 - Un SMS a besoin d'une antenne qui fonctionne.
+
+## Ce que dit la recherche
+- **Essai réel, TU Darmstadt (2017, 125 participants, Wi-Fi « ad hoc » entre téléphones, https://arxiv.org/abs/1808.04684)** : la moitié des
+  liaisons se font à moins de 25 m, 90 % à moins de 110 m ; pluie et murs réduisent la portée. Un message diffusé atteint en moyenne
+  22 % des téléphones en une heure (69 % pour le meilleur). Trois voisins par téléphone en moyenne.
+- **Simulation, université de Nottingham (île de Hachijojima, https://arxiv.org/abs/2601.00109)** : en 30 minutes, tout recopier livre
+  environ 33 % des messages aux abris, contre 9 % en choisissant les porteurs d'après leur passé. Portée sous 20 m : rien n'arrive.
+
+Conséquences : garder la recopie large et les 48 h de conservation ; ne jamais annoncer un délai ; placer un téléphone de la mairie
+dans chaque lieu d'accueil et faire passer un agent dans les quartiers. Le relais complète le SMS et la radio, il ne les remplace pas.
