@@ -49,8 +49,9 @@ par SMS reçu (à vérifier sur le devis de la passerelle choisie).
 
 ### Si l'ordinateur de la mairie n'a pas Internet
 La passerelle ci-dessus a besoin d'Internet des deux côtés. Sans Internet, l'habitant envoie son SMS à un vrai mobile de la
-mairie (`VITE_SMS_CELLULE`), et l'agent qui le reçoit le fait entrer dans l'espace mairie :
-- téléphone Android relié en Bluetooth : « Partager » le SMS, choisir vigiPop, vérifier le numéro, « Transmettre » ;
+mairie (numéro réglé dans l'espace mairie, page « Sans réseau », ou `VITE_SMS_CELLULE`). vigiPop le traite seul :
+- téléphone Android de la mairie avec la version « passerelle », relié en Bluetooth : le SMS devient une fiche sans aucun geste ;
+- avec l'app normale : « Partager » le SMS, choisir vigiPop, « Transmettre » ;
 - sinon : page « Sans réseau », « En collant un SMS reçu ».
 La demande part sur le serveur au retour d'Internet, sans doublon. Détails : `docs/RELAIS-BLUETOOTH.md`.
 Le SMS a besoin d'une antenne qui fonctionne : il ne remplace ni le 112, ni le relais entre téléphones.

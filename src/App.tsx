@@ -22,7 +22,7 @@ import { serveurLocal } from './services/serveur.ts'
 import BandeauHorsLigne from './components/BandeauHorsLigne.tsx'
 import Signaler from './screens/Signaler.tsx'
 import Relais from './screens/Relais.tsx'
-import { ecouterPartage } from './relais/relais.ts'
+import { ecouterPartage, reprendreMairie } from './relais/relais.ts'
 import { relaisDisponible } from './relais/transport.ts'
 
 // dansPresentation : la vue côte à côte affiche déjà le bandeau « Démonstration » dans son en-tête
@@ -30,7 +30,9 @@ export default function App({ dansPresentation = false }: { dansPresentation?: b
   const navigate = useNavigate()
   // SMS partagé vers vigiPop par un agent de la mairie : l'écran du relais le montre avant de le transmettre
   useEffect(() => {
-    if (relaisDisponible) return ecouterPartage(() => navigate('/relais'))
+    if (!relaisDisponible) return
+    reprendreMairie()
+    return ecouterPartage(() => navigate('/relais'))
   }, [navigate])
   return (
     <>

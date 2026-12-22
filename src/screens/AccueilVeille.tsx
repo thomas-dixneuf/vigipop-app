@@ -2,6 +2,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import BarreNav from '../components/BarreNav.tsx'
 import BandeauVille from '../components/BandeauVille.tsx'
 import BoutonDemo from '../components/BoutonDemo.tsx'
+import MessagePreparation from '../components/MessagePreparation.tsx'
 import MerciAidant from '../components/MerciAidant.tsx'
 import ReseauEntraide from '../components/ReseauEntraide.tsx'
 import VisiteGuidee from '../components/VisiteGuidee.tsx'
@@ -11,10 +12,13 @@ import Icone from '../components/Icone.tsx'
 import Anneaux, { Pulsation } from '../components/Ondes.tsx'
 import { lieuxDemo, risques as risquesDemo } from '../data/fictif.ts'
 import { etatAlertes } from '../outils/alertes.ts'
-import { serveur } from '../services/serveur.ts'
+import { COMMUNE_ID, serveur } from '../services/serveur.ts'
+import { useRelais } from '../relais/relais.ts'
+import { relaisDisponible } from '../relais/transport.ts'
 
 export default function AccueilVeille() {
   const navigate = useNavigate()
+  const relais = useRelais()
   const { visiteAFaire, lieux, risques, utilisateur, ressources, offresEnregistrees, apresCrise, repondreApresCrise, communeVisitee, communeNonPartenaire } = useAppState()
   // Seulement ce que la mairie a renseigné (les exemples fictifs restent pour le mode démo)
   const lieuxAccueil = (lieux ?? (serveur ? [] : lieuxDemo)).filter((l) => l.type === 'accueil').slice(0, 2)
@@ -25,6 +29,8 @@ export default function AccueilVeille() {
     { faite: !!utilisateur, texte: 'Créez votre compte', lien: '/inscription' },
     { faite: offresEnregistrees && ressources.length > 0, texte: 'Dites comment vous pourriez aider vos voisins', lien: '/aider' },
     { faite: etatAlertes() === 'granted', texte: 'Activez les alertes sur ce téléphone', lien: '/notifications' },
+    // Android, et seulement si la commune a préparé le relais : à activer avant une crise, les autorisations se donnent au calme
+    ...(relaisDisponible && relais.cles[COMMUNE_ID] ? [{ faite: relais.actif, texte: 'Aidez vos voisins même sans Internet', lien: '/relais' }] : []),
   ]
   const faites = etapes.filter((e) => e.faite).length
   const prochaine = etapes.find((e) => !e.faite)
@@ -76,9 +82,11 @@ export default function AccueilVeille() {
           </section>
         )}
 
+        <MessagePreparation />
+
         <MerciAidant />
 
-        {/* Préparation : trois gestes, cochés au fur et à mesure */}
+        {/* Préparation : trois ou quatre gestes, cochés au fur et à mesure */}
         <section data-visite="preparation" aria-labelledby="titre-preparation" className="bloc bloc--nuit apparait" style={{ padding: '20px 20px 12px', background: 'var(--bleu-fonce)' }}>
           {/* Aplat uni, un ton plus profond que l'en-tête : pas d'anneaux ici, ils restent à l'en-tête (sinon le bloc semble
               prolonger le même dégradé, remarque de Thomas 20/12) */}

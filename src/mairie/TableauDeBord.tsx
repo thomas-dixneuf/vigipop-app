@@ -29,6 +29,7 @@ import {
   type Resultat,
 } from './horsLigne.ts'
 import { chargerReseau, cleReseau, prechargerCopies } from './copies.ts'
+import PrevenirHabitants from './PrevenirHabitants.tsx'
 import PanneauTelephone, { type Diffusion } from './PanneauTelephone.tsx'
 import {
   annoncerAuTelephone,
@@ -61,6 +62,8 @@ import {
   type ZoneServeur,
   lieuCellule,
   natureMission,
+  messageDeCommune,
+  type MessagePreparation,
   type NatureMission,
 } from '../services/serveur.ts'
 import { adresseProche, chercherAdresse, couleurLieu, distanceLisible, distanceMetres, estPlace, zonesDepuisGeoJSON, type ResultatAdresse, type ZoneImportee } from '../outils/carte.ts'
@@ -79,6 +82,10 @@ type Donnees = {
   risques: string[]
   // Centre et rayon de la commune (migration 0015) ; absent : pas encore placée
   position?: PositionCommune | null
+  // Message aux habitants avant une crise ; undefined : migration 0029 pas encore lancée
+  messagePreparation?: MessagePreparation | null
+  // Téléphone de la mairie qui reçoit les SMS d'aide ; undefined : migration 0029 pas encore lancée
+  numeroSms?: string
   // Répartition automatique de l'hébergement (migration 0018) ; activée si la colonne n'existe pas encore
   hebergementAuto?: boolean
   demandes: DemandeServeur[]
@@ -265,6 +272,7 @@ const libelleAction: Record<string, string> = {
   entraide_annulee: 'Aide annulée',
   sms_recu: 'Demande reçue par SMS',
   relais_recu: 'Demande reçue par des téléphones voisins',
+  habitants_prevenus: 'Habitants prévenus avant une crise',
   sms_doublon: 'SMS en double ignoré',
   entreprise_sollicitee: 'Entreprise sollicitée',
   entreprise_engagee: 'Matériel engagé',
@@ -296,15 +304,16 @@ const lignesServeur = (d: Donnees, commune: string) => ({
   entreprises_convention: d.entreprises ?? [],
   benevoles_association: d.benevoles ?? [],
   crises: d.crise ? [d.crise] : [],
-  communes: [{ id: commune, risques: d.risques, ...d.position }],
+  communes: [{ id: commune, risques: d.risques, numero_sms: d.numeroSms, ...d.position }],
 })
 
 function avecGestes(d: Donnees, commune: string, file: Geste[]): Donnees {
   if (file.length === 0) return d
-  const [ville] = superposer('communes', [{ id: commune, risques: d.risques, ...d.position }], file)
+  const [ville] = superposer('communes', [{ id: commune, risques: d.risques, numero_sms: d.numeroSms, ...d.position }], file)
   return {
     ...d,
     risques: ville.risques,
+    numeroSms: ville.numero_sms,
     position: ville.lat != null && ville.lng != null ? { lat: ville.lat, lng: ville.lng, rayon_km: ville.rayon_km ?? 5 } : null,
     demandes: superposer('demandes', d.demandes, file),
     lieux: superposer('lieux', d.lieux, file),
@@ -370,6 +379,8 @@ export default function TableauDeBord({ coordinateur }: { coordinateur: Coordina
         const c = communeLue.data as { lat?: number | null; lng?: number | null; rayon_km?: number | null } | null
         return c?.lat != null && c?.lng != null ? { lat: c.lat, lng: c.lng, rayon_km: Number(c.rayon_km ?? 5) } : null
       })(),
+      numeroSms: (communeLue.data as { numero_sms?: string } | null)?.numero_sms ?? (serveurLocal ? '' : undefined),
+      messagePreparation: messageDeCommune(communeLue.data as Parameters<typeof messageDeCommune>[0]),
       demandes: demandes.data as DemandeServeur[],
       lieux: lieux.data as LieuServeur[],
       missions: missions.data as MissionServeur[],
@@ -623,6 +634,7 @@ export default function TableauDeBord({ coordinateur }: { coordinateur: Coordina
                 </div>
                 <div className="mairie-colonne">
                   <PanneauCrise crise={donnees.crise} communeId={commune} risques={donnees.risques} />
+                  {!donnees.crise && <PrevenirHabitants message={donnees.messagePreparation} communeId={commune} onChange={() => void charger()} />}
                   {!donnees.crise && <Preparation donnees={donnees} communeId={commune} />}
                 </div>
               </div>
@@ -674,6 +686,8 @@ export default function TableauDeBord({ coordinateur }: { coordinateur: Coordina
             {page === 'sans-reseau' && (
               <PageSansReseau copieDu={copieDu} stockagePlein={stockagePlein}>
                 <PanneauTelephone
+                  communeId={commune}
+                  numeroSms={donnees.numeroSms}
                   demandes={donnees.demandes}
                   aDiffuser={aDiffuser}
                   diffusee={!!diffusion && JSON.stringify(diffusion) === JSON.stringify(aDiffuser)}

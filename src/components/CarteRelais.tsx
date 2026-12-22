@@ -13,13 +13,13 @@ export default function CarteRelais({ pourMaDemande = false }: { pourMaDemande?:
   return (
     <section className="carte" style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
       <span style={{ fontSize: 16, fontWeight: 600, color: 'var(--bleu-nuit)' }}>
-        {pourMaDemande ? 'Passer par les téléphones voisins' : 'Aidez les messages à passer'}
+        {pourMaDemande ? 'Passer par les téléphones voisins' : actif ? 'Votre relais est en marche' : 'Internet peut tomber : activez le relais'}
       </span>
       <span className="texte-doux" style={{ lineHeight: 1.4 }} role="status">
         {!actif
           ? pourMaDemande
             ? 'Sans Internet, votre demande peut passer de téléphone en téléphone jusqu’à la mairie. Elle est chiffrée : vos voisins ne peuvent pas la lire.'
-            : 'Sans Internet, votre téléphone peut transporter les demandes de vos voisins vers la mairie. Elles sont chiffrées : vous ne les voyez pas.'
+            : 'Votre téléphone transportera les demandes d’aide de vos voisins jusqu’à la mairie. Elles sont chiffrées : vous ne les voyez pas. Laissez vigiPop ouvert, même écran éteint.'
           : voisins.length === 0
             ? 'Aucun téléphone vigiPop à portée pour l’instant. La recherche continue, même en vous déplaçant.'
             : `${pluriel(voisins.length, 'téléphone vigiPop relié', 'téléphones vigiPop reliés')}.${

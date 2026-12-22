@@ -17,6 +17,8 @@ import { relaisDisponible } from '../relais/transport.ts'
 import { prechargerCarte } from '../outils/carteHorsLigne'
 import {
   assurerSession,
+  messageDeCommune,
+  type MessagePreparation,
   COMMUNE_ID,
   communeAProximite,
   type CommuneProche,
@@ -161,6 +163,10 @@ type Etat = {
   ouvertureSignalee: string | null
   // Compte effacé après 3 ans sans ouverture : message au lancement et recréation pré-remplie
   compteEfface: boolean
+  // Message de la mairie avant une crise annoncée (migration 0029)
+  messagePreparation: MessagePreparation | null
+  // Téléphone de la mairie pour le SMS de secours, gardé pour le jour où Internet manque
+  numeroSms: string
   // Dernière lecture réussie du serveur : une annonce relayée plus ancienne est ignorée
   serveurLu: { commune: string; a: number } | null
 }
@@ -262,6 +268,8 @@ const etatInitial: Etat = {
   idCompte: null,
   ouvertureSignalee: null,
   compteEfface: false,
+  messagePreparation: null,
+  numeroSms: '',
   serveurLu: null,
 }
 
@@ -287,6 +295,8 @@ function etatPublic(e: Etat): Etat {
     geolocProposee: e.geolocProposee,
     // Le message « compte effacé » doit survivre à l'effacement des données personnelles
     compteEfface: e.compteEfface,
+    messagePreparation: e.messagePreparation,
+    numeroSms: e.numeroSms,
     serveurLu: e.serveurLu,
   }
 }
@@ -500,14 +510,19 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       .eq('id', id)
       .maybeSingle()
       .then(({ data }) => {
-        const commune = data as ({ nom: string; risques?: string[] } & Parameters<typeof noterCommune>[1]) | null
+        const commune = data as ({ nom: string; risques?: string[] } & Parameters<typeof noterCommune>[1] & NonNullable<Parameters<typeof messageDeCommune>[0]> & { numero_sms?: string }) | null
         if (!commune) return
         // Clés de la commune et dernière annonce signée, pour le relais entre téléphones
         if (relaisDisponible) noterCommune(id, commune)
         const nom = commune.nom?.trim() || null
         const risques = commune.risques ?? []
+        const messagePreparation = messageDeCommune(commune) ?? null
+        const numeroSms = commune.numero_sms ?? ''
         setEtat((e) =>
-          !pourElle(e) || (e.nomCommune === nom && JSON.stringify(e.risques) === JSON.stringify(risques)) ? e : { ...e, nomCommune: nom, risques },
+          !pourElle(e) ||
+          (e.nomCommune === nom && JSON.stringify(e.risques) === JSON.stringify(risques) && e.messagePreparation?.a === messagePreparation?.a && e.numeroSms === numeroSms)
+            ? e
+            : { ...e, nomCommune: nom, risques, messagePreparation, numeroSms },
         )
       })
     // Zones de risque du TIM : à part aussi (absentes tant que la migration 0012 n'est pas lancée)

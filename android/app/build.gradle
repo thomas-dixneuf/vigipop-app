@@ -37,6 +37,11 @@ android {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
+        // Téléphone de la mairie : la même app, avec le droit de lire les SMS (src/passerelle, docs/RELAIS-BLUETOOTH.md)
+        passerelle {
+            initWith debug
+            matchingFallbacks = ['debug']
+        }
     }
 }
 

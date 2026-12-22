@@ -1,19 +1,23 @@
 import { useState } from 'react'
 import type { DemandeServeur } from '../services/serveur.ts'
 import { bluetoothPossible, choisirTelephone, collerSms, oublierTelephone, useLien } from './lienTelephone.ts'
-import { useReseau } from './horsLigne.ts'
+import { envoyer, phrase, useReseau } from './horsLigne.ts'
 
 // Page « Sans réseau » : faire entrer des demandes sur cet ordinateur sans Internet (docs/RELAIS-BLUETOOTH.md)
 
 export type Diffusion = { titre: string; consigne: string; ouverts: string[] }
 
 export default function PanneauTelephone({
+  communeId,
+  numeroSms,
   demandes,
   aDiffuser,
   diffusee,
   onDiffuser,
   onRecue,
 }: {
+  communeId: string
+  numeroSms: string | undefined
   demandes: DemandeServeur[]
   // Consigne et lieux tels que cet ordinateur les affiche ; null hors crise
   aDiffuser: Diffusion | null
@@ -31,10 +35,10 @@ export default function PanneauTelephone({
           Pas encore prêt sur cet ordinateur : ouvrez l’espace mairie une première fois avec Internet.
         </p>
       )}
-      <h3 className="mairie-intertitre">Par le téléphone d’un agent</h3>
+      <h3 className="mairie-intertitre">Par le téléphone de la mairie</h3>
       <p className="texte-doux" style={{ fontSize: 15, lineHeight: 1.5 }}>
-        Le téléphone relié apporte ici les demandes passées de téléphone en téléphone, et les SMS que l’agent partage. Dans vigiPop sur Android : Mon profil, « Relais
-        sans réseau », « Relier à l’ordinateur de la mairie ».
+        Posé près de l’ordinateur, il apporte seul les demandes passées de téléphone en téléphone et les SMS d’aide écrits par vigiPop. Sur ce téléphone Android,
+        installez vigiPop version « passerelle », puis : Mon profil, « Relais sans réseau », « Relier à l’ordinateur de la mairie ».
       </p>
       {!bluetoothPossible ? (
         <p style={{ fontSize: 15 }}>Ce navigateur ne sait pas se relier à un téléphone. Ouvrez l’espace mairie avec Chrome ou Edge.</p>
@@ -77,8 +81,40 @@ export default function PanneauTelephone({
           </button>
         </div>
       )}
+      {numeroSms !== undefined && <NumeroSms key={numeroSms} numero={numeroSms} communeId={communeId} />}
       <CollerSms demandes={demandes} pret={!!cles} onRecue={onRecue} />
     </section>
+  )
+}
+
+// Sans ce numéro, l'habitant doit choisir lui-même à qui envoyer son SMS
+function NumeroSms({ numero, communeId }: { numero: string; communeId: string }) {
+  const [valeur, setValeur] = useState(numero)
+  const [retour, setRetour] = useState('')
+  const valide = /^(\+?[0-9 .]{4,20})?$/.test(valeur.trim())
+  return (
+    <form
+      style={{ display: 'flex', flexDirection: 'column', gap: 10 }}
+      onSubmit={(e) => {
+        e.preventDefault()
+        void envoyer({ table: 'communes', type: 'update', cible: communeId, valeur: { numero_sms: valeur.trim() }, libelle: `Numéro des SMS d’aide : ${valeur.trim() || 'aucun'}` }).then((r) =>
+          setRetour(phrase(r, 'Échec : le numéro n’est pas enregistré.', 'Numéro enregistré : l’app des habitants y enverra les SMS d’aide.')),
+        )
+      }}
+    >
+      <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 15, maxWidth: 380 }}>
+        Numéro du téléphone de la mairie qui reçoit les SMS d’aide
+        <input className="mairie-champ" type="tel" maxLength={20} value={valeur} onChange={(e) => setValeur(e.target.value)} />
+      </label>
+      <button type="submit" className="mairie-bouton" data-reseau="differe" style={{ alignSelf: 'flex-start' }} disabled={!valide || valeur.trim() === numero}>
+        Enregistrer le numéro
+      </button>
+      {retour && (
+        <p role="status" className="mairie-retour">
+          {retour}
+        </p>
+      )}
+    </form>
   )
 }
 
@@ -104,7 +140,7 @@ function CollerSms({ demandes, pret, onRecue }: { demandes: DemandeServeur[]; pr
         })
       }}
     >
-      <h3 className="mairie-intertitre">En collant un SMS reçu</h3>
+      <h3 className="mairie-intertitre">En dépannage, en collant un SMS</h3>
       <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 15 }}>
         Texte du SMS
         <textarea className="mairie-champ" rows={5} maxLength={1600} value={texte} onChange={(e) => setTexte(e.target.value)} />

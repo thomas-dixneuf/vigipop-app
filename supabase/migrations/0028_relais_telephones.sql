@@ -27,6 +27,8 @@ alter table public.communes
   add column if not exists cle_relais jsonb,
   -- Dernière annonce signée par la mairie (crise, consigne, accusés de réception), relayée aux téléphones sans réseau
   add column if not exists annonce_relais text check (length(annonce_relais) <= 30000);
+-- Colonne par colonne (migration 0009) : la clé publique, elle, ne change que par le déclencheur
+grant update (annonce_relais) on public.communes to authenticated;
 
 create function public.publier_cle_relais()
 returns trigger

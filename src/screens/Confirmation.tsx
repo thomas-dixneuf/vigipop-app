@@ -9,7 +9,7 @@ import { useAppState } from '../state/AppState.tsx'
 
 export default function Confirmation() {
   // L'envoi différé (sans réseau) et le suivi du statut sont gérés dans AppState
-  const { demande, lieux, utilisateur, communeAffichee: commune } = useAppState()
+  const { demande, lieux, utilisateur, communeAffichee: commune, numeroSms: numeroCommune } = useAppState()
 
   if (!demande) return <Navigate to="/accueil" replace />
 
@@ -26,8 +26,8 @@ export default function Confirmation() {
   const listeBesoins = besoins.filter((b) => demande.besoins.includes(b.id)).map((b) => b.label)
 
   // Repli SMS : un SMS passe souvent quand Internet ne passe plus. Numéro de la cellule de crise
-  // fourni par la commune (VITE_SMS_CELLULE) ; sans numéro, l'habitant choisit le destinataire.
-  const numeroSms = (import.meta.env.VITE_SMS_CELLULE as string | undefined) ?? (serveur ? '' : numeroSmsDemo)
+  // réglé par la commune (espace mairie, « Sans réseau ») ou VITE_SMS_CELLULE ; sans numéro, l'habitant choisit le destinataire.
+  const numeroSms = numeroCommune || (import.meta.env.VITE_SMS_CELLULE as string | undefined) || (serveur ? '' : numeroSmsDemo)
   const texteSms = [
     `VIGIPOP ${commune} réf. ${demande.reference}`,
     situation ? `Situation : ${situation}` : '',

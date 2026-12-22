@@ -16,13 +16,32 @@ C'est une chance de plus, **sans garantie d'arrivée**. Le 112 et le SMS restent
 iPhone : Apple arrête le Bluetooth des apps en arrière-plan et ne relie pas facilement iPhone et Android. À étudier plus tard.
 
 ## Mise en service
-1. Supabase → SQL Editor : lancer `supabase/migrations/0028_relais_telephones.sql`.
+1. Supabase → SQL Editor : lancer `0028_relais_telephones.sql` puis `0029_message_preparation.sql` (`supabase/migrations/`).
 2. Edge Functions : déployer `recevoir-relais` (`supabase/functions/recevoir-relais/index.ts`), **Verify JWT activé**.
    Redéployer aussi `recevoir-sms` s'il est utilisé.
 3. Ouvrir l'espace mairie une fois avec Internet, sur chaque ordinateur de la cellule : la clé de la commune y est créée ou copiée.
 4. Chaque téléphone doit avoir ouvert vigiPop une fois avec Internet **après** l'étape 3 : il reçoit la clé publique.
 
 Sans ces étapes, l'app et l'espace mairie fonctionnent comme avant.
+
+## Avant une crise
+Un relais découvert pendant la coupure arrive trop tard. L'app le propose donc au calme, sur Android :
+- quatrième geste de « Se préparer » sur l'accueil, et un rappel par trimestre tant qu'il est éteint ;
+- **message de la mairie** : Accueil de l'espace mairie, « Prévenir avant une crise ». Il part vers tous les habitants (notification et
+  accueil de l'app, 3 jours), sans déclencher le mode crise. À envoyer dès la vigilance météo : sans courant, une antenne ne tient
+  que de quelques dizaines de minutes à deux heures environ, selon les sources publiques.
+
+## Téléphone de la mairie : SMS lus automatiquement
+Un numéro par commune : celui d'un téléphone Android de la mairie, posé et branché près de l'ordinateur.
+1. Installer la version « passerelle » de vigiPop (hors Play Store, `vigipop-passerelle-mairie.apk` ; essai : `vigipop-passerelle-essai.apk`).
+   Android 15 et plus : Réglages → Applications → vigiPop → ⋮ → « Autoriser les paramètres restreints » si la permission SMS est grisée.
+2. Mon profil → « Relais sans réseau » → « Relier à l'ordinateur de la mairie », accepter Bluetooth et SMS.
+3. Espace mairie, page « Sans réseau » : relier le téléphone et enregistrer son numéro. L'app des habitants y adresse ses SMS.
+
+Le SMS écrit par vigiPop devient une fiche sur l'ordinateur, sans aucun geste d'un agent. S'il a Internet, le téléphone dépose aussi la
+demande sur le serveur, sans doublon. Les SMS qui ne commencent pas par « VIGIPOP » sont ignorés : ni gardés, ni transmis.
+L'app doit rester ouverte : un SMS reçu téléphone éteint ou app fermée n'est pas repris, il faut alors le partager ou le coller.
+Google interdit cette lecture sur le Play Store (réservée aux messageries) : la permission n'est que dans `android/app/src/passerelle`.
 
 ## Usage pendant une coupure
 **Habitant** : sa demande est enregistrée, l'app propose le SMS puis « Activer le relais Bluetooth ». Les voisins qui ont activé
@@ -32,8 +51,7 @@ le relais la transportent. Quand la mairie l'a reçue et que la réponse revient
 « Relier un téléphone ». Garder les deux à quelques mètres. Si l'agent se déplace, il collecte les demandes des téléphones croisés
 et les apporte en revenant : la liaison reprend seule.
 
-**SMS** : l'agent partage le SMS reçu vers vigiPop, ou le colle sur l'ordinateur (`docs/SMS.md`). L'app ne lit jamais les SMS
-toute seule : Google réserve cet accès aux applications de messagerie.
+**SMS** : lus seuls par le téléphone de la mairie (ci-dessus). En dépannage, un agent les partage vers vigiPop ou les colle sur l'ordinateur.
 
 **Consigne** : pendant une coupure, la cellule peut la « faire passer » au téléphone relié. Elle n'atteint que les téléphones
 croisés. Le mode crise ne peut pas être déclenché ni terminé sans Internet.

@@ -13,7 +13,7 @@ const titre = { fontSize: 16, fontWeight: 600, color: 'var(--bleu-nuit)' } as co
 // Relais entre téléphones sans Internet (docs/RELAIS-BLUETOOTH.md), application Android seulement
 export default function Relais() {
   const { communeActiveId, communeAffichee } = useAppState()
-  const { actif, enMarche, voisins, paquets, mienne, remises, mairie, sms, erreur, cles } = useRelais()
+  const { actif, enMarche, voisins, paquets, mienne, remises, mairie, sms, smsAuto, smsTransmis, erreur, cles } = useRelais()
 
   // Écran ouvert : le relais tourne aussi hors crise, pour l'essayer
   useEffect(() => {
@@ -44,7 +44,7 @@ export default function Relais() {
               <strong>Faire relais quand Internet manque</strong>
               <span className="texte-doux">
                 Pendant une crise ou une coupure, votre téléphone passe les demandes d'aide chiffrées à ceux qu'il croise, par Bluetooth et Wi-Fi, jusqu'à la mairie.
-                Vous ne pouvez pas les lire. Il utilise un peu plus de batterie.
+                Vous ne pouvez pas les lire. Il utilise un peu plus de batterie. Laissez vigiPop ouvert, même écran éteint.
               </span>
             </span>
           </label>
@@ -52,6 +52,9 @@ export default function Relais() {
             <span className="texte-doux">
               {communeAffichee} n'a pas encore préparé le relais, ou ce téléphone n'a pas eu Internet depuis. Ouvrez vigiPop une fois avec Internet.
             </span>
+          )}
+          {actif && enMarche && (
+            <strong style={{ fontSize: 15 }}>C'est prêt. Hors crise et avec Internet, le relais s'arrête quand vous quittez cette page, puis repart seul au besoin.</strong>
           )}
           {erreur && <span role="alert">{erreur}</span>}
         </section>
@@ -82,7 +85,7 @@ export default function Relais() {
           </h2>
           <span className="texte-doux" style={{ lineHeight: 1.4 }}>
             Ce téléphone apporte les demandes à l'ordinateur de la mairie, même sans Internet. Sur l'ordinateur : espace mairie, page « Sans réseau », « Relier un
-            téléphone ». Pour un SMS reçu : « Partager », puis vigiPop.
+            téléphone ».
           </span>
           {mairie === 'ferme' ? (
             <button type="button" className="bouton bouton--clair" style={{ minHeight: 48, fontSize: 16 }} onClick={() => void ouvrirMairie()}>
@@ -93,6 +96,17 @@ export default function Relais() {
               <strong role="status" style={{ fontSize: 15 }}>
                 {mairie === 'relie' ? 'Relié à l’ordinateur.' : 'Visible depuis l’ordinateur. En attente de liaison…'}
               </strong>
+              <span style={{ fontSize: 15, lineHeight: 1.45 }}>
+                {smsAuto === 'oui' ? (
+                  <>
+                    <strong>SMS d'aide lus automatiquement : {smsTransmis}.</strong> Laissez ce téléphone branché, vigiPop ouvert, près de l'ordinateur.
+                  </>
+                ) : smsAuto === 'refusee' ? (
+                  'SMS : autorisation refusée. Accordez-la dans les réglages Android de vigiPop, puis rouvrez la liaison.'
+                ) : (
+                  'SMS : partagez-les vers vigiPop. Pour une lecture automatique, installez la version « passerelle » sur le téléphone de la mairie.'
+                )}
+              </span>
               <button type="button" className="bouton bouton--contour" style={{ minHeight: 48, fontSize: 16 }} onClick={() => void fermerMairie()}>
                 Arrêter la liaison
               </button>

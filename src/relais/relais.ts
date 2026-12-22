@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { serveur, assurerSession } from '../services/serveur.ts'
+import { COMMUNE_ID, serveur, assurerSession } from '../services/serveur.ts'
 import {
   chiffrerDemande,
   empreinte,
@@ -24,6 +24,8 @@ import { relaisDisponible, transport, type EvenementVoisin } from './transport.t
 const CLE = 'vigipop-relais'
 const SAUTS_MAX = 8
 const PAQUETS_MAX = 200
+// Téléphone de la mairie qui reçoit les SMS : il garde tout tant que l'ordinateur n'est pas relié
+const PAQUETS_MAX_MAIRIE = 1500
 const VUS_MAX = 1500
 const DEPOT_MS = 20_000
 
@@ -39,8 +41,12 @@ type Garde = {
   mienne: { demande: string; maj: number; p: string; confiee: boolean } | null
   // Demandes remises à la mairie par ce téléphone, pour l'habitant qui relaie
   remises: number
+  // Téléphone de la mairie : la liaison avec l'ordinateur se rouvre seule au lancement de l'app
+  mairieVoulue: boolean
+  // SMS d'aide lus et transmis sans intervention (version « passerelle »)
+  smsTransmis: number
 }
-const vide: Garde = { actif: false, paquets: [], vus: [], annonces: {}, cles: {}, mienne: null, remises: 0 }
+const vide: Garde = { actif: false, paquets: [], vus: [], annonces: {}, cles: {}, mienne: null, remises: 0, mairieVoulue: false, smsTransmis: 0 }
 
 function lire(): Garde {
   try {
@@ -59,17 +65,19 @@ type Etat = Garde & {
   voisins: string[]
   // Ordinateur de la mairie : fermé, visible (en attente), relié
   mairie: 'ferme' | 'attente' | 'relie'
+  // Lecture automatique des SMS : absente de l'app du Play Store, autorisée, ou refusée
+  smsAuto: 'absente' | 'oui' | 'refusee'
   // SMS partagé par l'agent, à vérifier avant l'envoi à l'ordinateur
   sms: string | null
 }
-let etat: Etat = { ...lire(), enMarche: false, erreur: '', voisins: [], mairie: 'ferme', sms: null }
+let etat: Etat = { ...lire(), enMarche: false, erreur: '', voisins: [], mairie: 'ferme', smsAuto: 'absente', sms: null }
 const abonnes = new Set<() => void>()
 
 function changer(modif: Partial<Etat>) {
   etat = { ...etat, ...modif }
-  const { actif, paquets, vus, annonces, cles, mienne, remises } = etat
+  const { actif, paquets, vus, annonces, cles, mienne, remises, mairieVoulue, smsTransmis } = etat
   try {
-    localStorage.setItem(CLE, JSON.stringify({ actif, paquets, vus, annonces, cles, mienne, remises }))
+    localStorage.setItem(CLE, JSON.stringify({ actif, paquets, vus, annonces, cles, mienne, remises, mairieVoulue, smsTransmis }))
   } catch {
     // Stockage plein : le relais continue en mémoire
   }
@@ -145,7 +153,7 @@ function recevoir(brut: string, de?: string) {
   // Plein : les plus anciens des voisins partent d'abord, jamais ma propre demande
   const autres = etat.paquets.filter((x) => x.p !== etat.mienne?.p)
   const mien = etat.paquets.filter((x) => x.p === etat.mienne?.p)
-  changer({ paquets: [...mien, ...autres.slice(-(PAQUETS_MAX - 1)), suivant], vus: [...etat.vus, p.p].slice(-VUS_MAX) })
+  changer({ paquets: [...mien, ...autres.slice(-((etat.mairieVoulue ? PAQUETS_MAX_MAIRIE : PAQUETS_MAX) - 1)), suivant], vus: [...etat.vus, p.p].slice(-VUS_MAX) })
   diffuser(suivant, { sauf: de })
   void deposer()
 }
@@ -195,6 +203,18 @@ export async function transmettreSms(texte: string, telephone: string, commune: 
   return true
 }
 
+// Version « passerelle » : le SMS écrit par vigiPop part vers l'ordinateur sans que personne ne touche au téléphone
+let lecture: Promise<void> = Promise.resolve()
+function smsRecu(texte: string, de: string) {
+  lecture = lecture.then(async () => {
+    const cle = etat.cles[COMMUNE_ID]
+    // Clé pas encore reçue : montré à l'agent plutôt que perdu
+    if (!cle) return changer({ sms: texte, erreur: 'Ce téléphone n’a pas la clé de la commune : ouvrez vigiPop une fois avec Internet.' })
+    recevoir(JSON.stringify(await chiffrerDemande(demandeDepuisSms(texte, de), COMMUNE_ID, cle.chiffre)))
+    changer({ smsTransmis: etat.smsTransmis + 1 })
+  }).catch(() => changer({ sms: texte }))
+}
+
 // ─── Dépôt sur le serveur, dès qu'Internet répond ───
 
 let depotEnCours = false
@@ -240,6 +260,7 @@ function brancher() {
       changer({ mairie: relie ? 'relie' : etat.mairie === 'ferme' ? 'ferme' : 'attente' })
       if (relie) for (const p of etat.paquets) void transport.envoyerMairie({ donnees: JSON.stringify(p) }).catch(() => undefined)
     }),
+    transport.addListener('sms', (m) => smsRecu(m.texte, m.de)),
     transport.addListener('mairieMessage', (m) => recevoir(m.donnees)),
   ])
   return ecoutes
@@ -294,17 +315,24 @@ export function activerRelais(actif: boolean) {
   regler()
 }
 
+let depotsMairie: number | undefined
+// Au lancement : le téléphone de la mairie reprend son rôle après un redémarrage
+export const reprendreMairie = () => etat.mairieVoulue && etat.mairie === 'ferme' && void ouvrirMairie()
 export async function ouvrirMairie() {
   try {
     await brancher()
-    await transport.ouvrirMairie()
-    changer({ mairie: 'attente', erreur: '' })
+    const { passerelle, sms } = await transport.ouvrirMairie()
+    changer({ mairie: etat.mairie === 'relie' ? 'relie' : 'attente', mairieVoulue: true, smsAuto: !passerelle ? 'absente' : sms ? 'oui' : 'refusee', erreur: '' })
+    void deposer()
+    depotsMairie ??= window.setInterval(() => void deposer(), DEPOT_MS)
   } catch (e) {
     changer({ erreur: e instanceof Error ? e.message : 'Le lien avec l’ordinateur n’a pas pu s’ouvrir.' })
   }
 }
 export async function fermerMairie() {
   if (etat.mairie === 'ferme') return
-  changer({ mairie: 'ferme' })
+  changer({ mairie: 'ferme', mairieVoulue: false, smsAuto: 'absente' })
+  window.clearInterval(depotsMairie)
+  depotsMairie = undefined
   await transport.fermerMairie().catch(() => undefined)
 }

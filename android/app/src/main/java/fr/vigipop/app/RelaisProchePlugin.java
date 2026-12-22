@@ -1,12 +1,18 @@
 package fr.vigipop.app;
 
 import android.Manifest;
+import android.content.BroadcastReceiver;
 import android.content.ComponentName;
+import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.provider.Telephony;
+import android.telephony.SmsMessage;
+import android.view.WindowManager;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
@@ -57,7 +63,9 @@ import java.util.Set;
         @Permission(alias = "wifi", strings = { Manifest.permission.NEARBY_WIFI_DEVICES }),
         @Permission(alias = "position", strings = {
             Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION
-        })
+        }),
+        // Déclarée seulement dans la version « passerelle » (src/passerelle), jamais dans celle du Play Store
+        @Permission(alias = "sms", strings = { Manifest.permission.RECEIVE_SMS })
     }
 )
 public class RelaisProchePlugin extends Plugin {
@@ -123,9 +131,75 @@ public class RelaisProchePlugin extends Plugin {
         );
     }
 
+    // ─── Version « passerelle » : SMS d'aide écrits par vigiPop, lus sans intervention ───
+
+    private boolean passerelle() {
+        try {
+            String[] liste = getContext().getPackageManager()
+                .getPackageInfo(getContext().getPackageName(), PackageManager.GET_PERMISSIONS).requestedPermissions;
+            return liste != null && java.util.Arrays.asList(liste).contains(Manifest.permission.RECEIVE_SMS);
+        } catch (PackageManager.NameNotFoundException e) {
+            return false;
+        }
+    }
+
+    private BroadcastReceiver lecteurSms;
+
+    private boolean ecouterSms() {
+        if (!passerelle() || getPermissionState("sms") != PermissionState.GRANTED) return false;
+        if (lecteurSms != null) return true;
+        lecteurSms = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context contexte, Intent intent) {
+                SmsMessage[] morceaux = Telephony.Sms.Intents.getMessagesFromIntent(intent);
+                if (morceaux == null || morceaux.length == 0) return;
+                StringBuilder texte = new StringBuilder();
+                for (SmsMessage m : morceaux) if (m != null && m.getMessageBody() != null) texte.append(m.getMessageBody());
+                // Les autres SMS ne sont ni gardés ni transmis
+                if (!texte.toString().trim().toUpperCase(java.util.Locale.ROOT).startsWith("VIGIPOP ")) return;
+                JSObject e = new JSObject();
+                e.put("texte", texte.length() > 1600 ? texte.substring(0, 1600) : texte.toString());
+                e.put("de", morceaux[0] == null ? "" : morceaux[0].getOriginatingAddress());
+                notifyListeners("sms", e, true);
+            }
+        };
+        // Exporté : le message vient du système ; la permission d'émission empêche une autre app d'en inventer
+        ContextCompat.registerReceiver(getContext(), lecteurSms, new IntentFilter(Telephony.Sms.Intents.SMS_RECEIVED_ACTION),
+            Manifest.permission.BROADCAST_SMS, fil, ContextCompat.RECEIVER_EXPORTED);
+        // Téléphone posé et branché à côté de l'ordinateur : l'écran reste allumé, Android ne met pas l'app en sommeil
+        getActivity().runOnUiThread(() -> getActivity().getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON));
+        return true;
+    }
+
+    private void arreterSms() {
+        if (lecteurSms == null) return;
+        getContext().unregisterReceiver(lecteurSms);
+        lecteurSms = null;
+        getActivity().runOnUiThread(() -> getActivity().getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON));
+    }
+
+    // Relais ou liaison avec l'ordinateur : un même service garde l'app active ; il s'arrête avec le dernier des deux
+    private boolean mairieOuverte = false;
+
+    private void reglerService() {
+        Intent service = new Intent(getContext(), RelaisService.class);
+        if (!actif && !mairieOuverte) {
+            getContext().stopService(service);
+            return;
+        }
+        // Sans ce service, Android gèle l'app en arrière-plan
+        try {
+            ContextCompat.startForegroundService(getContext(), service);
+        } catch (RuntimeException e) {
+            journal("Relais limité à l'app ouverte : " + e.getMessage());
+        }
+    }
+
     // L'app se ferme : plus de relais ni de notification
     @Override
     protected void handleOnDestroy() {
+        mairieOuverte = false;
+        arreterSms();
         toutArreter();
         mairie.fermer();
     }
@@ -173,12 +247,7 @@ public class RelaisProchePlugin extends Plugin {
         client.startDiscovery(SERVICE_ID, decouverte, recherche)
             .addOnSuccessListener(v -> journal("Recherche démarrée"))
             .addOnFailureListener(e -> journal("Recherche impossible : " + e.getMessage()));
-        // Garde le relais actif quand l'écran s'éteint ; sans ce service, Android gèle l'app en arrière-plan
-        try {
-            ContextCompat.startForegroundService(getContext(), new Intent(getContext(), RelaisService.class));
-        } catch (RuntimeException e) {
-            journal("Relais limité à l'app ouverte : " + e.getMessage());
-        }
+        reglerService();
         call.resolve();
     }
 
@@ -196,7 +265,7 @@ public class RelaisProchePlugin extends Plugin {
         client.stopAllEndpoints();
         connectes.clear();
         enCours.clear();
-        getContext().stopService(new Intent(getContext(), RelaisService.class));
+        reglerService();
     }
 
     /** Envoie une chaîne à un voisin (vers) ou à tous les voisins connectés, sauf un (sauf). */
@@ -223,27 +292,41 @@ public class RelaisProchePlugin extends Plugin {
     /** Téléphone d'un agent : se rend visible de l'ordinateur de la mairie (Chrome ou Edge, page « Sans réseau »). */
     @PluginMethod
     public void ouvrirMairie(PluginCall call) {
-        if (!toutAccorde()) {
-            requestPermissionForAliases(aliasNecessaires(), call, "apresAutorisationsMairie");
-            return;
-        }
+        List<String> manquantes = new ArrayList<>();
+        if (!toutAccorde()) manquantes.addAll(java.util.Arrays.asList(aliasNecessaires()));
+        if (passerelle() && getPermissionState("sms") != PermissionState.GRANTED) manquantes.add("sms");
+        if (manquantes.isEmpty()) ouvrirLien(call);
+        else requestPermissionForAliases(manquantes.toArray(new String[0]), call, "apresAutorisationsMairie");
+    }
+
+    // Résultat : passerelle (version capable de lire les SMS), sms (lecture réellement autorisée)
+    private void ouvrirLien(PluginCall call) {
         String erreur = mairie.ouvrir();
         if (erreur == null) {
             accepterPartage(true);
-            call.resolve();
+            mairieOuverte = true;
+            reglerService();
+            JSObject r = new JSObject();
+            r.put("passerelle", passerelle());
+            r.put("sms", ecouterSms());
+            call.resolve(r);
         } else call.reject(erreur);
     }
 
     @PermissionCallback
     private void apresAutorisationsMairie(PluginCall call) {
-        if (toutAccorde()) ouvrirMairie(call);
+        // SMS refusés : la liaison Bluetooth s'ouvre quand même, l'écran le signale
+        if (toutAccorde()) ouvrirLien(call);
         else call.reject("Autorisations refusées : Bluetooth et appareils à proximité sont nécessaires.");
     }
 
     @PluginMethod
     public void fermerMairie(PluginCall call) {
         accepterPartage(false);
+        mairieOuverte = false;
+        arreterSms();
         mairie.fermer();
+        reglerService();
         call.resolve();
     }
 

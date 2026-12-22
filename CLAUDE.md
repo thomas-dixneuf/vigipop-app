@@ -121,6 +121,9 @@ les secours et l'alerte officielle (FR-Alert), elle ne les remplace jamais.
   par Bluetooth (choix de l'habitant, éteint par défaut), jusqu'à un téléphone qui a Internet ou à l'ordinateur de la mairie relié
   au téléphone d'un agent. Demandes **chiffrées** pour la commune, annonces de la mairie **signées** : ne jamais relayer en clair.
   Format des paquets en double (`src/relais/paquets.ts` et `supabase/functions/recevoir-relais`) : modifier les deux ensemble.
+  **Avant la crise** (migration 0029) : relais proposé dans « Se préparer », message de la mairie à tous les habitants (« Prévenir avant une crise »).
+  **SMS traités par vigiPop, pas par les agents** (Thomas, 22/12) : un numéro par commune (`communes.numero_sms`), téléphone de la mairie en version
+  « passerelle » (`android/app/src/passerelle`, jamais sur le Play Store). Permission SMS interdite dans l'app des habitants.
   Le plugin Android ne fait que transporter. Toujours dire « sans garantie d'arrivée » ; iPhone et navigateur : rien n'est affiché.
 - **Textes** : écriture inclusive dans les questionnaires habitants (« Blessé(e) », « Sinistré(e) »). Pas de besoin
   « Animaux » dans la demande d'aide. « Je suis en sécurité » peut être annulé (avec confirmation).
