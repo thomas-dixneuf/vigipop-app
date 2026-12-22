@@ -32,7 +32,8 @@ Un relais découvert pendant la coupure arrive trop tard. L'app le propose donc 
   que de quelques dizaines de minutes à deux heures environ, selon les sources publiques.
 
 ## Téléphone de la mairie : SMS lus automatiquement
-Un numéro par commune : celui d'un téléphone Android de la mairie, posé et branché près de l'ordinateur.
+En option, pour une mairie qui veut recevoir les SMS même sans Internet : un téléphone Android avec sa carte SIM, posé et branché
+près de l'ordinateur. Sans lui, les SMS passent par le numéro commun de vigiPop (`docs/SMS.md`).
 1. Installer la version « passerelle » de vigiPop (hors Play Store, `vigipop-passerelle-mairie.apk` ; essai : `vigipop-passerelle-essai.apk`).
    Android 15 et plus : Réglages → Applications → vigiPop → ⋮ → « Autoriser les paramètres restreints » si la permission SMS est grisée.
 2. Mon profil → « Relais sans réseau » → « Relier à l'ordinateur de la mairie », accepter Bluetooth et SMS.

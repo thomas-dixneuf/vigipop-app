@@ -4,7 +4,7 @@ import AidantsTrouves from '../components/AidantsTrouves.tsx'
 import CarteRelais from '../components/CarteRelais.tsx'
 import Icone from '../components/Icone.tsx'
 import { besoins, lieuxDemo, numeroSmsDemo, situations } from '../data/fictif.ts'
-import { serveur, type BesoinEntraide } from '../services/serveur.ts'
+import { COMMUNE_ID, serveur, type BesoinEntraide } from '../services/serveur.ts'
 import { useAppState } from '../state/AppState.tsx'
 
 export default function Confirmation() {
@@ -25,11 +25,12 @@ export default function Confirmation() {
   const situation = situations.find((s) => s.id === demande.situation)?.label
   const listeBesoins = besoins.filter((b) => demande.besoins.includes(b.id)).map((b) => b.label)
 
-  // Repli SMS : un SMS passe souvent quand Internet ne passe plus. Numéro de la cellule de crise
-  // réglé par la commune (espace mairie, « Sans réseau ») ou VITE_SMS_CELLULE ; sans numéro, l'habitant choisit le destinataire.
+  // Repli SMS : un SMS passe souvent quand Internet ne passe plus. Téléphone de la mairie si elle
+  // en a un (espace mairie, « Sans réseau »), sinon numéro commun de vigiPop (VITE_SMS_CELLULE) ; sans numéro, l'habitant choisit.
   const numeroSms = numeroCommune || (import.meta.env.VITE_SMS_CELLULE as string | undefined) || (serveur ? '' : numeroSmsDemo)
   const texteSms = [
-    `VIGIPOP ${commune} réf. ${demande.reference}`,
+    // Le code dit au numéro commun à quelle mairie remettre la demande (migration 0030)
+    `VIGIPOP ${commune} réf. ${demande.reference} code ${(demande.communeId ?? COMMUNE_ID).slice(-8)}`,
     situation ? `Situation : ${situation}` : '',
     `${demande.personnes} personne${demande.personnes > 1 ? 's' : ''}${demande.personneVulnerable ? ' dont une vulnérable' : ''}`,
     listeBesoins.length ? `Besoins : ${listeBesoins.join(', ')}` : '',

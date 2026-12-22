@@ -35,9 +35,9 @@ export default function PanneauTelephone({
           Pas encore prêt sur cet ordinateur : ouvrez l’espace mairie une première fois avec Internet.
         </p>
       )}
-      <h3 className="mairie-intertitre">Par le téléphone de la mairie</h3>
+      <h3 className="mairie-intertitre">Par un téléphone de la mairie (facultatif)</h3>
       <p className="texte-doux" style={{ fontSize: 15, lineHeight: 1.5 }}>
-        Posé près de l’ordinateur, il apporte seul les demandes passées de téléphone en téléphone et les SMS d’aide écrits par vigiPop. Sur ce téléphone Android,
+        Utile si la mairie perd Internet. Posé près de l’ordinateur, il apporte seul les demandes passées de téléphone en téléphone et les SMS d’aide écrits par vigiPop. Sur ce téléphone Android,
         installez vigiPop version « passerelle », puis : Mon profil, « Relais sans réseau », « Relier à l’ordinateur de la mairie ».
       </p>
       {!bluetoothPossible ? (
@@ -87,7 +87,10 @@ export default function PanneauTelephone({
   )
 }
 
-// Sans ce numéro, l'habitant doit choisir lui-même à qui envoyer son SMS
+// Numéro commun de vigiPop, réglé à la construction de l'app (docs/SMS.md)
+const numeroCommun = !!import.meta.env.VITE_SMS_CELLULE
+
+// Facultatif : sans ce numéro, les SMS passent par le numéro commun, s'il existe
 function NumeroSms({ numero, communeId }: { numero: string; communeId: string }) {
   const [valeur, setValeur] = useState(numero)
   const [retour, setRetour] = useState('')
@@ -98,13 +101,18 @@ function NumeroSms({ numero, communeId }: { numero: string; communeId: string })
       onSubmit={(e) => {
         e.preventDefault()
         void envoyer({ table: 'communes', type: 'update', cible: communeId, valeur: { numero_sms: valeur.trim() }, libelle: `Numéro des SMS d’aide : ${valeur.trim() || 'aucun'}` }).then((r) =>
-          setRetour(phrase(r, 'Échec : le numéro n’est pas enregistré.', 'Numéro enregistré : l’app des habitants y enverra les SMS d’aide.')),
+          setRetour(phrase(r, 'Échec : le numéro n’est pas enregistré.', valeur.trim() ? 'Numéro enregistré : l’app des habitants y enverra les SMS d’aide.' : 'Numéro retiré.')),
         )
       }}
     >
       <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 15, maxWidth: 380 }}>
         Numéro du téléphone de la mairie qui reçoit les SMS d’aide
         <input className="mairie-champ" type="tel" maxLength={20} value={valeur} onChange={(e) => setValeur(e.target.value)} />
+        <span className="texte-doux" style={{ fontSize: 14, lineHeight: 1.45 }}>
+          {numeroCommun
+            ? 'Sans numéro ici, les SMS passent par le numéro commun de vigiPop et s’affichent quand cet ordinateur a Internet.'
+            : 'Sans numéro ici, l’habitant choisit lui-même à qui envoyer son SMS.'}
+        </span>
       </label>
       <button type="submit" className="mairie-bouton" data-reseau="differe" style={{ alignSelf: 'flex-start' }} disabled={!valide || valeur.trim() === numero}>
         Enregistrer le numéro
