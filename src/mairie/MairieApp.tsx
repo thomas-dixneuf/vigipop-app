@@ -7,6 +7,7 @@ import { comptesDemo } from '../services/serveurLocal.ts'
 import BoutonInstaller from './BoutonInstaller.tsx'
 import DoubleAuthentification from './DoubleAuthentification.tsx'
 import TableauDeBord, { type Coordinateur } from './TableauDeBord.tsx'
+import { panneConnexion } from '../services/panneConnexion.ts'
 import { ecrireCache, lireCache } from './cache.ts'
 import { avecReseau, etatReseau, niveauSession, seDeconnecter, sessionGardee, signalerCoupure } from './horsLigne.ts'
 import './mairie.css'
@@ -215,6 +216,9 @@ function Cadre({ children }: { children: React.ReactNode }) {
 // L'écran s'ouvre même sans réseau : dire que c'est la connexion Internet qui manque, pas le compte
 const SERVEUR_INJOIGNABLE =
   'Pas d’accès au serveur vigiPop : se connecter demande Internet. Vérifiez le Wi-Fi, un VPN ou un antivirus, ou utilisez un ordinateur où l’espace mairie est déjà ouvert.'
+const SERVEUR_EN_PANNE = 'Le serveur vigiPop a un problème, votre connexion Internet n’est pas en cause. Réessayez dans quelques minutes.'
+const ENVOI_EN_PANNE =
+  'L’envoi des e-mails vigiPop est en panne : votre connexion Internet et votre adresse ne sont pas en cause. Connectez-vous avec votre mot de passe si vous l’avez, ou réessayez plus tard.'
 
 function ConnexionMairie() {
   const [oubli, setOubli] = useState(false)
@@ -238,7 +242,8 @@ function MotDePasseOublie({ onRetour }: { onRetour: () => void }) {
     setErreur('')
     const { error } = await serveur!.auth.signInWithOtp({ email: email.trim().toLowerCase(), options: { shouldCreateUser: false } })
     setEnvoi(false)
-    if (error?.name === 'AuthRetryableFetchError') return setErreur(SERVEUR_INJOIGNABLE)
+    const panne = panneConnexion(error)
+    if (panne) return setErreur(panne === 'reseau' ? SERVEUR_INJOIGNABLE : ENVOI_EN_PANNE)
     if (error) return setErreur('Le code n’a pas pu être envoyé. Vérifiez l’adresse e-mail de la mairie, ou réessayez dans une minute.')
     setCodeEnvoye(true)
   }
@@ -252,9 +257,11 @@ function MotDePasseOublie({ onRetour }: { onRetour: () => void }) {
     if (error) {
       sessionStorage.removeItem(CLE_NOUVEAU)
       setErreur(
-        error.name === 'AuthRetryableFetchError'
+        panneConnexion(error) === 'reseau'
           ? SERVEUR_INJOIGNABLE
-          : 'Code incorrect ou expiré. Vérifiez l’e-mail (et les courriers indésirables), ou demandez un nouveau code.',
+          : panneConnexion(error) === 'serveur'
+            ? SERVEUR_EN_PANNE
+            : 'Code incorrect ou expiré. Vérifiez l’e-mail (et les courriers indésirables), ou demandez un nouveau code.',
       )
     }
   }
@@ -329,9 +336,11 @@ function ConnexionParMotDePasse({ onOubli }: { onOubli: () => void }) {
     setEnvoi(false)
     if (error)
       setErreur(
-        error.name === 'AuthRetryableFetchError'
+        panneConnexion(error) === 'reseau'
           ? SERVEUR_INJOIGNABLE
-          : 'E-mail ou mot de passe incorrect.',
+          : panneConnexion(error) === 'serveur'
+            ? SERVEUR_EN_PANNE
+            : 'E-mail ou mot de passe incorrect.',
       )
   }
 

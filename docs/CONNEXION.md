@@ -29,6 +29,10 @@ gratuits).
 - Host `smtp-relay.brevo.com`, port `587`, username et password : ceux de Brevo
 - **Save**
 
+**Si les codes ne partent plus** (« L'envoi des e-mails vigiPop est en panne ») : dans Supabase, **Logs** → **Auth**.
+L'erreur `535 Authentication failed` veut dire que Brevo refuse l'identifiant ou la clé : génère une nouvelle clé SMTP
+dans Brevo et recolle-la ici. Cette panne bloque aussi la connexion des habitants, jamais les demandes d'aide.
+
 ### 3. Un code plutôt qu'un lien
 **Authentication** → **Emails** → **Templates**. Dans les deux modèles ci-dessous, remplace le
 texte par celui-ci (le code s'affiche à la place de `{{ .Token }}`), puis **Save** :
