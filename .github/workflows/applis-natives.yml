@@ -105,7 +105,9 @@ jobs:
 
   ios:
     name: iOS
-    runs-on: macos-latest
+    # Mac Intel : la file des Mac ARM (macos-latest) est saturée depuis le 22/12/2026, les constructions y étaient annulées.
+    # Revenir à macos-latest quand elle se libère (les Mac Intel de GitHub disparaissent en 2027).
+    runs-on: macos-15-intel
     env:
       APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
       APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
