@@ -1,5 +1,6 @@
 import { assurerSession, serveur } from './serveur.ts'
 import { paysDe } from '../data/pays.ts'
+import { panneConnexion } from './panneConnexion.ts'
 
 // Connexion sans mot de passe : un code à 6 chiffres reçu par e-mail (par défaut, gratuit) ou par SMS
 // (payant, VITE_CONNEXION_PAR=sms). Supabase envoie et vérifie le code. Voir docs/CONNEXION.md.
@@ -34,12 +35,19 @@ export const identifiant = ({ email, telephone }: { email?: string; telephone: s
 
 const normaliser = (valeur: string) => (parSms ? { phone: numeroInternational(valeur) } : { email: valeur.trim().toLowerCase() })
 
-const messageErreur = (message: string) =>
-  /rate|seconds|too many/i.test(message)
+const PAS_DE_RESEAU = "Pas de réseau pour l'instant. Réessayez dès que possible : vos demandes d'aide, elles, partent sans compte."
+const ENVOI_EN_PANNE = `L'envoi des codes ${moyenCode} est en panne, votre saisie n'est pas en cause. Réessayez plus tard : vos demandes d'aide, elles, partent sans compte.`
+
+const messageErreur = (erreur: { name: string; message: string; status?: number }) => {
+  const panne = panneConnexion(erreur)
+  if (panne) return panne === 'reseau' ? PAS_DE_RESEAU : ENVOI_EN_PANNE
+  const { message } = erreur
+  return /rate|seconds|too many/i.test(message)
     ? 'Trop de demandes de code. Patientez une minute avant de réessayer.'
     : /not found|signups not allowed|user not found/i.test(message)
       ? `Aucun compte n'existe avec ${parSms ? 'ce numéro' : 'cette adresse'}. Créez votre compte.`
       : `Le code n'a pas pu être envoyé. Vérifiez ${parSms ? 'le numéro' : "l'adresse e-mail"}, ou réessayez dans un instant.`
+}
 
 export async function envoyerCode(valeur: string, nouveau: boolean): Promise<{ type: TypeCode } | { erreur: string }> {
   const connexion: TypeCode = parSms ? 'sms' : 'email'
@@ -52,12 +60,12 @@ export async function envoyerCode(valeur: string, nouveau: boolean): Promise<{ t
       const { error } = await serveur.auth.updateUser(cible)
       if (!error) return { type: parSms ? 'phone_change' : 'email_change' }
       // Déjà utilisé par un compte : c'est une connexion
-      if (!/already|registered|exists/i.test(error.message)) return { erreur: messageErreur(error.message) }
+      if (!/already|registered|exists/i.test(error.message)) return { erreur: messageErreur(error) }
     }
     const { error } = await serveur.auth.signInWithOtp({ ...cible, options: { shouldCreateUser: false } })
-    return error ? { erreur: messageErreur(error.message) } : { type: connexion }
+    return error ? { erreur: messageErreur(error) } : { type: connexion }
   } catch {
-    return { erreur: "Pas de réseau pour l'instant. Réessayez dès que possible : vos demandes d'aide, elles, partent sans compte." }
+    return { erreur: PAS_DE_RESEAU }
   }
 }
 
@@ -67,6 +75,8 @@ export async function verifierCode(valeur: string, code: string, type: TypeCode)
     const { error } = parSms
       ? await serveur.auth.verifyOtp({ phone: numeroInternational(valeur), token: code, type: type as 'sms' | 'phone_change' })
       : await serveur.auth.verifyOtp({ email: valeur.trim().toLowerCase(), token: code, type: type as 'email' | 'email_change' })
+    const panne = panneConnexion(error)
+    if (panne) return panne === 'reseau' ? "Pas de réseau pour l'instant. Réessayez dès que possible." : 'Le serveur vigiPop a un problème, votre code est peut-être bon. Réessayez dans quelques minutes.'
     return error
       ? `Code incorrect ou expiré. Vérifiez ${parSms ? 'le SMS' : "l'e-mail (et les courriers indésirables)"}, ou demandez un nouveau code.`
       : null

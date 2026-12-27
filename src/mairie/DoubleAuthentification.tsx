@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { panneConnexion } from '../services/panneConnexion.ts'
 
 // Double authentification de l'espace mairie (docs/SECURITE.md) : après le mot de passe, un code à 6 chiffres
 // donné par une application d'authentification (Google Authenticator, Microsoft Authenticator…).
@@ -40,7 +41,9 @@ export default function DoubleAuthentification({ serveur, onDeconnexion }: { ser
     const { error } = await serveur.auth.mfa.challengeAndVerify({ factorId: facteur, code: code.trim() })
     setEnvoi(false)
     // Réussite : la session passe au niveau « double authentification » et l'espace mairie s'ouvre tout seul
-    if (error?.name === 'AuthRetryableFetchError') setErreur('Pas de réseau : le code ne peut pas être vérifié. Réessayez au retour du réseau.')
+    const panne = panneConnexion(error)
+    if (panne === 'serveur') setErreur('Le serveur vigiPop a un problème, votre code n’est pas en cause. Réessayez dans quelques minutes.')
+    else if (panne) setErreur('Pas de réseau : le code ne peut pas être vérifié. Réessayez au retour du réseau.')
     else if (error) setErreur('Code incorrect ou expiré. Tapez le code affiché en ce moment dans votre application.')
   }
 
