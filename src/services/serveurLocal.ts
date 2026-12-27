@@ -454,8 +454,8 @@ export function creerServeurLocal(role: 'habitant' | 'mairie'): SupabaseClient {
         changer({ user: { id: compte.user, is_anonymous: false, email: compte.email } })
         return Promise.resolve({ data: { user: session!.user, session }, error: null })
       },
-      signOut: () => {
-        changer(null)
+      signOut: (options?: { scope?: 'global' | 'local' | 'others' }) => {
+        if (options?.scope !== 'others') changer(null)
         return Promise.resolve({ error: null })
       },
     },
