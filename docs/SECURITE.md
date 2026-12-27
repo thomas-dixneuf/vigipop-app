@@ -60,6 +60,15 @@ session valide (double authentification). À demander à la commune : session de
 disque chiffré (BitLocker), pas d'ordinateur partagé. À citer dans le contrat RGPD avec la commune.
 Détails : `docs/MAIRIE-SANS-RESEAU.md`.
 
+## Ordinateur de la mairie perdu ou volé
+« Se déconnecter » ne ferme que l'ordinateur utilisé, pour ne pas couper les autres postes en pleine crise. Pour fermer les autres :
+1. Espace mairie → **Paramètres** → **Déconnecter les autres ordinateurs** (ceux du même compte).
+2. Changer le mot de passe (« Mot de passe oublié ? »).
+3. Renouveler la clé du relais (`docs/RELAIS-BLUETOOTH.md`).
+
+Limites : un poste encore ouvert peut garder l'accès jusqu'à une heure (durée du jeton Supabase par défaut), et la copie locale déjà
+enregistrée n'est pas effacée à distance. D'où l'importance du disque chiffré et de la session verrouillée.
+
 ## Relais entre téléphones
 Une demande relayée est chiffrée pour la commune : les téléphones qui la transportent ne peuvent pas la lire. La clé privée de
 la commune est dans la table `cles_relais` (cellule de crise seulement, double authentification) et sur les ordinateurs de la

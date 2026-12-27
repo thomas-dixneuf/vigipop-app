@@ -4,6 +4,7 @@ import CarteInteractive, { type Repere } from '../components/CarteInteractive.ts
 import { LogoEnLigne } from '../components/Logo.tsx'
 import ChampAdresse from '../components/ChampAdresse.tsx'
 import BoutonInstaller from './BoutonInstaller.tsx'
+import PanneauOrdinateurs from './PanneauOrdinateurs.tsx'
 import PanneauPush from './PanneauPush.tsx'
 import PageReseau from './Reseau.tsx'
 import { PanneauBenevoles, PanneauEntreprises, type Benevole, type Entreprise } from './Partenaires.tsx'
@@ -673,6 +674,7 @@ export default function TableauDeBord({ coordinateur }: { coordinateur: Coordina
                     </Link>
                   </section>
                   <PanneauPosition position={donnees.position ?? null} communeId={commune} communeNom={coordinateur.communeNom} onEnregistre={() => void charger()} />
+                  <PanneauOrdinateurs />
                   {/* Réglage technique des notifications : pour l'équipe vigiPop, pas pour l'agent de mairie */}
                   <details className="mairie-panneau">
                     <summary style={{ cursor: 'pointer', fontWeight: 600, minHeight: 44, display: 'flex', alignItems: 'center' }}>

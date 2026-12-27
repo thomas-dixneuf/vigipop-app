@@ -33,7 +33,7 @@ petite horloge signale un geste qui partira plus tard.
   la cellule voit le nouvel état et choisit d'envoyer ou d'abandonner.
 - **Session** : sans réseau, une session déjà ouverte sur l'ordinateur suffit pour lire la copie locale. Le serveur
   redemande une session valide, avec la double authentification, avant d'accepter le moindre envoi.
-- **Déconnexion** : elle efface la copie et les gestes en attente, après confirmation s'il en reste.
+- **Déconnexion** : elle ne ferme que l'ordinateur utilisé (les autres postes du compte restent ouverts) ; elle efface la copie et les gestes en attente, après confirmation s'il en reste.
 
 ## Essayer
 Démo (`…/vigipop-app/demo-mairie/`) : bouton « Simuler une coupure (démo) » en haut de l'écran.

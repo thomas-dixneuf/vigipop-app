@@ -432,5 +432,6 @@ export async function seDeconnecter() {
     return
   }
   signalerRetour()
-  await serveur!.auth.signOut()
+  // Cet ordinateur seulement : les autres postes de la mairie restent ouverts, même en pleine crise
+  await serveur!.auth.signOut({ scope: 'local' })
 }
