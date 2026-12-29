@@ -18,7 +18,8 @@ import { importPKCS8, SignJWT } from 'npm:jose@5.9.6'
 
 const clePublique = Deno.env.get('VAPID_PUBLIC_KEY') ?? ''
 const clePrivee = Deno.env.get('VAPID_PRIVATE_KEY') ?? ''
-const sujet = Deno.env.get('VAPID_SUJET') ?? 'mailto:contact@vigipop.fr'
+// Espaces retirés : « mailto : x@y.fr » (saisie à la main) faisait échouer tout l'envoi
+const sujet = (Deno.env.get('VAPID_SUJET') || 'mailto:contact@vigipop.eu').replace(/\s+/g, '')
 const cleWebhook = Deno.env.get('PUSH_CLE_WEBHOOK') ?? ''
 
 // Comparaison en temps constant : la durée de la réponse ne révèle rien du secret
@@ -144,7 +145,16 @@ Deno.serve(async (requete) => {
   if (notif.destinataires) requeteAbonnes = requeteAbonnes.in('auteur', notif.destinataires)
   const { data: abonnes } = await requeteAbonnes
 
-  if (clePublique && clePrivee) webpush.setVapidDetails(sujet, clePublique, clePrivee)
+  // Un réglage web invalide ne doit jamais bloquer les alertes Android et iOS
+  let webPret = false
+  try {
+    if (clePublique && clePrivee) {
+      webpush.setVapidDetails(sujet, clePublique, clePrivee)
+      webPret = true
+    }
+  } catch (erreur) {
+    console.error('Réglage VAPID invalide, alertes navigateur non envoyées :', (erreur as Error).message)
+  }
   const message = JSON.stringify({ cle: notif.cle, titre: notif.titre, texte: notif.texte, lien: notif.lien })
   let envoyees = 0
   await Promise.all(
@@ -157,7 +167,7 @@ Deno.serve(async (requete) => {
           else await base.from('abonnements_push').delete().eq('endpoint', a.endpoint)
           return
         }
-        if (!clePublique || !clePrivee) return
+        if (!webPret) return
         // Urgence haute : livrée tout de suite, même téléphone en veille
         await webpush.sendNotification({ endpoint: a.endpoint, keys: { p256dh: a.p256dh, auth: a.auth } }, message, { TTL: 6 * 3600, urgency: 'high' })
         envoyees++
