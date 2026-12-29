@@ -151,6 +151,7 @@ export async function collerSms(texte: string, telephone: string, connues: Deman
 const contenu = (d: DemandeRelayee) => ({
   situation: d.situation,
   besoins: d.besoins,
+  ...(d.materiels ? { materiels: d.materiels } : {}),
   personnes: d.personnes,
   personne_vulnerable: d.vulnerable,
   position: d.position,

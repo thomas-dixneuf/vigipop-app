@@ -19,6 +19,7 @@ export function demandeDepuisSms(texte: string, telephone: string): DemandeRelay
     reference: texte.match(/réf\.?\s*(VG-\d+)/i)?.[1].toUpperCase() ?? `SMS-${String(Math.floor(Math.random() * 10000)).padStart(4, '0')}`,
     situation: situations.find((s) => s.label.toLowerCase() === apres('situation :').toLowerCase())?.id ?? 'sinistre',
     besoins: besoins.filter((b) => demandes.includes(b.label.toLowerCase())).map((b) => b.id),
+    materiels: apres('matériel :').split(';').map((m) => m.trim().slice(0, 60)).filter(Boolean).slice(0, 40),
     personnes: Number(texte.match(/(\d{1,2})\s+personnes?/i)?.[1] ?? 1),
     vulnerable: /dont une vulnérable/i.test(texte),
     position: apres('lieu :') || 'Lieu non précisé : rappeler la personne',

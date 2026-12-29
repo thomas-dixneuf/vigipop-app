@@ -34,6 +34,8 @@ export default function Confirmation() {
     situation ? `Situation : ${situation}` : '',
     `${demande.personnes} personne${demande.personnes > 1 ? 's' : ''}${demande.personneVulnerable ? ' dont une vulnérable' : ''}`,
     listeBesoins.length ? `Besoins : ${listeBesoins.join(', ')}` : '',
+    // Relu par src/relais/sms.ts et la migration 0032 : point-virgule, car « Pelles, pioches, seaux » est un seul choix
+    demande.materiels?.length ? `Matériel : ${demande.materiels.join(' ; ')}` : '',
     demande.position ? `Lieu : ${demande.position}` : '',
     demande.prenom ? `Prénom : ${demande.prenom}` : '',
     demande.telephone ? `Tél. : ${demande.telephone}` : '',
@@ -88,6 +90,7 @@ export default function Confirmation() {
             {situation} · {demande.personnes} personne{demande.personnes > 1 ? 's' : ''}
             {demande.personneVulnerable ? ' dont une vulnérable' : ''}
             {listeBesoins.length ? ` · ${listeBesoins.join(', ')}` : ''}
+            {demande.materiels?.length ? ` · Matériel demandé : ${demande.materiels.join(', ')}` : ''}
           </p>
         </section>
 
@@ -109,7 +112,7 @@ export default function Confirmation() {
 
         {demande.envoyee && <HebergementTrouve demande={demande.id} recherche={demande.besoins.includes('heb') && demande.statut !== 'close'} />}
         {demande.envoyee && demande.statut !== 'close' && (
-          <AidantsTrouves demande={demande.id} besoins={demande.besoins.filter((b): b is BesoinEntraide => b === 'transport' || b === 'materiel')} />
+          <AidantsTrouves demande={demande.id} materiels={demande.materiels ?? []} besoins={demande.besoins.filter((b): b is BesoinEntraide => b === 'transport' || b === 'materiel')} />
         )}
 
         {centre && (

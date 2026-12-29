@@ -3,7 +3,8 @@ import { lienTelephone, type MissionServeur } from '../services/serveur.ts'
 import { distanceLisible, distanceMetres, type Coordonnees } from '../outils/carte.ts'
 import type { Benevole, Entreprise, StatutBenevole, StatutEntreprise } from './Partenaires.tsx'
 import { envoyer, phrase } from './horsLigne.ts'
-import { aidantsPour, benevolesPourMission, correspond, correspondances, libelleBesoin, libelleRessource, offreLisible, precisionsDe, type Engagement, type Volontaire } from './aidants.ts'
+import { materielsCommuns } from '../data/precisions.ts'
+import { aidantsPour, aidantsPourMateriel, benevolesPourMission, correspond, correspondances, libelleBesoin, libelleRessource, offreLisible, precisionsDe, type Engagement, type Volontaire } from './aidants.ts'
 
 // Tous ceux qui peuvent aider, réunis : habitants volontaires, bénévoles de la Protection civile,
 // entreprises conventionnées. Pour chaque besoin d'une demande, on sait qui peut y répondre.
@@ -18,6 +19,8 @@ type Props = {
   enCrise: boolean
   // Besoin imposé (fiche d'une demande) ; sinon la mairie choisit dans la liste
   besoin?: string
+  // Matériel précis demandé par l'habitant (fiche d'une demande)
+  materiels?: string[]
   // Position de la demande : les volontaires les plus proches d'abord
   position?: Coordonnees | null
   // Fiche d'une demande : les 5 premiers, sans filtres
@@ -34,14 +37,14 @@ type Props = {
 }
 
 // Liste unique des aidants, avec le geste utile pour chacun : appeler, mobiliser, solliciter le matériel
-export function QuiPeutAider({ volontaires, benevoles, entreprises, engagements, enCrise, besoin: besoinImpose, position, compact = false, titre, sansVolontaires = false, besoinInitial = '', onAgir, seulementMateriel = false }: Props) {
+export function QuiPeutAider({ volontaires, benevoles, entreprises, engagements, enCrise, besoin: besoinImpose, materiels = [], position, compact = false, titre, sansVolontaires = false, besoinInitial = '', onAgir, seulementMateriel = false }: Props) {
   const [source, setSource] = useState<Source>('')
   const [besoinChoisi, setBesoinChoisi] = useState(besoinInitial)
   const [recherche, setRecherche] = useState('')
   const [message, setMessage] = useState('')
   const besoin = besoinImpose ?? besoinChoisi
 
-  const tri = besoin ? aidantsPour(besoin, volontaires, benevoles, entreprises) : { volontaires, benevoles, entreprises }
+  const tri = besoin === 'materiel' ? aidantsPourMateriel(materiels, volontaires, benevoles, entreprises) : besoin ? aidantsPour(besoin, volontaires, benevoles, entreprises) : { volontaires, benevoles, entreprises }
   const distance = (v: Volontaire) => (position && v.lat !== null && v.lng !== null ? distanceMetres(position, { lat: v.lat, lng: v.lng }) : null)
   const occupe = (id: string) => engagements.filter((e) => e.aidant === id)
   // Les libres d'abord, puis les plus proches
@@ -86,7 +89,8 @@ export function QuiPeutAider({ volontaires, benevoles, entreprises, engagements,
         cle: `v-${v.auteur}`,
         textes: [v.prenom, v.nom ?? '', ...v.ressources.flatMap((r) => [libelleRessource(r), ...precisionsDe(v, r)])],
         sorte: 'volontaires',
-        rang: deja.length > 0 ? 1 : 0,
+        // Matériel demandé : une offre « à préciser » passe après ceux qui l'ont vraiment déclaré
+        rang: (deja.length > 0 ? 1 : 0) + (materiels.length > 0 && !materielsCommuns(materiels, precisionsDe(v, 'materiel')).length ? 0.5 : 0),
         distance: m ?? Infinity,
         contenu: (
           <>
@@ -176,7 +180,7 @@ export function QuiPeutAider({ volontaires, benevoles, entreprises, engagements,
               <span className={`mairie-etiquette${e.statut === 'disponible' ? '' : ' mairie-etiquette--ok'}`}>
                 {e.statut === 'disponible' ? 'Disponible' : e.statut === 'sollicitee' ? 'Sollicitée' : 'Matériel engagé'}
               </span>
-              {e.materiel.filter((m) => !besoin || correspondances[besoin]?.materiel.includes(m)).map((m) => (
+              {e.materiel.filter((m) => !besoin || materiels.length > 0 || correspondances[besoin]?.materiel.includes(m)).map((m) => (
                 <span key={m} className="mairie-etiquette">
                   {m}
                 </span>

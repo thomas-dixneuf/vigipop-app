@@ -11,7 +11,7 @@ export default function Aider() {
   const navigate = useNavigate()
   // Juste après l'inscription : on peut passer cette étape d'un geste
   const premiereFois = !!(useLocation().state as { premiereFois?: boolean } | null)?.premiereFois
-  const { mode, ressources: actives, precisions, basculerRessource, seRendreDisponible, seRendreIndisponible, enregistrerOffres, disponible, accueil, definirAccueil } = useAppState()
+  const { mode, ressources: actives, precisions, basculerPrecision, ajouterPrecision, basculerRessource, seRendreDisponible, seRendreIndisponible, enregistrerOffres, disponible, accueil, definirAccueil } = useAppState()
   const enCrise = mode === 'crise'
   // Hébergement : adresse vérifiée obligatoire (le foyer le plus proche est proposé d'après elle)
   const adresseManquante = actives.includes('heb') && accueil.lat === null
@@ -140,8 +140,20 @@ export default function Aider() {
           </section>
         )}
 
-        {actives.includes('materiel') && <ChoixPrecisions type="materiel" />}
-        {actives.includes('competences') && <ChoixPrecisions type="competences" />}
+        {(['materiel', 'competences'] as const).filter((t) => actives.includes(t)).map((t) => (
+          <ChoixPrecisions
+            key={t}
+            type={t}
+            choisies={precisions[t]}
+            onBasculer={(texte) => basculerPrecision(t, texte)}
+            onAjouter={(saisie) => ajouterPrecision(t, saisie)}
+            aide={
+              t === 'materiel'
+                ? 'Touchez tout ce que vous êtes prêt(e) à prêter. En crise, vigiPop s’en sert pour vous solliciter à bon escient.'
+                : 'Touchez tout ce que vous savez faire. Votre mairie verra que c’est vous qui le déclarez : elle peut vous demander un justificatif.'
+            }
+          />
+        ))}
       </main>
 
       <footer style={{ position: 'sticky', bottom: 0, padding: '12px 20px calc(18px + env(safe-area-inset-bottom))', background: 'var(--blanc)', borderTop: '1px solid var(--bordure)', display: 'flex', flexDirection: 'column', gap: 6 }}>

@@ -88,7 +88,7 @@ export default function AccueilCrise() {
         )}
         {demande?.envoyee && <HebergementTrouve demande={demande.id} recherche={demande.besoins.includes('heb') && demande.statut !== 'close'} />}
         {demande?.envoyee && demande.statut !== 'close' && (
-          <AidantsTrouves demande={demande.id} besoins={demande.besoins.filter((b): b is BesoinEntraide => b === 'transport' || b === 'materiel')} />
+          <AidantsTrouves demande={demande.id} materiels={demande.materiels ?? []} besoins={demande.besoins.filter((b): b is BesoinEntraide => b === 'transport' || b === 'materiel')} />
         )}
         {!demande && (
           <h1 style={{ margin: '8px 4px 2px', fontSize: 30 }}>

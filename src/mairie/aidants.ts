@@ -1,5 +1,5 @@
 import { besoins as listeBesoins, ressources as listeRessources } from '../data/fictif.ts'
-import { estTypePrecision, sansAccents } from '../data/precisions.ts'
+import { estTypePrecision, materielsCommuns, sansAccents } from '../data/precisions.ts'
 import type { Benevole, Entreprise } from './Partenaires.tsx'
 
 // Tous ceux qui peuvent aider, réunis : habitants volontaires, bénévoles de la Protection civile,
@@ -78,6 +78,38 @@ export function correspond(recherche: string, textes: string[]) {
   const mots = sansAccents(recherche).split(/\s+/).map((m) => (m.length > 3 ? m.replace(/[sx]$/, '') : m)).filter(Boolean)
   const tout = sansAccents(textes.join(' '))
   return mots.every((m) => tout.includes(m))
+}
+
+// Catégories de matériel des entreprises (Partenaires.tsx) qui répondent à un matériel demandé par un habitant
+const categorieEntreprise: Record<string, string> = {
+  'Pompe vide-cave': 'Pompes et motopompes',
+  Motopompe: 'Pompes et motopompes',
+  'Groupe électrogène': 'Groupes électrogènes',
+  'Sacs de sable': 'Sacs de sable et barrières',
+  'Bâches et cordes': 'Bâches et mise à l’abri',
+  'Tente ou barnum': 'Bâches et mise à l’abri',
+  'Couvertures et duvets': 'Lits et couvertures',
+  'Matelas et lits de camp': 'Lits et couvertures',
+  'Tracteur ou mini-pelle': 'Engins de chantier',
+  'Pelles, pioches, seaux': 'Outillage et déblaiement',
+  'Brouette ou diable': 'Outillage et déblaiement',
+  'Outils de bricolage': 'Outillage et déblaiement',
+  Échelle: 'Outillage et déblaiement',
+  Tronçonneuse: 'Outillage et déblaiement',
+}
+
+// Pour un matériel demandé : ceux qui l'ont, puis ceux dont l'offre n'est pas précisée (à appeler) ; ceux qui ont autre chose sont écartés
+export function aidantsPourMateriel(materiels: string[], volontaires: Volontaire[], benevoles: Benevole[], entreprises: Entreprise[]) {
+  const a = aidantsPour('materiel', volontaires, benevoles, entreprises)
+  if (materiels.length === 0) return a
+  const communs = (v: Volontaire) => materielsCommuns(materiels, precisionsDe(v, 'materiel')).length
+  const categories = materiels.map((m) => categorieEntreprise[m])
+  return {
+    volontaires: a.volontaires.filter((v) => communs(v) > 0 || precisionsDe(v, 'materiel').length === 0).sort((x, y) => communs(y) - communs(x)),
+    benevoles: a.benevoles,
+    // Un matériel ajouté avec « Autre » ou sans catégorie : toutes les entreprises restent, à appeler
+    entreprises: categories.includes(undefined as never) ? a.entreprises : entreprises.filter((e) => categories.some((c) => e.materiel.includes(c))),
+  }
 }
 
 export function aidantsPour(besoin: string, volontaires: Volontaire[], benevoles: Benevole[], entreprises: Entreprise[]) {

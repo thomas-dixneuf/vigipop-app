@@ -1,28 +1,36 @@
 import { useId, useState } from 'react'
 import Icone from './Icone.tsx'
 import { LONGUEUR_PRECISION, listesPrecisions, precisionsLibres, type TypePrecision } from '../data/precisions.ts'
-import { useAppState } from '../state/AppState.tsx'
+
+type Props = {
+  type: TypePrecision
+  choisies: string[]
+  onBasculer: (texte: string) => void
+  // Texte tapé dans « Autre », à découper avec ajouterPrecisions()
+  onAjouter: (saisie: string) => void
+  question?: string
+  aide: string
+}
 
 // « Quel matériel ? », « Quelles compétences ? » : des propositions à toucher, puis « Autre » pour en ajouter.
-// Jamais obligatoire : en crise, dire « j'ai du matériel » suffit pour se rendre disponible.
-export default function ChoixPrecisions({ type }: { type: TypePrecision }) {
-  const { precisions, basculerPrecision, ajouterPrecision } = useAppState()
+// Même liste pour celui qui prête et celui qui demande : c'est ce qui permet de les mettre en relation.
+// Jamais obligatoire, ni pour se rendre disponible, ni pour demander de l'aide.
+export default function ChoixPrecisions({ type, choisies, onBasculer, onAjouter, question, aide }: Props) {
   const [autre, setAutre] = useState('')
   const id = useId()
   const liste = listesPrecisions[type]
-  const choisies = precisions[type]
   const libres = precisionsLibres(type, choisies)
 
   const ajouter = () => {
     if (!autre.trim()) return
-    ajouterPrecision(type, autre)
+    onAjouter(autre)
     setAutre('')
   }
 
   const puce = (texte: string, retirer = false) => {
     const active = choisies.includes(texte)
     return (
-      <button key={texte} type="button" className="puce" aria-pressed={active} onClick={() => basculerPrecision(type, texte)}>
+      <button key={texte} type="button" className="puce" aria-pressed={active} onClick={() => onBasculer(texte)}>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, overflowWrap: 'anywhere' }}>
           {active && <Icone nom="valide" taille={15} epaisseur={3} />}
           {texte}
@@ -35,11 +43,9 @@ export default function ChoixPrecisions({ type }: { type: TypePrecision }) {
   return (
     <section aria-labelledby={`${id}-titre`} className="carte" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-        <h2 id={`${id}-titre`} style={{ fontSize: 18 }}>{liste.question}</h2>
+        <h2 id={`${id}-titre`} style={{ fontSize: 18 }}>{question ?? liste.question}</h2>
         <span className="texte-doux" style={{ lineHeight: 1.4 }}>
-          {type === 'materiel'
-            ? 'Touchez tout ce que vous pourriez prêter. Votre mairie le verra et saura quoi vous demander.'
-            : 'Touchez tout ce que vous savez faire. Votre mairie verra que c’est vous qui le déclarez : elle peut vous demander un justificatif.'}
+          {aide}
         </span>
       </div>
       {liste.groupes.map((g, i) => (

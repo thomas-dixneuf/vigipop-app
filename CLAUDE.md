@@ -54,8 +54,8 @@ les secours et l'alerte officielle (FR-Alert), elle ne les remplace jamais.
   sans l'adresse de l'habitant, donnée par téléphone au volontaire qui accepte).
 - **Précisions des offres** (migration 0031, 29/12/2026, demande de Thomas) : « Matériel » et « Compétences » demandent lesquels
   (`src/data/precisions.ts`, propositions puis « Autre »), jamais bloquant. La mairie les lit et les cherche (« pompe », « infirmier »),
-  toujours marquées « déclaré par l'habitant, non vérifié ». La demande d'aide ne dit pas quel matériel : la mise en relation automatique
-  reste au plus proche. Dire PSC (Premiers secours citoyen), l'ancien PSC1.
+  toujours marquées « déclaré par l'habitant, non vérifié ». La demande d'aide dit aussi quel matériel
+  il faut (même liste, migration 0032, jamais bloquant, aussi par SMS et relais). Dire PSC (Premiers secours citoyen), l'ancien PSC1.
 - **Qui peut aider** : une seule liste mélangée (volontaires, Protection civile, entreprises pour le matériel), étiquetée
   par sorte, les libres et les plus proches d'abord. Les entreprises ne répondent qu'au besoin « Matériel ». En crise, la page
   « Demandes et aidants » a trois onglets numérotés (18/12/2026) : 1. Demandes (pleine largeur), 2. Qui peut aider (avec
@@ -64,8 +64,9 @@ les secours et l'alerte officielle (FR-Alert), elle ne les remplace jamais.
   Hébergement, Eau & repas, Médicaments, Transport, Matériel), étiquettes en bleus de la charte, orange seulement pour Secours (`.mairie-type--*`, 18/12/2026), filtre au-dessus
   des demandes et étiquettes sur chaque demande.
 - **Paires automatiques** : besoin « Transport » → volontaire avec véhicule, « Matériel » → volontaire
-  avec matériel, proposés au plus proche disponible (table `entraides`, une sollicitation à la fois par
-  volontaire). Coordonnées échangées seulement après l'accord. Les autres besoins (eau, médicaments,
+  qui a **déclaré ce matériel** (0032 : celui qui en a le plus, puis le plus proche ; non précisé ou déclaré par personne :
+  aucune sollicitation au hasard, la mairie choisit), proposés au plus proche disponible (table `entraides`, une sollicitation
+  à la fois par volontaire). Coordonnées échangées seulement après l'accord. Les autres besoins (eau, médicaments,
   animaux) passent par le tableau « Besoins et volontaires » de la mairie, qui crée une mission ciblée.
 - **Notifications** : centre de notifications dans l'app, alertes du téléphone, push app fermée
   (`docs/NOTIFICATIONS.md`). Applications Android/iOS : push natif (Firebase / Apple, migration 0022) avec un

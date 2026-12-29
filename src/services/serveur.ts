@@ -94,6 +94,8 @@ export type DemandeServeur = {
   reference: string
   situation: string
   besoins: string[]
+  // Matériel cherché par l'habitant (migration 0032)
+  materiels?: string[]
   personnes: number
   personne_vulnerable: boolean
   position: string
@@ -165,11 +167,16 @@ export type SollicitationServeur = {
   telephone: string
   lieu: string
   created_at: string
+  // Matériel demandé, et ce que ce volontaire en a déclaré (migration 0032)
+  materiels?: string[]
+  materiels_a_moi?: string[]
 }
 
 // Volontaire vu par la personne aidée : prénom et numéro seulement après son accord
 export type AidantServeur = {
   besoin: BesoinEntraide
+  // Ce qu'il apporte parmi le matériel demandé (migration 0032)
+  materiels?: string[]
   statut: StatutHebergement
   prenom: string
   telephone: string

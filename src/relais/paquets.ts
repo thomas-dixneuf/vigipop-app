@@ -31,6 +31,8 @@ export type DemandeRelayee = {
   reference: string
   situation: string
   besoins: string[]
+  // Matériel cherché ; absent si le téléphone a une version plus ancienne de l'app
+  materiels?: string[]
   personnes: number
   vulnerable: boolean
   position: string
