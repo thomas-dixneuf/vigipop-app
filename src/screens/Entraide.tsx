@@ -8,6 +8,7 @@ import PropositionHebergement from '../components/PropositionHebergement.tsx'
 import ReseauEntraide from '../components/ReseauEntraide.tsx'
 import SollicitationEntraide from '../components/SollicitationEntraide.tsx'
 import { ressources as toutesRessources } from '../data/fictif.ts'
+import { estTypePrecision } from '../data/precisions.ts'
 import { useAppState } from '../state/AppState.tsx'
 
 // Comment l'entraide est organisée : toujours par la mairie, jamais sans l'accord de l'aidant
@@ -19,7 +20,7 @@ const etapes = [
 
 // Onglet « Entraide » : même place en veille et en crise, pour que l'aide entre voisins se voie tous les jours
 export default function Entraide() {
-  const { mode, utilisateur, ressources, offresEnregistrees, disponible, mission, missionServeur, accueil } = useAppState()
+  const { mode, utilisateur, ressources, offresEnregistrees, disponible, mission, missionServeur, accueil, precisions } = useAppState()
   const enCrise = mode === 'crise'
   const mesOffres = offresEnregistrees ? toutesRessources.filter((r) => ressources.includes(r.id)) : []
 
@@ -92,7 +93,13 @@ export default function Entraide() {
                       <Icone nom="valide" taille={18} couleur="var(--bleu)" epaisseur={2.6} />
                       <strong>{r.label}</strong>
                     </span>
-                    <span className="texte-doux">{r.id === 'heb' ? `${accueil.places} place${accueil.places > 1 ? 's' : ''}` : ''}</span>
+                    <span className="texte-doux">{r.id === 'heb'
+                        ? `${accueil.places} place${accueil.places > 1 ? 's' : ''}`
+                        : estTypePrecision(r.id)
+                          ? precisions[r.id].length > 2
+                            ? `${precisions[r.id].slice(0, 2).join(', ')} et ${precisions[r.id].length - 2} de plus`
+                            : precisions[r.id].join(', ') || 'À préciser'
+                          : ''}</span>
                   </Link>
                 ))}
                 <Link to="/aider" className="ligne" style={{ color: 'var(--bleu)', fontWeight: 600 }}>

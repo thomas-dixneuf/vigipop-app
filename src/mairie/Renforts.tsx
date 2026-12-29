@@ -3,7 +3,7 @@ import { lienTelephone, type MissionServeur } from '../services/serveur.ts'
 import { distanceLisible, distanceMetres, type Coordonnees } from '../outils/carte.ts'
 import type { Benevole, Entreprise, StatutBenevole, StatutEntreprise } from './Partenaires.tsx'
 import { envoyer, phrase } from './horsLigne.ts'
-import { aidantsPour, benevolesPourMission, correspondances, libelleBesoin, libelleRessource, type Engagement, type Volontaire } from './aidants.ts'
+import { aidantsPour, benevolesPourMission, correspond, correspondances, libelleBesoin, libelleRessource, offreLisible, precisionsDe, type Engagement, type Volontaire } from './aidants.ts'
 
 // Tous ceux qui peuvent aider, réunis : habitants volontaires, bénévoles de la Protection civile,
 // entreprises conventionnées. Pour chaque besoin d'une demande, on sait qui peut y répondre.
@@ -37,6 +37,7 @@ type Props = {
 export function QuiPeutAider({ volontaires, benevoles, entreprises, engagements, enCrise, besoin: besoinImpose, position, compact = false, titre, sansVolontaires = false, besoinInitial = '', onAgir, seulementMateriel = false }: Props) {
   const [source, setSource] = useState<Source>('')
   const [besoinChoisi, setBesoinChoisi] = useState(besoinInitial)
+  const [recherche, setRecherche] = useState('')
   const [message, setMessage] = useState('')
   const besoin = besoinImpose ?? besoinChoisi
 
@@ -74,7 +75,8 @@ export function QuiPeutAider({ volontaires, benevoles, entreprises, engagements,
 
   // Une seule liste : volontaires, bénévoles et entreprises mélangés, les libres d'abord puis les plus proches.
   // L'étiquette dit qui est qui ; les filtres servent seulement à resserrer la liste.
-  type Ligne = { cle: string; sorte: Exclude<Source, ''>; rang: number; distance: number; contenu: React.ReactNode }
+  // textes : ce que la recherche libre peut trouver
+  type Ligne = { cle: string; textes: string[]; sorte: Exclude<Source, ''>; rang: number; distance: number; contenu: React.ReactNode }
   const lignes: Ligne[] = []
   if (!sansVolontaires && !seulementMateriel)
     for (const v of vols) {
@@ -82,6 +84,7 @@ export function QuiPeutAider({ volontaires, benevoles, entreprises, engagements,
       const deja = occupe(v.auteur)
       lignes.push({
         cle: `v-${v.auteur}`,
+        textes: [v.prenom, v.nom ?? '', ...v.ressources.flatMap((r) => [libelleRessource(r), ...precisionsDe(v, r)])],
         sorte: 'volontaires',
         rang: deja.length > 0 ? 1 : 0,
         distance: m ?? Infinity,
@@ -95,10 +98,13 @@ export function QuiPeutAider({ volontaires, benevoles, entreprises, engagements,
               <span className="mairie-aidant-etiquettes">
                 {v.ressources.map((r) => (
                   <span key={r} className="mairie-etiquette">
-                    {libelleRessource(r)}
+                    {offreLisible(v, r)}
                     {r === 'heb' && v.places_hebergement > 0 ? ` · ${v.places_hebergement} places` : ''}
                   </span>
                 ))}
+                {(precisionsDe(v, 'materiel').length > 0 || precisionsDe(v, 'competences').length > 0) && (
+                  <span className="texte-doux" style={{ fontSize: 13, alignSelf: 'center' }}>Déclaré par l’habitant, non vérifié</span>
+                )}
                 {deja.map((e) => (
                   <span key={e.reference + e.libelle} className="mairie-etiquette mairie-etiquette--ok">
                     {e.libelle} {e.reference}
@@ -115,6 +121,7 @@ export function QuiPeutAider({ volontaires, benevoles, entreprises, engagements,
     for (const b of bens)
       lignes.push({
         cle: `b-${b.id}`,
+        textes: [b.nom, b.association, ...b.qualifications],
         sorte: 'benevoles',
         rang: rangBenevole[b.statut],
         distance: Infinity,
@@ -155,6 +162,7 @@ export function QuiPeutAider({ volontaires, benevoles, entreprises, engagements,
   for (const e of ents)
     lignes.push({
       cle: `e-${e.id}`,
+      textes: [e.nom, e.precisions, ...e.materiel],
       sorte: 'entreprises',
       rang: rangEntreprise[e.statut],
       distance: Infinity,
@@ -197,8 +205,9 @@ export function QuiPeutAider({ volontaires, benevoles, entreprises, engagements,
       ),
     })
   lignes.sort((x, y) => x.rang - y.rang || x.distance - y.distance)
-  const nombre = (sorte: Exclude<Source, ''>) => lignes.filter((l) => l.sorte === sorte).length
-  const filtrees = lignes.filter((l) => !source || l.sorte === source)
+  const trouvees = compact ? lignes : lignes.filter((l) => correspond(recherche, l.textes))
+  const nombre = (sorte: Exclude<Source, ''>) => trouvees.filter((l) => l.sorte === sorte).length
+  const filtrees = trouvees.filter((l) => !source || l.sorte === source)
   const affichees = filtrees.slice(0, limite)
   const filtres: { id: Exclude<Source, ''>; titre: string }[] = [
     ...(sansVolontaires ? [] : [{ id: 'volontaires' as const, titre: 'Volontaires' }]),
@@ -224,9 +233,13 @@ export function QuiPeutAider({ volontaires, benevoles, entreprises, engagements,
               </select>
             </label>
           )}
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 600, maxWidth: 360 }}>
+            Matériel ou compétence recherché
+            <input type="search" className="mairie-champ" value={recherche} onChange={(e) => setRecherche(e.target.value)} placeholder="Ex. : pompe, infirmier, arabe" />
+          </label>
           <div className="mairie-onglets" role="group" aria-label="Qui afficher">
             <button type="button" className="mairie-bouton" aria-pressed={source === ''} onClick={() => setSource('')}>
-              Tout le monde ({lignes.length})
+              Tout le monde ({trouvees.length})
             </button>
             {filtres.map((f) => (
               <button key={f.id} type="button" className="mairie-bouton" aria-pressed={source === f.id} onClick={() => setSource(f.id)}>
@@ -240,9 +253,11 @@ export function QuiPeutAider({ volontaires, benevoles, entreprises, engagements,
         <p className="texte-doux" style={{ fontSize: 14 }}>
           {compact
             ? 'Personne d’enregistré ne peut répondre à ce besoin : orientez vers un lieu d’accueil ou appelez les secours.'
-            : enCrise
-              ? 'Personne pour ce besoin dans cette liste.'
-              : 'Les volontaires se déclarent pendant une crise ; la Protection civile et les entreprises se gèrent dans leurs onglets.'}
+            : recherche.trim()
+              ? 'Personne n’a déclaré cela. Essayez un mot plus court, ou effacez la recherche.'
+              : enCrise
+                ? 'Personne pour ce besoin dans cette liste.'
+                : 'Les volontaires se déclarent pendant une crise ; la Protection civile et les entreprises se gèrent dans leurs onglets.'}
         </p>
       ) : (
         <ul className="mairie-aidants">
