@@ -172,6 +172,7 @@ Deno.serve(async (requete) => {
         await webpush.sendNotification({ endpoint: a.endpoint, keys: { p256dh: a.p256dh, auth: a.auth } }, message, { TTL: 6 * 3600, urgency: 'high' })
         envoyees++
       } catch (erreur) {
+        console.error(`Envoi ${a.plateforme} échoué :`, (erreur as Error).message)
         // Abonnement expiré ou révoqué : on l'oublie
         const code = (erreur as { statusCode?: number }).statusCode
         if (code === 404 || code === 410) await base.from('abonnements_push').delete().eq('endpoint', a.endpoint)
