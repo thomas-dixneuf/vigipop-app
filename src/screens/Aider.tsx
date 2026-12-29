@@ -1,18 +1,31 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import ChampAdresse from '../components/ChampAdresse.tsx'
+import ChoixPrecisions from '../components/ChoixPrecisions.tsx'
 import EnTeteRetour from '../components/EnTeteRetour.tsx'
 import Icone from '../components/Icone.tsx'
 import { ressources } from '../data/fictif.ts'
+import { estTypePrecision } from '../data/precisions.ts'
 import { useAppState } from '../state/AppState.tsx'
 
 export default function Aider() {
   const navigate = useNavigate()
   // Juste après l'inscription : on peut passer cette étape d'un geste
   const premiereFois = !!(useLocation().state as { premiereFois?: boolean } | null)?.premiereFois
-  const { mode, ressources: actives, basculerRessource, seRendreDisponible, seRendreIndisponible, enregistrerOffres, disponible, accueil, definirAccueil } = useAppState()
+  const { mode, ressources: actives, precisions, basculerRessource, seRendreDisponible, seRendreIndisponible, enregistrerOffres, disponible, accueil, definirAccueil } = useAppState()
   const enCrise = mode === 'crise'
   // Hébergement : adresse vérifiée obligatoire (le foyer le plus proche est proposé d'après elle)
   const adresseManquante = actives.includes('heb') && accueil.lat === null
+
+  // Rappel, jamais un blocage : une offre sans détail reste utile
+  const aPreciser = actives.filter(estTypePrecision).filter((t) => precisions[t].length === 0)
+  const exemples = (r: (typeof ressources)[number], active: boolean) => {
+    if (active && r.id === 'heb') return `${accueil.places} place${accueil.places > 1 ? 's' : ''} · chez moi`
+    if (active && estTypePrecision(r.id)) {
+      const n = precisions[r.id].length
+      return n > 0 ? `${n} choix · à voir plus bas` : 'À préciser plus bas'
+    }
+    return `Ex. : ${r.detail}`
+  }
 
   const valider = () => {
     if (enCrise) {
@@ -76,7 +89,7 @@ export default function Aider() {
                   <span className="titre" style={{ fontSize: 19, color: 'inherit' }}>{r.label}</span>
                   <span style={{ fontSize: 12.5, lineHeight: 1.35, color: active ? 'var(--bleu-clair)' : 'var(--texte-doux)' }}>
                     {/* Des exemples, pas des choix déjà faits pour la personne */}
-                    {r.id === 'heb' && active ? `${accueil.places} place${accueil.places > 1 ? 's' : ''} · chez moi` : `Ex. : ${r.detail}`}
+                    {exemples(r, active)}
                   </span>
                 </span>
               </button>
@@ -126,6 +139,9 @@ export default function Aider() {
             </span>
           </section>
         )}
+
+        {actives.includes('materiel') && <ChoixPrecisions type="materiel" />}
+        {actives.includes('competences') && <ChoixPrecisions type="competences" />}
       </main>
 
       <footer style={{ position: 'sticky', bottom: 0, padding: '12px 20px calc(18px + env(safe-area-inset-bottom))', background: 'var(--blanc)', borderTop: '1px solid var(--bordure)', display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -135,6 +151,11 @@ export default function Aider() {
         {adresseManquante && (
           <span className="texte-doux" style={{ textAlign: 'center' }}>
             Hébergement : choisissez l'adresse du logement dans la liste pour continuer.
+          </span>
+        )}
+        {!adresseManquante && aPreciser.length > 0 && (
+          <span className="texte-doux" style={{ textAlign: 'center' }}>
+            {aPreciser.map((t) => (t === 'materiel' ? 'Quel matériel' : 'Quelles compétences')).join(' ? ')} ? Précisez dans la liste si vous le pouvez.
           </span>
         )}
         {enCrise && disponible && (

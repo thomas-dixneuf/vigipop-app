@@ -10,7 +10,7 @@ import PageReseau from './Reseau.tsx'
 import { PanneauBenevoles, PanneauEntreprises, type Benevole, type Entreprise } from './Partenaires.tsx'
 import { ActionsListe, PanneauBilan } from './Rapports.tsx'
 import { QuiPeutAider, RenfortsMission } from './Renforts.tsx'
-import { aidantsPour, correspondances, libelleBesoin, libelleRessource, type Engagement, type Volontaire } from './aidants.ts'
+import { aidantsPour, correspondances, libelleBesoin, libelleRessource, precisionsDe, type Engagement, type Volontaire } from './aidants.ts'
 import { ecrireCache, lireCache } from './cache.ts'
 import {
   avecReseau,
@@ -1411,6 +1411,7 @@ function AideDemande({ demande, donnees, communeId, coordinateurNom, onAgir }: {
                   {candidatsEntraide.map((v) => (
                     <option key={v.auteur} value={v.auteur}>
                       {nomVolontaire(v.auteur)}
+                      {besoin === 'materiel' && precisionsDe(v, 'materiel').length > 0 ? ` : ${precisionsDe(v, 'materiel').join(', ')}` : ''}
                     </option>
                   ))}
                 </select>
@@ -2568,6 +2569,7 @@ function PanneauEntraides({ demandes, volontaires, entraides, communeId }: Props
                       {candidats.map((v) => (
                         <option key={v.auteur} value={v.auteur}>
                           {nom(v.auteur)}
+                          {b === 'materiel' && precisionsDe(v, 'materiel').length > 0 ? ` : ${precisionsDe(v, 'materiel').join(', ')}` : ''}
                         </option>
                       ))}
                     </select>

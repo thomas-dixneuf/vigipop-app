@@ -10,6 +10,7 @@ import {
   type RessourceId,
   type SituationId,
 } from '../data/fictif'
+import { MAX_PRECISIONS, ajouterPrecisions, precisionsVides, type Precisions, type TypePrecision } from '../data/precisions.ts'
 import { distanceMetres } from '../outils/carte'
 import { communeFictive, memeCommune, nomDeCommune } from '../outils/commune'
 import { confierMaDemande, ecouterAnnonces, maDemandeRecue, noterCommune, reglerBesoin, reprendreMaDemande } from '../relais/relais.ts'
@@ -112,6 +113,8 @@ type Etat = {
   utilisateur: Utilisateur | null
   contact: Contact | null
   ressources: RessourceId[]
+  // Quel matériel et quelles compétences, choisis dans la liste ou ajoutés avec « Autre » (migration 0031)
+  precisions: Precisions
   accueil: Accueil
   disponible: boolean
   missionAcceptee: string | null
@@ -199,6 +202,8 @@ type AppStateValue = Etat & {
   // Mise à jour des informations personnelles depuis le profil
   modifierUtilisateur: (modifs: Partial<Utilisateur>) => void
   basculerRessource: (id: RessourceId) => void
+  basculerPrecision: (type: TypePrecision, texte: string) => void
+  ajouterPrecision: (type: TypePrecision, saisie: string) => void
   definirAccueil: (accueil: Partial<Accueil>) => void
   seRendreDisponible: () => void
   seRendreIndisponible: () => void
@@ -243,6 +248,7 @@ const etatInitial: Etat = {
   utilisateur: null,
   contact: null,
   ressources: ressourcesParDefaut,
+  precisions: precisionsVides,
   accueil: { places: 2, adresse: '', lat: null, lng: null },
   disponible: false,
   missionAcceptee: null,
@@ -728,7 +734,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   }, [idSuivi])
 
   // ─── Disponibilité du volontaire, transmise à la mairie (renvoyée au retour du réseau) ───
-  const { utilisateur, disponible, ressources, accueil, disponibiliteEnvoyee } = etat
+  const { utilisateur, disponible, ressources, precisions, accueil, disponibiliteEnvoyee } = etat
   useEffect(() => {
     if (disponibiliteEnvoyee || !enLigne || !utilisateur) return
     let annule = false
@@ -741,22 +747,28 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     ;(async () => {
       try {
         const auteur = await assurerSession(client)
-        const { error } = await client
-          .from('volontaires')
-          .upsert({
-            auteur,
-            commune_id: COMMUNE_ID,
-            prenom: utilisateur.prenom,
-            nom: utilisateur.nom ?? '',
-            telephone: utilisateur.telephone,
-            ressources,
-            disponible,
-            // Le logement n'est transmis que si l'hébergement est proposé
-            places_hebergement: ressources.includes('heb') ? accueil.places : 0,
-            adresse: ressources.includes('heb') ? accueil.adresse : '',
-            lat: ressources.includes('heb') ? accueil.lat : null,
-            lng: ressources.includes('heb') ? accueil.lng : null,
-          })
+        const fiche = {
+          auteur,
+          commune_id: COMMUNE_ID,
+          prenom: utilisateur.prenom,
+          nom: utilisateur.nom ?? '',
+          telephone: utilisateur.telephone,
+          ressources,
+          disponible,
+          // Le logement n'est transmis que si l'hébergement est proposé
+          places_hebergement: ressources.includes('heb') ? accueil.places : 0,
+          adresse: ressources.includes('heb') ? accueil.adresse : '',
+          lat: ressources.includes('heb') ? accueil.lat : null,
+          lng: ressources.includes('heb') ? accueil.lng : null,
+        }
+        let { error } = await client.from('volontaires').upsert({
+          ...fiche,
+          // Seulement ce qui est proposé : une précision gardée sur le téléphone ne part pas si l'offre est retirée
+          materiels: ressources.includes('materiel') ? precisions.materiel : [],
+          competences: ressources.includes('competences') ? precisions.competences : [],
+        })
+        // Colonnes absentes tant que la migration 0031 n'est pas lancée : l'offre part quand même, sans le détail
+        if (error?.code === 'PGRST204') ({ error } = await client.from('volontaires').upsert(fiche))
         if (!error) marquer()
       } catch {
         // Nouvel essai au prochain retour en ligne
@@ -765,7 +777,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     return () => {
       annule = true
     }
-  }, [disponibiliteEnvoyee, enLigne, essai, utilisateur, disponible, ressources, accueil])
+  }, [disponibiliteEnvoyee, enLigne, essai, utilisateur, disponible, ressources, precisions, accueil])
 
   // ─── Réponse à la mission proposée par la mairie ───
   const { reponsesAEnvoyer } = etat
@@ -977,6 +989,22 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         ...e,
         disponibiliteEnvoyee: e.disponibiliteEnvoyee && !e.disponible,
         ressources: e.ressources.includes(id) ? e.ressources.filter((r) => r !== id) : [...e.ressources, id],
+      })),
+    basculerPrecision: (type, texte) =>
+      setEtat((e) => {
+        const choisies = e.precisions[type]
+        if (!choisies.includes(texte) && choisies.length >= MAX_PRECISIONS) return e
+        return {
+          ...e,
+          disponibiliteEnvoyee: e.disponibiliteEnvoyee && !e.disponible,
+          precisions: { ...e.precisions, [type]: choisies.includes(texte) ? choisies.filter((c) => c !== texte) : [...choisies, texte] },
+        }
+      }),
+    ajouterPrecision: (type, saisie) =>
+      setEtat((e) => ({
+        ...e,
+        disponibiliteEnvoyee: e.disponibiliteEnvoyee && !e.disponible,
+        precisions: { ...e.precisions, [type]: ajouterPrecisions(type, e.precisions[type], saisie) },
       })),
     definirAccueil: (accueil) =>
       setEtat((e) => ({ ...e, disponibiliteEnvoyee: e.disponibiliteEnvoyee && !e.disponible, accueil: { ...e.accueil, ...accueil } })),

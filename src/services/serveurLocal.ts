@@ -19,24 +19,25 @@ const maintenant = (decalageMinutes = 0) => new Date(Date.now() + decalageMinute
 const identifiant = () => crypto.randomUUID()
 
 // Volontaires fictifs, disponibles dès qu'une crise est déclenchée
-const volontairesFictifs = [
+type VolontaireFictif = { prenom: string; ressources: string[]; places_hebergement?: number; materiels?: string[]; competences?: string[]; lat: number; lng: number }
+const volontairesFictifs: VolontaireFictif[] = [
   { prenom: 'Karim', ressources: ['vehicule', 'mainoeuvre'], lat: 47.0612, lng: -0.8868 },
   { prenom: 'Léa', ressources: ['heb'], places_hebergement: 3, lat: 47.0641, lng: -0.8771 },
-  { prenom: 'Hugo', ressources: ['materiel', 'mainoeuvre'], lat: 47.0503, lng: -0.8822 },
-  { prenom: 'Nadia', ressources: ['competences', 'temps'], lat: 47.0598, lng: -0.8712 },
+  { prenom: 'Hugo', ressources: ['materiel', 'mainoeuvre'], materiels: ['Pompe vide-cave', 'Bâches et cordes', 'Fendeuse à bois'], lat: 47.0503, lng: -0.8822 },
+  { prenom: 'Nadia', ressources: ['competences', 'temps'], competences: ['Infirmier(e)', 'Premiers secours (PSC, ex-PSC1)', 'Arabe'], lat: 47.0598, lng: -0.8712 },
   { prenom: 'Bernard', ressources: ['vehicule'], lat: 47.0457, lng: -0.8901 },
 ]
 
 // Autres habitants inscrits en veille : leurs offres attendent une crise (disponible = faux)
-const reseauFictif = [
+const reseauFictif: VolontaireFictif[] = [
   { prenom: 'Claire', ressources: ['temps'], lat: 47.0688, lng: -0.8795 },
   { prenom: 'Mathis', ressources: ['mainoeuvre'], lat: 47.0702, lng: -0.8851 },
   { prenom: 'Odile', ressources: ['heb', 'temps'], places_hebergement: 2, lat: 47.0583, lng: -0.8804 },
-  { prenom: 'Samir', ressources: ['vehicule', 'materiel'], lat: 47.0571, lng: -0.8652 },
+  { prenom: 'Samir', ressources: ['vehicule', 'materiel'], materiels: ['Groupe électrogène', 'Remorque'], lat: 47.0571, lng: -0.8652 },
   { prenom: 'Julie', ressources: ['competences'], lat: 47.0478, lng: -0.8779 },
   { prenom: 'Rémi', ressources: ['mainoeuvre', 'temps'], lat: 47.0592, lng: -0.8963 },
   { prenom: 'Anne', ressources: ['heb'], places_hebergement: 4, lat: 47.0601, lng: -0.8816 },
-] as { prenom: string; ressources: string[]; places_hebergement?: number; lat: number; lng: number }[]
+]
 
 // Demandes fictives reçues dans les premières minutes de la crise, près de la zone inondée
 const demandesFictives = [

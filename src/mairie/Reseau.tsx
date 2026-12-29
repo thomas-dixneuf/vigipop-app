@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { ressources as listeRessources } from '../data/fictif.ts'
 import { distanceMetres } from '../outils/carte.ts'
 import { heure } from '../services/serveur.ts'
-import { libelleRessource } from './aidants.ts'
+import { correspond, libelleRessource, offreLisible, precisionsDe } from './aidants.ts'
 import { chargerReseau, cleReseau, type Inscrit, type MessageVolontaires as Message } from './copies.ts'
 import { envoyer as envoyerGeste, useLecture, useReseau } from './horsLigne.ts'
 import type { Benevole, Entreprise } from './Partenaires.tsx'
@@ -30,12 +30,20 @@ type Props = { communeId: string; centre: [number, number]; enCrise: boolean; be
 export default function PageReseau({ communeId, centre, enCrise, benevoles, entreprises }: Props) {
   // Relu après chaque message envoyé
   const [version, setVersion] = useState(0)
+  const [recherche, setRecherche] = useState('')
   const { copie, manque } = useLecture(cleReseau(communeId), () => chargerReseau(communeId), version)
   if (!copie)
     return <p className="texte-doux">{manque ? 'Cet ordinateur n’a pas encore de copie du réseau d’entraide. Il s’affichera au retour du réseau.' : 'Chargement du réseau…'}</p>
   const { inscrits, messages } = copie.valeur
 
   const parType = listeRessources.map((r) => ({ ...r, n: inscrits.filter((v) => v.ressources.includes(r.id)).length }))
+  // Combien de volontaires ont déclaré chaque matériel ou compétence, les plus courants d'abord
+  const detail = (['materiel', 'competences'] as const).map((type) => {
+    const n = new Map<string, number>()
+    for (const v of inscrits) for (const p of precisionsDe(v, type)) n.set(p, (n.get(p) ?? 0) + 1)
+    return { type, lignes: [...n].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'fr')) }
+  })
+  const trouves = inscrits.filter((v) => correspond(recherche, [v.prenom, v.nom ?? '', ...v.ressources.flatMap((r) => [libelleRessource(r), ...precisionsDe(v, r)])]))
   const max = Math.max(1, ...parType.map((t) => t.n))
   const places = inscrits.reduce((s, v) => s + (v.ressources.includes('heb') ? v.places_hebergement || 0 : 0), 0)
   const disponibles = inscrits.filter((v) => v.disponible).length
@@ -112,6 +120,21 @@ export default function PageReseau({ communeId, centre, enCrise, benevoles, entr
                 </li>
               ))}
             </ul>
+            {detail.map(
+              ({ type, lignes }) =>
+                lignes.length > 0 && (
+                  <div key={type} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                    <strong style={{ fontSize: 14 }}>{type === 'materiel' ? 'Matériel déclaré' : 'Compétences déclarées, non vérifiées'}</strong>
+                    <span className="mairie-aidant-etiquettes">
+                      {lignes.map(([p, n]) => (
+                        <span key={p} className="mairie-etiquette">
+                          {p} · {n}
+                        </span>
+                      ))}
+                    </span>
+                  </div>
+                ),
+            )}
           </section>
 
           <section className="mairie-panneau" aria-labelledby="titre-secteurs">
@@ -153,19 +176,25 @@ export default function PageReseau({ communeId, centre, enCrise, benevoles, entr
             <h2 id="titre-liste-volontaires">Liste des volontaires</h2>
             <p className="texte-doux" style={{ margin: 0 }}>
               Pour les appeler avant ou pendant une crise. Ces coordonnées servent seulement à organiser l’entraide de la commune.
+              Matériel et compétences sont déclarés par l’habitant, non vérifiés.
             </p>
-            <details>
+            <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 600 }}>
+              Matériel ou compétence recherché
+              <input type="search" className="mairie-champ" value={recherche} onChange={(e) => setRecherche(e.target.value)} placeholder="Ex. : pompe, infirmier, arabe" />
+            </label>
+            {recherche.trim() && trouves.length === 0 && <p style={{ margin: 0 }}>Personne n’a déclaré cela.</p>}
+            <details open={recherche.trim() ? true : undefined}>
               <summary className="mairie-bouton" style={{ display: 'inline-flex', alignItems: 'center' }}>
-                Voir les {inscrits.length} volontaires
+                {recherche.trim() ? `${trouves.length} volontaire${trouves.length > 1 ? 's' : ''} sur ${inscrits.length}` : `Voir les ${inscrits.length} volontaires`}
               </summary>
               <ul className="mairie-liste-simple">
-                {inscrits.map((v) => (
+                {trouves.map((v) => (
                   <li key={v.auteur}>
                     <strong>
                       {v.prenom} {v.nom ?? ''}
                     </strong>
                     <span className="texte-doux">
-                      {secteurDe(v, centre)} · {v.ressources.map(libelleRessource).join(', ')}
+                      {secteurDe(v, centre)} · {v.ressources.map((r) => offreLisible(v, r)).join(' · ')}
                       {enCrise && v.disponible ? ' · disponible' : ''}
                     </span>
                     {v.telephone && (

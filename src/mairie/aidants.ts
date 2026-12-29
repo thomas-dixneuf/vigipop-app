@@ -1,4 +1,5 @@
 import { besoins as listeBesoins, ressources as listeRessources } from '../data/fictif.ts'
+import { estTypePrecision, sansAccents } from '../data/precisions.ts'
 import type { Benevole, Entreprise } from './Partenaires.tsx'
 
 // Tous ceux qui peuvent aider, réunis : habitants volontaires, bénévoles de la Protection civile,
@@ -10,6 +11,9 @@ export type Volontaire = {
   nom?: string
   telephone: string
   ressources: string[]
+  // Précisions déclarées par l'habitant, jamais vérifiées (absentes avant la migration 0031)
+  materiels?: string[]
+  competences?: string[]
   places_hebergement: number
   adresse: string
   lat: number | null
@@ -57,6 +61,24 @@ export function benevolesPourMission(categorie: string, benevoles: Benevole[]) {
 export const libelleBesoin = (id: string) =>
   id === 'secours' ? 'Secours (blessé, évacuation)' : id === 'bloque' ? 'Bloqué(e) chez soi' : (listeBesoins.find((b) => b.id === id)?.label ?? id)
 export const libelleRessource = (id: string) => listeRessources.find((r) => r.id === id)?.label ?? id
+
+// Le matériel ou les compétences qu'un volontaire a déclarés
+export const precisionsDe = (v: Volontaire, ressource: string): string[] =>
+  !v.ressources.includes(ressource) ? [] : ressource === 'materiel' ? (v.materiels ?? []) : ressource === 'competences' ? (v.competences ?? []) : []
+
+// « Matériel : pompe vide-cave, remorque » ou « Matériel (à préciser) » ; les autres types restent tels quels
+export const offreLisible = (v: Volontaire, ressource: string) => {
+  if (!estTypePrecision(ressource)) return libelleRessource(ressource)
+  const p = precisionsDe(v, ressource)
+  return `${libelleRessource(ressource)}${p.length > 0 ? ` : ${p.join(', ')}` : ' (à préciser)'}`
+}
+
+// Recherche libre (« pompe », « infirmier », « arabe ») : chaque mot tapé doit se trouver dans l'un des textes, au singulier ou au pluriel
+export function correspond(recherche: string, textes: string[]) {
+  const mots = sansAccents(recherche).split(/\s+/).map((m) => (m.length > 3 ? m.replace(/[sx]$/, '') : m)).filter(Boolean)
+  const tout = sansAccents(textes.join(' '))
+  return mots.every((m) => tout.includes(m))
+}
 
 export function aidantsPour(besoin: string, volontaires: Volontaire[], benevoles: Benevole[], entreprises: Entreprise[]) {
   const c = correspondances[besoin]

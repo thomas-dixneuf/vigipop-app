@@ -52,6 +52,10 @@ les secours et l'alerte officielle (FR-Alert), elle ne les remplace jamais.
   Protection civile (migration 0021) ; les entreprises conventionnées ne font jamais de mission, elles prêtent du matériel.
   Quand la cellule agit sur une demande eau ou médicaments, la mission est créée automatiquement (liée à la demande,
   sans l'adresse de l'habitant, donnée par téléphone au volontaire qui accepte).
+- **Précisions des offres** (migration 0031, 29/12/2026, demande de Thomas) : « Matériel » et « Compétences » demandent lesquels
+  (`src/data/precisions.ts`, propositions puis « Autre »), jamais bloquant. La mairie les lit et les cherche (« pompe », « infirmier »),
+  toujours marquées « déclaré par l'habitant, non vérifié ». La demande d'aide ne dit pas quel matériel : la mise en relation automatique
+  reste au plus proche. Dire PSC (Premiers secours citoyen), l'ancien PSC1.
 - **Qui peut aider** : une seule liste mélangée (volontaires, Protection civile, entreprises pour le matériel), étiquetée
   par sorte, les libres et les plus proches d'abord. Les entreprises ne répondent qu'au besoin « Matériel ». En crise, la page
   « Demandes et aidants » a trois onglets numérotés (18/12/2026) : 1. Demandes (pleine largeur), 2. Qui peut aider (avec
