@@ -134,7 +134,10 @@ jobs:
             -destination 'generic/platform=iOS' -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CURRENT_PROJECT_VERSION=$VERSION_CODE MARKETING_VERSION=$VERSION_NAME \
             build
-      # Avec le compte Apple Developer : archive signée automatiquement puis envoyée sur TestFlight / App Store Connect
+      # Avec le compte Apple Developer. L'archive n'est pas signée : signée en automatique, elle demanderait un profil
+      # de développement, donc un appareil enregistré (et la signature « ad hoc » de Xcode est refusée par le SDK iOS 26).
+      # L'export la signe ensuite pour l'App Store avec le certificat de distribution géré par Apple (clé API Admin),
+      # puis le fichier .ipa est envoyé sur App Store Connect (TestFlight).
       - name: Archive signée et envoi sur App Store Connect
         if: env.APPLE_API_KEY_ID != ''
         working-directory: ios/App
@@ -144,17 +147,18 @@ jobs:
           CLE="$PWD/private_keys/AuthKey_$APPLE_API_KEY_ID.p8"
           xcodebuild -project App.xcodeproj -scheme App -configuration Release \
             -destination 'generic/platform=iOS' -archivePath build/Vigipop.xcarchive \
-            DEVELOPMENT_TEAM=$APPLE_TEAM_ID CODE_SIGN_STYLE=Automatic \
+            DEVELOPMENT_TEAM=$APPLE_TEAM_ID CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
             CURRENT_PROJECT_VERSION=$VERSION_CODE MARKETING_VERSION=$VERSION_NAME \
-            -allowProvisioningUpdates -authenticationKeyPath "$CLE" \
-            -authenticationKeyID $APPLE_API_KEY_ID -authenticationKeyIssuerID $APPLE_API_ISSUER_ID \
             archive
+          # L'archive non signée a perdu ses droits (notifications) : on les y remet par une signature locale
+          # provisoire, que l'export remplace par la signature App Store en gardant ces droits.
+          codesign --force --sign - --entitlements App/App.entitlements build/Vigipop.xcarchive/Products/Applications/App.app
           cat > build/ExportOptions.plist <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
           <plist version="1.0"><dict>
             <key>method</key><string>app-store-connect</string>
-            <key>destination</key><string>upload</string>
+            <key>destination</key><string>export</string>
             <key>teamID</key><string>$APPLE_TEAM_ID</string>
             <key>signingStyle</key><string>automatic</string>
           </dict></plist>
@@ -162,4 +166,8 @@ jobs:
           xcodebuild -exportArchive -archivePath build/Vigipop.xcarchive -exportOptionsPlist build/ExportOptions.plist \
             -exportPath build/export -allowProvisioningUpdates -authenticationKeyPath "$CLE" \
             -authenticationKeyID $APPLE_API_KEY_ID -authenticationKeyIssuerID $APPLE_API_ISSUER_ID
+          # Vérification : les droits de l'app signée (aps-environment doit valoir production)
+          IPA=$(ls build/export/*.ipa)
+          (cd build && rm -rf verif && mkdir verif && cd verif && unzip -q "../../$IPA" && codesign -d --entitlements - Payload/*.app)
+          xcrun altool --upload-app -f "$IPA" -t ios --apiKey $APPLE_API_KEY_ID --apiIssuer $APPLE_API_ISSUER_ID
           rm -rf private_keys

@@ -37,14 +37,19 @@ directement sur TestFlight (test sur iPad/iPhone) puis l'App Store.
    12 testeurs pendant 14 jours avant de pouvoir publier).
 
 ### Apple App Store
-1. App Store Connect → **Utilisateurs et accès** → **Intégrations** → **Clés API App Store Connect**
-   → nouvelle clé, accès **Gestionnaire d'apps** (App Manager). Télécharge le fichier `.p8`
-   (une seule fois possible) et note l'**ID de clé** et l'**ID de l'émetteur** (Issuer ID).
-2. Developer → **Membership** : note le **Team ID** (10 caractères).
-3. App Store Connect → **Apps** → **+** → nouvelle app, identifiant `fr.vigipop.app`.
-4. GitHub → secrets (comme ci-dessus) : `APPLE_TEAM_ID`, `APPLE_API_KEY_ID`,
-   `APPLE_API_ISSUER_ID`, `APPLE_API_KEY_P8` (tout le contenu du fichier `.p8`).
-5. Lance le workflow : l'app arrive dans TestFlight, à installer sur l'iPad avec l'app TestFlight.
+1. Developer (developer.apple.com) → **Membership** : note le **Team ID** (10 caractères).
+2. Developer → **Certificates, Identifiers & Profiles** → **Identifiers** → **+** → **App IDs** → **App**,
+   identifiant explicite `fr.vigipop.app`, coche **Push Notifications** → **Register**.
+3. App Store Connect → **Apps** → **+** → nouvelle app iOS, nom vigiPop, langue français,
+   identifiant `fr.vigipop.app` (choisi dans la liste), référence (SKU) libre, par exemple `vigipop-ios`.
+4. App Store Connect → **Utilisateurs et accès** → **Intégrations** → **Clés API App Store Connect**
+   → clé d'équipe, accès **Admin**. Le rôle « Gestionnaire d'apps » ne suffit pas : la construction crée
+   seule le certificat de distribution et le profil, et Apple réserve ce droit aux clés Admin.
+   Télécharge le fichier `.p8` (une seule fois possible) et note l'**ID de clé** et l'**ID de l'émetteur** (Issuer ID).
+5. GitHub → secrets (comme ci-dessus) : `APPLE_TEAM_ID`, `APPLE_API_KEY_ID`,
+   `APPLE_API_ISSUER_ID`, `APPLE_API_KEY_P8` (tout le contenu du fichier `.p8`, lignes BEGIN et END comprises).
+6. Lance le workflow : l'app arrive dans TestFlight (traitement d'Apple : 10 à 30 minutes), à installer
+   sur l'iPad avec l'app TestFlight.
 
 ### Pour les deux, après la refonte du design
 Captures d'écran (`npm run captures`), textes de la fiche, politique de confidentialité en ligne,
