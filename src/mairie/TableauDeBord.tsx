@@ -10,7 +10,7 @@ import PageReseau from './Reseau.tsx'
 import { PanneauBenevoles, PanneauEntreprises, type Benevole, type Entreprise } from './Partenaires.tsx'
 import { ActionsListe, PanneauBilan } from './Rapports.tsx'
 import { QuiPeutAider, RenfortsMission } from './Renforts.tsx'
-import { aidantsPour, correspondances, libelleBesoin, libelleRessource, precisionsDe, type Engagement, type Volontaire } from './aidants.ts'
+import { aidantsPour, correspondances, libelleBesoin, libelleRessource, aidantsPourMateriel, precisionsDe, type Engagement, type Volontaire } from './aidants.ts'
 import { ecrireCache, lireCache } from './cache.ts'
 import {
   avecReseau,
@@ -46,6 +46,7 @@ import {
 } from './lienTelephone.ts'
 import { BandeauReseau, EnAttente, PageSansReseau } from './SansReseau.tsx'
 import { prechargerCarte } from '../outils/carteHorsLigne.ts'
+import { materielsCommuns } from '../data/precisions.ts'
 import { besoins as listeBesoins, centreCommune, libelleLieu, ressources as listeRessources, situations } from '../data/fictif.ts'
 import {
   heure,
@@ -1141,6 +1142,17 @@ function Demandes({ donnees, communeId, communeNom, coordinateurNom }: { donnees
                 ))
               )}
             </div>
+            {d.besoins.includes('materiel') && (
+              <div style={{ fontSize: 14 }}>
+                {d.materiels?.length ? (
+                  <>
+                    Matériel demandé : <strong>{d.materiels.join(', ')}</strong>
+                  </>
+                ) : (
+                  'Matériel non précisé : appelez pour savoir lequel. Aucun volontaire n’est sollicité d’ici là.'
+                )}
+              </div>
+            )}
             {d.message_sms && (
               <blockquote style={{ fontSize: 14, background: 'var(--bleu-voile)', borderRadius: 8, padding: '8px 10px', whiteSpace: 'pre-line' }}>
                 <span className="texte-doux">SMS reçu :</span> {d.message_sms}
@@ -1344,6 +1356,7 @@ function AideDemande({ demande, donnees, communeId, coordinateurNom, onAgir }: {
   const entraide = (besoin === 'transport' || besoin === 'materiel')
     ? donnees.entraides.find((e) => e.demande_id === demande.id && e.besoin === besoin && (e.statut === 'proposee' || e.statut === 'acceptee'))
     : undefined
+  const materiels = besoin === 'materiel' ? (demande.materiels ?? []) : []
   const nomVolontaire = (id: string) => {
     const v = donnees.volontaires.find((x) => x.auteur === id)
     return v ? [v.prenom, v.nom].filter(Boolean).join(' ') || 'un volontaire' : 'un volontaire'
@@ -1364,8 +1377,12 @@ function AideDemande({ demande, donnees, communeId, coordinateurNom, onAgir }: {
   const acceptes = mission ? donnees.reponses.filter((r) => r.mission_id === mission.id && r.reponse === 'acceptee') : []
   const concernes = mission ? donnees.volontaires.filter((v) => v.ressources.includes(mission.categorie)).length : 0
   const candidatsEntraide = (besoin === 'transport' || besoin === 'materiel') && !entraide
-    ? aidantsPour(besoin, donnees.volontaires, [], []).volontaires.filter((v) => !donnees.entraides.some((e) => e.demande_id === demande.id && e.besoin === besoin && e.aidant === v.auteur))
+    ? (besoin === 'materiel' ? aidantsPourMateriel(materiels, donnees.volontaires, [], []) : aidantsPour(besoin, donnees.volontaires, [], [])).volontaires.filter((v) => !donnees.entraides.some((e) => e.demande_id === demande.id && e.besoin === besoin && e.aidant === v.auteur))
     : []
+  // Sollicitation automatique du matériel : seulement ceux qui ont déclaré ce qui est demandé
+  const autoPossible = besoin === 'transport' ? candidatsEntraide.length > 0 : candidatsEntraide.some((v) => materielsCommuns(materiels, precisionsDe(v, 'materiel')).length > 0)
+  const aideAcceptee = entraide?.statut === 'acceptee' ? donnees.volontaires.find((v) => v.auteur === entraide.aidant) : undefined
+  const manquants = aideAcceptee && materiels.length > 0 ? materiels.filter((m) => !materielsCommuns([m], precisionsDe(aideAcceptee, 'materiel')).length) : []
 
   return (
     <div className="mairie-aide-demande" aria-label={`Qui peut aider pour ${demande.reference}`}>
@@ -1392,12 +1409,17 @@ function AideDemande({ demande, donnees, communeId, coordinateurNom, onAgir }: {
               ? entraide.statut === 'acceptee'
                 ? `✓ accepté par ${nomVolontaire(entraide.aidant)}`
                 : `demandé à ${nomVolontaire(entraide.aidant)}, réponse attendue`
-              : 'aucun volontaire sollicité pour le moment'}
+              : besoin === 'materiel' && materiels.length === 0
+                ? 'non, l’habitant n’a pas dit quel matériel. Appelez-le, puis choisissez un volontaire.'
+                : besoin === 'materiel' && !autoPossible
+                  ? `personne de disponible n’a déclaré : ${materiels.join(', ')}. Voyez ci-dessous qui appeler.`
+                  : 'aucun volontaire sollicité pour le moment'}
           </span>
+          {manquants.length > 0 && <span>Il reste à trouver : <strong>{manquants.join(', ')}</strong></span>}
           {horsLigne && !entraide && candidatsEntraide.length > 0 && <SansReseauAppelez />}
           {!entraide && (
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              {candidatsEntraide.length > 0 && (
+              {autoPossible && (
                 <button type="button" className="mairie-bouton mairie-bouton--principal" data-reseau="bloque" disabled={horsLigne} onClick={() => void relancer()}>
                   Proposer au plus proche
                 </button>
@@ -1456,6 +1478,7 @@ function AideDemande({ demande, donnees, communeId, coordinateurNom, onAgir }: {
           seulementMateriel={!!mission}
           compact
           besoin={besoin}
+          materiels={materiels}
           position={position}
           volontaires={donnees.volontaires}
           benevoles={donnees.benevoles ?? []}
@@ -2411,7 +2434,7 @@ const besoinsAuto: Record<string, string> = {
   bloque: "Appelez la personne (danger : 112), puis envoyez la Protection civile ou des volontaires pour dégager l'accès",
   heb: 'Proposé tout seul au foyer volontaire le plus proche',
   transport: 'Proposé tout seul au volontaire avec véhicule le plus proche',
-  materiel: 'Proposé tout seul au volontaire le plus proche ; gros matériel : entreprises',
+  materiel: 'Proposé tout seul au plus proche qui l’a déclaré ; sinon, à vous de choisir ; gros matériel : entreprises',
   eau: 'Mission envoyée aux volontaires dès que vous vous occupez de la demande',
   med: 'Mission envoyée aux volontaires dès que vous vous occupez de la demande',
 }
@@ -2523,19 +2546,21 @@ function PanneauEntraides({ demandes, volontaires, entraides, communeId }: Props
     <section className="mairie-panneau" aria-labelledby="titre-entraides">
       <h2 id="titre-entraides">Transport et matériel prêtés par des volontaires</h2>
       <p className="texte-doux" style={{ marginTop: -4 }}>
-        Chaque besoin est proposé automatiquement au volontaire disponible le plus proche. En cas de refus, le suivant est sollicité.
+        Transport : proposé automatiquement au volontaire disponible le plus proche. Matériel : seulement à celui qui a déclaré ce qui est demandé ; sinon,
+        choisissez vous-même. En cas de refus, le suivant est sollicité.
       </p>
       {lignes.length === 0 && <p className="texte-doux">Aucune demande de transport ou de matériel en cours.</p>}
       {lignes.map(({ d, b }) => {
         const e = entraides.find((x) => x.demande_id === d.id && x.besoin === b && enCours(x))
         const refus = entraides.filter((x) => x.demande_id === d.id && x.besoin === b && x.statut === 'refusee').length
         const deja = new Set(entraides.filter((x) => x.demande_id === d.id && x.besoin === b).map((x) => x.aidant))
-        const candidats = volontaires.filter((v) => v.ressources.includes(libelleEntraide[b].ressource) && !deja.has(v.auteur))
+        const candidats = (b === 'materiel' ? aidantsPourMateriel(d.materiels ?? [], volontaires, [], []).volontaires : volontaires.filter((v) => v.ressources.includes(libelleEntraide[b].ressource))).filter((v) => !deja.has(v.auteur))
         return (
           <article key={`${d.id}-${b}`} className="mairie-demande" style={{ borderLeftColor: d.personne_vulnerable ? 'var(--urgence)' : 'var(--bleu)' }}>
             <strong style={{ fontSize: 15 }}>
               {libelleEntraide[b].titre} · {d.reference} · {d.personnes} pers.{d.prenom ? ` · ${d.prenom}` : ''}
             </strong>
+            {b === 'materiel' && <span>{d.materiels?.length ? `Demandé : ${d.materiels.join(', ')}` : 'Matériel non précisé : appelez l’habitant'}</span>}
             {e ? (
               <span className={`mairie-etiquette ${e.statut === 'acceptee' ? 'mairie-etiquette--ok' : ''}`} style={{ alignSelf: 'flex-start' }}>
                 {e.statut === 'acceptee' ? `✓ Accepté par ${nom(e.aidant)}` : `Proposé à ${nom(e.aidant)} · réponse attendue`}

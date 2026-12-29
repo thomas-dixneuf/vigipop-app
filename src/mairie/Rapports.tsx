@@ -18,6 +18,9 @@ const libelleStatut: Record<StatutDemande, string> = {
 
 const libelleSituation = (id: string) => situations.find((s) => s.id === id)?.label ?? id
 const libellesBesoins = (ids: string[]) => ids.map((b) => listeBesoins.find((l) => l.id === b)?.label ?? b).join(', ')
+// « Matériel (pompe vide-cave, échelle) » : le détail part aussi sur le papier et dans le tableur
+const besoinsDetailles = (d: DemandeServeur) =>
+  libellesBesoins(d.besoins) + (d.besoins.includes('materiel') ? ` (${d.materiels?.length ? d.materiels.join(', ') : 'matériel non précisé'})` : '')
 const dateHeure = (iso: string) =>
   new Date(iso).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
 
@@ -62,7 +65,7 @@ function csvDemandes(demandes: DemandeServeur[]) {
       libelleSituation(d.situation),
       d.personnes,
       d.personne_vulnerable ? 'oui' : 'non',
-      libellesBesoins(d.besoins),
+      besoinsDetailles(d),
       d.position,
       d.prenom,
       d.telephone,
@@ -132,7 +135,7 @@ export function ActionsListe({ demandes, communeNom }: { demandes: DemandeServeu
                     {d.source === 'sms' ? <><br />Reçue par SMS : {d.message_sms}</> : null}
                   </td>
                   <td>{d.personnes}</td>
-                  <td>{libellesBesoins(d.besoins)}</td>
+                  <td>{besoinsDetailles(d)}</td>
                   <td>{d.position}</td>
                   <td>
                     {d.prenom}

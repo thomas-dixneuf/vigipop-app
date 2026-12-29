@@ -65,6 +65,10 @@ export const estTypePrecision = (id: string): id is TypePrecision => id === 'mat
 export const sansAccents = (texte: string) =>
   texte.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/’/g, "'").toLowerCase().trim()
 
+// Ce qui est demandé et que l'autre a déclaré (même règle que materiels_communs, migration 0032)
+export const materielsCommuns = (demandes: string[], declares: string[]) =>
+  demandes.filter((d) => declares.some((x) => sansAccents(x) === sansAccents(d)))
+
 const choixProposes = (type: TypePrecision) => listesPrecisions[type].groupes.flatMap((g) => g.choix)
 
 // Ce que l'habitant a ajouté lui-même avec « Autre »

@@ -40,6 +40,8 @@ export type Demande = {
   reference: string
   situation: SituationId
   besoins: BesoinId[]
+  // Matériel cherché (migration 0032), absent des demandes enregistrées avant
+  materiels?: string[]
   personnes: number
   personneVulnerable: boolean
   position: string
@@ -616,6 +618,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
           reference: demande.reference,
           situation: demande.situation,
           besoins: demande.besoins,
+          materiels: demande.materiels ?? [],
           personnes: demande.personnes,
           personne_vulnerable: demande.personneVulnerable,
           position: demande.position,
@@ -629,6 +632,11 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         if (error && /_relais/.test(error.message)) {
           delete ligne.jeton_relais
           delete ligne.maj_relais
+          ;({ error } = await client.from('demandes').upsert(ligne))
+        }
+        // Colonne « materiels » absente tant que la migration 0032 n'est pas lancée : la demande part quand même, sans le détail
+        if (error?.code === 'PGRST204' && /materiels/.test(error.message)) {
+          delete ligne.materiels
           ;({ error } = await client.from('demandes').upsert(ligne))
         }
         // Colonne « nom » absente tant que la migration 0019 n'est pas lancée : la demande part quand même, sans le nom
@@ -669,6 +677,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
             reference: demande.reference,
             situation: demande.situation,
             besoins: demande.besoins,
+            materiels: demande.materiels ?? [],
             personnes: demande.personnes,
             vulnerable: demande.personneVulnerable,
             position: demande.position,

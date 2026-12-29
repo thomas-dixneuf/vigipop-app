@@ -80,9 +80,11 @@ export default function SollicitationEntraide() {
             {s.statut === 'proposee' ? (
               <>
                 <strong style={{ fontSize: 18, lineHeight: 1.3, color: 'var(--bleu-nuit)' }}>
-                  {titre.question} {s.besoin === 'transport' ? nb : `un foyer de ${nb}`} ?
+                  {s.besoin === 'materiel' && s.materiels_a_moi?.length ? `Pouvez-vous prêter : ${s.materiels_a_moi.join(', ')} ?` : `${titre.question} ${s.besoin === 'transport' ? nb : `un foyer de ${nb}`} ?`}
                 </strong>
                 <span style={{ fontSize: 14 }}>
+                  {s.besoin === 'materiel' && s.materiels_a_moi?.length ? `Pour un foyer de ${nb}. ` : ''}
+                  {s.besoin === 'materiel' && !s.materiels_a_moi?.length && s.materiels?.length ? `Matériel demandé : ${s.materiels.join(', ')}. ` : ''}
                   {s.distance_km !== null ? `À environ ${String(s.distance_km).replace('.', ',')} km de vous.` : 'Distance inconnue.'}
                   {s.personne_vulnerable ? ' Dont une personne vulnérable.' : ''}
                 </span>
@@ -108,6 +110,9 @@ export default function SollicitationEntraide() {
                 <strong style={{ fontSize: 18, lineHeight: 1.3, color: 'var(--bleu-nuit)' }}>
                   {titre.accepte} {s.prenom || 'la personne'} ({nb})
                 </strong>
+                {s.besoin === 'materiel' && !!(s.materiels_a_moi?.length || s.materiels?.length) && (
+                  <span style={{ fontSize: 15 }}>À apporter : {(s.materiels_a_moi?.length ? s.materiels_a_moi : s.materiels!).join(', ')}</span>
+                )}
                 {s.lieu && (
                   <a href={itineraire(s.lieu)} target="_blank" rel="noreferrer" className="bouton bouton--principal" style={{ minHeight: 48, fontSize: 16 }}>
                     <Icone nom="itineraire" taille={18} /> Itinéraire jusqu'à {s.prenom || 'la personne'}

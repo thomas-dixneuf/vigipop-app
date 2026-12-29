@@ -2,9 +2,11 @@ import ChampAdresse from '../components/ChampAdresse.tsx'
 import { useEffect, useState } from 'react'
 import ChampTelephone from '../components/ChampTelephone.tsx'
 import { Navigate, useNavigate } from 'react-router-dom'
+import ChoixPrecisions from '../components/ChoixPrecisions.tsx'
 import EnTeteRetour from '../components/EnTeteRetour.tsx'
 import Icone from '../components/Icone.tsx'
 import { besoins, situations, type BesoinId, type SituationId } from '../data/fictif.ts'
+import { ajouterPrecisions } from '../data/precisions.ts'
 import { champ, libelle } from '../outils/formulaire.ts'
 import { useAppState } from '../state/AppState.tsx'
 
@@ -30,6 +32,7 @@ export default function Signaler() {
   const enCours = demande && demande.statut !== 'close' ? demande : null
   const [situation, setSituation] = useState<SituationId | null>(demande?.situation ?? null)
   const [choix, setChoix] = useState<BesoinId[]>(demande?.besoins ?? [])
+  const [materiels, setMateriels] = useState<string[]>(demande?.materiels ?? [])
   // « Mon foyer » (profil) pré-remplit une première demande
   const foyer = utilisateur?.foyer
   const [personnes, setPersonnes] = useState(demande?.personnes ?? foyer?.personnes ?? 1)
@@ -77,6 +80,7 @@ export default function Signaler() {
       reference: enCours?.reference ?? nouvelleReference(),
       situation,
       besoins: choix,
+      materiels: choix.includes('materiel') ? materiels : [],
       personnes,
       personneVulnerable: vulnerable,
       position: positionTexte,
@@ -158,6 +162,16 @@ export default function Signaler() {
               </button>
             ))}
           </div>
+          {choix.includes('materiel') && (
+            <ChoixPrecisions
+              type="materiel"
+              choisies={materiels}
+              onBasculer={(t) => setMateriels((liste) => (liste.includes(t) ? liste.filter((m) => m !== t) : [...liste, t]))}
+              onAjouter={(saisie) => setMateriels((liste) => ajouterPrecisions('materiel', liste, saisie))}
+              question="De quel matériel avez-vous besoin ?"
+              aide="vigiPop cherchera un voisin qui prête ce matériel. Vous ne savez pas ? Envoyez quand même : la mairie s’en occupe."
+            />
+          )}
           <div className="carte" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '6px 6px 6px 14px', marginTop: 4 }}>
             <span style={{ fontSize: 15 }}>Nombre de personnes</span>
             <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>

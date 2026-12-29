@@ -8,7 +8,7 @@ const libelles: Record<BesoinEntraide, { recherche: string; trouve: string }> = 
 }
 
 // Côté personne aidée : où en est la recherche d'un transport ou de matériel, puis qui vient
-export default function AidantsTrouves({ demande, besoins }: { demande: string; besoins: BesoinEntraide[] }) {
+export default function AidantsTrouves({ demande, besoins, materiels }: { demande: string; besoins: BesoinEntraide[]; materiels: string[] }) {
   const [aidants, setAidants] = useState<AidantServeur[]>([])
 
   const charger = useCallback(async () => {
@@ -44,7 +44,7 @@ export default function AidantsTrouves({ demande, besoins }: { demande: string; 
           return (
             <section key={b} aria-label={`Aide trouvée : ${b}`} className="carte" style={{ display: 'flex', flexDirection: 'column', gap: 10, borderColor: 'var(--bleu)', borderWidth: 2 }}>
               <strong style={{ fontSize: 18, lineHeight: 1.3, color: 'var(--bleu-nuit)' }}>
-                {a.prenom || 'Un volontaire'} {libelles[b].trouve}
+                {a.prenom || 'Un volontaire'} {b === 'materiel' && a.materiels?.length ? `vous apporte : ${a.materiels.join(', ')}` : libelles[b].trouve}
               </strong>
               {a.telephone && (
                 <a href={lienTelephone(a.telephone)} className="bouton bouton--clair" style={{ minHeight: 48, fontSize: 16 }}>
@@ -63,10 +63,14 @@ export default function AidantsTrouves({ demande, besoins }: { demande: string; 
             </span>
             <span style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
               <strong style={{ fontSize: 16, color: 'var(--bleu-nuit)' }}>
-                {a ? `${b === 'transport' ? 'Un volontaire avec un véhicule' : 'Un volontaire qui a du matériel'} a été contacté` : libelles[b].recherche}
+                {a ? `${b === 'transport' ? 'Un volontaire avec un véhicule' : 'Un volontaire qui a du matériel'} a été contacté` : b === 'materiel' ? (materiels.length ? `Matériel recherché : ${materiels.join(', ')}` : 'Quel matériel vous faut-il ?') : libelles[b].recherche}
               </strong>
               <span className="texte-doux" style={{ lineHeight: 1.4 }}>
-                {a ? 'Il doit confirmer. Son prénom et son numéro s’afficheront ici.' : 'Le plus proche disponible sera sollicité. La mairie suit votre demande.'}
+                {a ? 'Il doit confirmer. Son prénom et son numéro s’afficheront ici.' : b === 'transport'
+                    ? 'Le plus proche disponible sera sollicité. La mairie suit votre demande.'
+                    : materiels.length
+                      ? 'Un volontaire qui prête ce matériel sera sollicité. Si personne n’en a, la mairie cherche une autre solution.'
+                      : 'La mairie vous rappellera pour le savoir. Vous pouvez aussi le préciser en mettant à jour votre situation.'}
               </span>
             </span>
           </section>
