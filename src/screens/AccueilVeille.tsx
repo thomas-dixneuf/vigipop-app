@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import BarreNav from '../components/BarreNav.tsx'
 import BandeauVille from '../components/BandeauVille.tsx'
@@ -9,20 +10,29 @@ import VisiteGuidee from '../components/VisiteGuidee.tsx'
 import { useAppState } from '../state/AppState.tsx'
 import EnTete from '../components/EnTete.tsx'
 import Icone from '../components/Icone.tsx'
-import Anneaux, { Pulsation } from '../components/Ondes.tsx'
+import { Pulsation } from '../components/Ondes.tsx'
 import { lieuxDemo, risques as risquesDemo } from '../data/fictif.ts'
 import { etatAlertes } from '../outils/alertes.ts'
 import { COMMUNE_ID, serveur } from '../services/serveur.ts'
 import { useRelais } from '../relais/relais.ts'
 import { relaisDisponible } from '../relais/transport.ts'
 
+// Au-delà, la liste des risques se déplie : l'accueil reste court même quand le DICRIM en compte dix
+const RISQUES_VISIBLES = 4
+
 export default function AccueilVeille() {
   const navigate = useNavigate()
   const relais = useRelais()
-  const { visiteAFaire, lieux, risques, utilisateur, ressources, offresEnregistrees, apresCrise, repondreApresCrise, communeVisitee, communeNonPartenaire } = useAppState()
+  const { visiteAFaire, lieux, risques, utilisateur, ressources, offresEnregistrees, apresCrise, repondreApresCrise, communeVisitee, communeNonPartenaire, nomCommune } = useAppState()
   // Seulement ce que la mairie a renseigné (les exemples fictifs restent pour le mode démo)
-  const lieuxAccueil = (lieux ?? (serveur ? [] : lieuxDemo)).filter((l) => l.type === 'accueil').slice(0, 2)
+  const lieuxAccueil = (lieux ?? (serveur ? [] : lieuxDemo)).filter((l) => l.type === 'accueil')
   const risquesCommune = risques ?? (serveur ? [] : risquesDemo)
+  // Ces cartes suivent la commune de l'habitant (ou la ville visitée), pas forcément l'endroit où se trouve le téléphone : on la nomme
+  const nomAffiche = communeVisitee?.nom ?? nomCommune
+  const [tousLesRisques, setTousLesRisques] = useState(false)
+  // Jamais un bouton pour un seul risque caché
+  const depliable = risquesCommune.length > RISQUES_VISIBLES + 1
+  const risquesVisibles = depliable && !tousLesRisques ? risquesCommune.slice(0, RISQUES_VISIBLES) : risquesCommune
 
   // Préparation : chaque étape vaut autant ; la prochaine non faite est proposée
   const etapes = [
@@ -158,34 +168,37 @@ export default function AccueilVeille() {
 
         <BandeauVille proposer />
 
-        {(risquesCommune.length > 0 || lieuxAccueil.length > 0) && (
-          <div style={{ display: 'grid', gridTemplateColumns: risquesCommune.length > 0 && lieuxAccueil.length > 0 ? '1fr 1fr' : '1fr', gap: 12 }}>
-            {risquesCommune.length > 0 && (
-              <section className="bloc bloc--doux apparait" aria-labelledby="titre-risques" style={{ minHeight: 150 }}>
-                <Anneaux x="105%" y="105%" rayon={110} nombre={4} couleurs={['rgba(255, 255, 255, 0.35)', 'rgba(255, 255, 255, 0.15)']} />
-                <h2 id="titre-risques" style={{ fontFamily: 'var(--police)', fontSize: 13, fontWeight: 600, letterSpacing: 0, color: 'var(--bleu)' }}>
-                  {communeVisitee ? `Risques à ${communeVisitee.nom}` : 'Risques de ma commune'}
-                </h2>
-                <ul style={{ listStyle: 'none', margin: '4px 0 0', padding: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
-                  {risquesCommune.map((r) => (
-                    <li key={r} className="titre" style={{ fontSize: 19 }}>{r}</li>
-                  ))}
-                </ul>
-              </section>
+        {risquesCommune.length > 0 && (
+          <section className="bloc bloc--doux apparait" aria-labelledby="titre-risques">
+            <h2 id="titre-risques" className="titre">{nomAffiche ? `Risques à ${nomAffiche}` : 'Risques de ma commune'}</h2>
+            <ul id="liste-risques" className="liste-bloc">
+              {risquesVisibles.map((r) => (
+                <li key={r}>{r}</li>
+              ))}
+            </ul>
+            {depliable && (
+              <button type="button" className="lien-bloc" aria-expanded={tousLesRisques} aria-controls="liste-risques" onClick={() => setTousLesRisques((v) => !v)}>
+                {tousLesRisques ? 'Réduire la liste' : `Voir les ${risquesCommune.length} risques`}
+              </button>
             )}
-            {lieuxAccueil.length > 0 && (
-              <Link to="/carte" className="bloc bloc--blanc apparait" aria-label={`Lieux d'accueil prévus : ${lieuxAccueil.map((l) => l.nom).join(', ')}. Voir sur la carte`} style={{ minHeight: 150, justifyContent: 'space-between' }}>
-                <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--bleu)' }}>Lieux d'accueil</span>
-                <span className="titre" style={{ fontSize: 30 }}>
-                  {lieuxAccueil.length} prévu{lieuxAccueil.length > 1 ? 's' : ''}
-                </span>
-                <span className="texte-doux" style={{ lineHeight: 1.4 }}>{lieuxAccueil.map((l) => l.nom).join(', ')}</span>
-                <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 13.5, fontWeight: 600, color: 'var(--bleu-nuit)' }}>
-                  Voir sur la carte <Icone nom="chevron" taille={16} epaisseur={2.4} />
-                </span>
-              </Link>
-            )}
-          </div>
+          </section>
+        )}
+
+        {lieuxAccueil.length > 0 && (
+          <section className="bloc bloc--blanc apparait" aria-labelledby="titre-lieux-accueil">
+            <h2 id="titre-lieux-accueil" className="titre">
+              {lieuxAccueil.length > 1 ? `${lieuxAccueil.length} lieux d'accueil prévus` : "1 lieu d'accueil prévu"}
+              {nomAffiche ? ` à ${nomAffiche}` : ''}
+            </h2>
+            <ul className="liste-bloc">
+              {lieuxAccueil.slice(0, 3).map((l) => (
+                <li key={l.id}>{l.nom}</li>
+              ))}
+            </ul>
+            <Link to="/carte" className="lien-bloc">
+              {lieuxAccueil.length > 3 ? `Voir les ${lieuxAccueil.length} lieux sur la carte` : 'Voir sur la carte'} <Icone nom="chevron" taille={16} epaisseur={2.4} />
+            </Link>
+          </section>
         )}
 
         {/* Hors crise, pas de signalement : le 112 reste le bon réflexe */}

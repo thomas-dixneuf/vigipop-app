@@ -100,6 +100,12 @@ h1, h2, .titre { font-family: var(--police-titre); font-weight: 600; color: var(
 .bloc .titre { font-size: 22px; }
 .bloc--nuit .titre { color: var(--blanc); }
 
+/* Liste simple dans un bloc : une ligne par élément, un filet entre deux */
+.liste-bloc { list-style: none; margin: 4px 0 0; padding: 0; }
+.liste-bloc > li { padding: 10px 0; font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
+.liste-bloc > li + li { border-top: 1px solid rgba(27, 91, 120, 0.16); }
+.lien-bloc { align-self: flex-start; display: flex; align-items: center; gap: 4px; min-height: 44px; margin-bottom: -10px; padding: 0; border: none; background: transparent; color: var(--bleu); font-size: 14px; font-weight: 600; text-align: left; text-decoration: none; }
+
 /* Liste groupée : une seule surface, des filets entre les lignes */
 .liste { background: var(--blanc); border-radius: var(--rayon); display: flex; flex-direction: column; overflow: hidden; box-shadow: var(--ombre); }
 .liste > * + * { border-top: 1px solid var(--filet); }
