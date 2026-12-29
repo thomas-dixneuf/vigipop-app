@@ -19,7 +19,7 @@ const petitBouton = {
 // Services de la ville où l'on se trouve : proposition d'activer la localisation, ville visitée,
 // ou zone sans vigiPop. proposer : petit bouton de rappel tant que la localisation est coupée.
 export default function BandeauVille({ proposer = false }: { proposer?: boolean }) {
-  const { geoloc, activerGeoloc, localisation, localiser, communeVisitee, horsCouverture, revenirMaCommune, demande } = useAppState()
+  const { geoloc, activerGeoloc, localisation, localiser, communeVisitee, horsCouverture, nomCommune, communeNonPartenaire, revenirMaCommune, demande } = useAppState()
 
   if (!geoloc) {
     if (!proposer) return null
@@ -77,8 +77,10 @@ export default function BandeauVille({ proposer = false }: { proposer?: boolean 
   else if (horsCouverture)
     texte = (
       <>
-        <strong style={{ color: 'var(--bleu-nuit)' }}>Cette ville n'utilise pas encore vigiPop.</strong> Dès que vous entrerez dans une
-        commune équipée, ses services s'afficheront ici. En cas d'urgence, appelez le <a href="tel:112">112</a>.
+        <strong style={{ color: 'var(--bleu-nuit)' }}>La ville où vous êtes n'utilise pas encore vigiPop.</strong>{' '}
+        {/* Commune du compte sans vigiPop non plus : rien d'elle n'est affiché, on ne l'annonce pas */}
+        {!communeNonPartenaire && <>Vous voyez ici les informations de votre commune{nomCommune ? `, ${nomCommune}` : ''}. </>}
+        En cas d'urgence, appelez le <a href="tel:112">112</a>.
       </>
     )
   // Une demande d'aide en cours reste suivie par sa commune : pas de changement de ville
