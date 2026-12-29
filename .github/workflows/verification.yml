@@ -19,6 +19,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Failles connues dans les dépendances livrées aux habitants (les outils de construction ne sont pas livrés)
+      - run: npm audit --omit=dev --audit-level=high
       - run: npm run build
       - run: npm run lint
 
@@ -45,3 +47,5 @@ jobs:
         run: |
           sans_rls=$(psql -tA -c "select string_agg(tablename, ', ') from pg_tables where schemaname = 'public' and not rowsecurity")
           if [ -n "$sans_rls" ]; then echo "::error::Tables sans RLS : $sans_rls"; exit 1; fi
+      - name: Tests d'intrusion (pirate avec la clé publique, mot de passe mairie volé)
+        run: psql -q -f supabase/tests/intrusion.sql

@@ -13,6 +13,31 @@ export default defineConfig(({ mode }) => {
   // APP_NATIVE=1 : version embarquée dans les applications Android et iOS (Capacitor, npm run natif:sync).
   // Les fichiers sont déjà dans l'application : pas de service worker (mise à jour par les stores).
   const natif = process.env.APP_NATIVE === '1'
+  // Politique de sécurité du contenu (docs/SECURITE.md) : la page ne charge du code que depuis vigiPop et ne parle
+  // qu'aux serveurs listés ici. Un texte piégé (nom, message) ne peut donc ni exécuter de script, ni envoyer
+  // les données ailleurs. Pas dans les applis natives (Capacitor injecte son propre code) ni dans le fichier unique.
+  const serveurSupabase = env.VITE_SUPABASE_URL ? new URL(env.VITE_SUPABASE_URL).host : ''
+  const csp = [
+    "default-src 'self'",
+    "script-src 'self'",
+    // Styles posés par React et Leaflet sur les éléments
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob: https://tile.openstreetmap.org",
+    "font-src 'self' data:",
+    [
+      "connect-src 'self'",
+      serveurSupabase && `https://${serveurSupabase} wss://${serveurSupabase}`,
+      'https://api-adresse.data.gouv.fr https://data.geopf.fr https://tile.openstreetmap.org',
+    ]
+      .filter(Boolean)
+      .join(' '),
+    "worker-src 'self'",
+    "manifest-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+  ].join('; ')
+  const avecCsp = !natif && process.env.FICHIER_UNIQUE !== '1'
   return {
     // Chemins relatifs : l'app fonctionne quel que soit le dossier d'hébergement
     base: './',
@@ -25,6 +50,11 @@ export default defineConfig(({ mode }) => {
         name: 'titre-mairie',
         transformIndexHtml: (html: string) =>
           mairie ? html.replace(/<title>[^<]*<\/title>/, `<title>vigiPop Mairie${demo}</title>`) : html,
+      },
+      {
+        name: 'politique-securite',
+        transformIndexHtml: (html: string) =>
+          avecCsp ? html.replace('<meta charset="UTF-8" />', `<meta charset="UTF-8" />\n    <meta http-equiv="Content-Security-Policy" content="${csp}" />`) : html,
       },
       VitePWA({
         disable: natif,

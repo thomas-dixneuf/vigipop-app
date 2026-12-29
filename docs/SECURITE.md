@@ -18,6 +18,34 @@ règles RLS) qui décide qui lit et qui écrit. Une page cachée ou un bouton ma
 - **Fonction `envoyer-push`** : avec le secret `PUSH_CLE_WEBHOOK`, seule la base peut demander un envoi.
 - **Mise en ligne OVH en SFTP** (chiffré) ; outils extérieurs des workflows figés sur une version précise.
 - **GitHub** : détection des secrets et blocage à l'envoi activés.
+- **Tests d'intrusion automatiques** (`supabase/tests/intrusion.sql`, 29/12/2026) : à chaque PR, sur une base vide,
+  un pirate muni de la clé publique (sans session, puis avec une session anonyme) tente une trentaine d'attaques :
+  se déclarer mairie, déclencher une fausse crise, lire ou modifier les demandes et les volontaires, lire la clé
+  privée du relais, envoyer une alerte, écrire aux volontaires, appeler les fonctions internes. Puis le compte mairie
+  avec un mot de passe volé sans le code, puis une mairie sur une autre commune. Une seule attaque qui passe fait
+  échouer la PR. **Toute nouvelle table ou fonction sensible ajoute sa ligne dans ce fichier.**
+- **Politique de sécurité du contenu** (CSP, `vite.config.ts`, 29/12/2026) : la page ne charge du code que depuis
+  vigiPop et ne parle qu'à Supabase, au géocodeur IGN/BAN et aux tuiles OpenStreetMap. Un texte piégé ne peut
+  ni exécuter de script, ni envoyer les données ailleurs. Nouveau service extérieur : l'ajouter à `connect-src`.
+- **Dépendances** : `npm audit --omit=dev --audit-level=high` à chaque PR (ce qui est livré aux habitants).
+
+## « /admin » et adresses devinées
+Il n'existe aucune page d'administration à deviner. `…/vigipop-app/admin` répond 404 (GitHub) et `#/admin` renvoie à
+l'accueil. L'espace mairie (`#/mairie`) est public, comme la porte d'une mairie : ouvrir la page ne donne rien, il faut
+un compte inscrit dans `coordinateurs`, son mot de passe et le code de double authentification, et le serveur refuse
+tout le reste même si quelqu'un modifie l'app ou appelle la base directement avec la clé publique. L'ajout d'une
+commune ne se fait que depuis le tableau de bord Supabase (`ajouter_commune`, fermée à l'app).
+
+## Leçons des applis « vibecodées » (veille du 29/12/2026)
+| Cas réel | Cause | Chez vigiPop |
+|---|---|---|
+| Moltbook (janv. 2026), Lovable (CVE-2025-48757) | Base Supabase sans RLS, clé publique suffisante | RLS partout, vérifiée et attaquée à chaque PR |
+| Tea (juil. 2025, plaintes en nom collectif) | Stockage de fichiers ouvert (pièces d'identité) | Aucun stockage de fichiers ; aucune pièce demandée |
+| Base44 (juil. 2025) | Identifiant public suffisant pour s'inscrire en privé | Rôle mairie seulement par le serveur, avec 2FA |
+| Enrichlead (mars 2025) | Clés secrètes dans le navigateur, pas de limite | Aucun secret côté app ; limites de débit |
+| Replit / SaaStr (juil. 2025) | Agent IA qui efface la base de production | Claude n'écrit jamais en production sans accord ; migrations collées par Thomas ; sauvegardes Supabase |
+| Ver npm Shai-Hulud (sept./nov. 2025) | Paquet piégé qui vole les secrets | `npm ci` sur fichier figé, audit à chaque PR, Dependabot (à activer) |
+| McHire (2025) | Mot de passe par défaut, accès par numéro | Aucun compte par défaut ; identifiants aléatoires ; 2FA mairie |
 
 ## Mise en place (dans cet ordre)
 1. Fusionner la PR, attendre la mise en ligne.
@@ -82,6 +110,7 @@ d'expéditeur peut être imité : la mairie rappelle avant d'envoyer quelqu'un.
 - Gestionnaire de mots de passe, un mot de passe long et différent par service.
 - GitHub : protéger `main` (Settings → Branches), activer Dependabot (Settings → Code security).
 - Supabase : supprimer la fonction d'exemple `smooth-worker` (Edge Functions).
+- Supabase : sauvegardes actives et une restauration essayée une fois (ce qui a manqué à SaaStr).
 - Ne pas héberger l'app sur le même hébergement que le WordPress (un WordPress piraté réécrirait l'app).
 
 ## Plus tard
