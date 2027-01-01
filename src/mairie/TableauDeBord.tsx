@@ -502,7 +502,7 @@ export default function TableauDeBord({ coordinateur }: { coordinateur: Coordina
   const nouvelles = donnees?.demandes.filter((d) => d.statut === 'transmise') ?? []
   const cleNouvelles = nouvelles.map((d) => d.id).join(',')
   useEffect(() => {
-    const titre = 'vigiPop · Espace mairie'
+    const titre = 'VigiPop · Espace mairie'
     document.title = nouvelles.length > 0 ? `(${nouvelles.length}) Nouvelle${nouvelles.length > 1 ? 's' : ''} demande${nouvelles.length > 1 ? 's' : ''} · ${titre}` : titre
     const ids = cleNouvelles ? cleNouvelles.split(',') : []
     if (dejaVues.current && son && ids.some((id) => !dejaVues.current!.has(id))) sonnerie()
@@ -676,10 +676,10 @@ export default function TableauDeBord({ coordinateur }: { coordinateur: Coordina
                   </section>
                   <PanneauPosition position={donnees.position ?? null} communeId={commune} communeNom={coordinateur.communeNom} onEnregistre={() => void charger()} />
                   <PanneauOrdinateurs />
-                  {/* Réglage technique des notifications : pour l'équipe vigiPop, pas pour l'agent de mairie */}
+                  {/* Réglage technique des notifications : pour l'équipe VigiPop, pas pour l'agent de mairie */}
                   <details className="mairie-panneau">
                     <summary style={{ cursor: 'pointer', fontWeight: 600, minHeight: 44, display: 'flex', alignItems: 'center' }}>
-                      Réglage technique (équipe vigiPop seulement)
+                      Réglage technique (équipe VigiPop seulement)
                     </summary>
                     <PanneauPush />
                   </details>
@@ -1501,7 +1501,7 @@ function AideDemande({ demande, donnees, communeId, coordinateurNom, onAgir }: {
 
 // Demander à un volontaire passe par son app : sans réseau, il reste le téléphone
 function SansReseauAppelez() {
-  return <span className="mairie-manque">Sans réseau, vigiPop ne peut pas prévenir le volontaire. Appelez-le : son numéro est dans la liste.</span>
+  return <span className="mairie-manque">Sans réseau, VigiPop ne peut pas prévenir le volontaire. Appelez-le : son numéro est dans la liste.</span>
 }
 
 function PanneauCrise({ crise, communeId, risques }: { crise: CriseServeur | null; communeId: string; risques: string[] }) {
@@ -1540,7 +1540,7 @@ function PanneauCrise({ crise, communeId, risques }: { crise: CriseServeur | nul
       <h2 id="titre-crise">{crise ? `Crise en cours depuis ${heure(crise.declenchee_a)}` : 'Déclencher le mode crise'}</h2>
       {horsLigne && (
         <p className="mairie-sans-reseau-note" role="note">
-          <strong>Sans réseau, vigiPop ne peut pas alerter les habitants.</strong>{' '}
+          <strong>Sans réseau, VigiPop ne peut pas alerter les habitants.</strong>{' '}
           {crise ? 'La consigne affichée chez eux reste celle d’avant la coupure.' : 'Vous pouvez préparer le texte ici.'} Pour prévenir maintenant : sirène, porte-à-porte,
           véhicule avec haut-parleur, et la préfecture pour FR-Alert.
         </p>
@@ -2399,7 +2399,7 @@ function PageRenforts({
   )
 }
 
-// Réseau d'entraide : tous ceux qui peuvent aider, en trois onglets. Les habitants volontaires d'abord (le cœur de vigiPop),
+// Réseau d'entraide : tous ceux qui peuvent aider, en trois onglets. Les habitants volontaires d'abord (le cœur de VigiPop),
 // puis les partenaires de la mairie : bénévoles d'association (Protection civile, réserve communale) et entreprises.
 function OngletsReseau({ onglet, donnees, communeId, centre }: { onglet: string; donnees: Donnees; communeId: string; centre: [number, number] }) {
   const enCrise = !!donnees.crise

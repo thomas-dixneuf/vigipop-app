@@ -38,9 +38,9 @@ export default function ReseauEntraide({ lien = false }: { lien?: boolean }) {
         ? 'Vous faites partie des premiers volontaires'
         : 'Le réseau d’entraide se forme'
   const texte = communeNonPartenaire
-    ? 'Dites dès maintenant ce que vous pourriez offrir. Quand votre mairie rejoindra vigiPop, elle saura sur qui compter.'
+    ? 'Dites dès maintenant ce que vous pourriez offrir. Quand votre mairie rejoindra VigiPop, elle saura sur qui compter.'
     : nombre !== null
-      ? `À ${commune}${volontaire ? ', dont vous' : ''}. En cas de crise, vigiPop montre à la mairie qui peut héberger, conduire ou prêter du matériel.`
+      ? `À ${commune}${volontaire ? ', dont vous' : ''}. En cas de crise, VigiPop montre à la mairie qui peut héberger, conduire ou prêter du matériel.`
       : `À ${commune}, la mairie organise l’entraide entre habitants. Chaque volontaire compte.`
 
   const contenu = (

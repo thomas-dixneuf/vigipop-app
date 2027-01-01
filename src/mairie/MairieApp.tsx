@@ -99,7 +99,7 @@ export default function MairieApp() {
     return (
       <Cadre>
         <h1 style={{ fontSize: 22, fontWeight: 600, color: 'var(--bleu-nuit)' }}>Accès réservé aux coordinateurs</h1>
-        <p style={{ lineHeight: 1.5 }}>Ce compte n'est rattaché à aucune commune. Demandez à l'équipe vigiPop de l'ajouter.</p>
+        <p style={{ lineHeight: 1.5 }}>Ce compte n'est rattaché à aucune commune. Demandez à l'équipe VigiPop de l'ajouter.</p>
         <button
           type="button"
           className="mairie-bouton"
@@ -215,10 +215,10 @@ function Cadre({ children }: { children: React.ReactNode }) {
 
 // L'écran s'ouvre même sans réseau : dire que c'est la connexion Internet qui manque, pas le compte
 const SERVEUR_INJOIGNABLE =
-  'Pas d’accès au serveur vigiPop : se connecter demande Internet. Vérifiez le Wi-Fi, un VPN ou un antivirus, ou utilisez un ordinateur où l’espace mairie est déjà ouvert.'
-const SERVEUR_EN_PANNE = 'Le serveur vigiPop a un problème, votre connexion Internet n’est pas en cause. Réessayez dans quelques minutes.'
+  'Pas d’accès au serveur VigiPop : se connecter demande Internet. Vérifiez le Wi-Fi, un VPN ou un antivirus, ou utilisez un ordinateur où l’espace mairie est déjà ouvert.'
+const SERVEUR_EN_PANNE = 'Le serveur VigiPop a un problème, votre connexion Internet n’est pas en cause. Réessayez dans quelques minutes.'
 const ENVOI_EN_PANNE =
-  'L’envoi des e-mails vigiPop est en panne : votre connexion Internet et votre adresse ne sont pas en cause. Connectez-vous avec votre mot de passe si vous l’avez, ou réessayez plus tard.'
+  'L’envoi des e-mails VigiPop est en panne : votre connexion Internet et votre adresse ne sont pas en cause. Connectez-vous avec votre mot de passe si vous l’avez, ou réessayez plus tard.'
 
 function ConnexionMairie() {
   const [oubli, setOubli] = useState(false)
@@ -227,7 +227,7 @@ function ConnexionMairie() {
 }
 
 // Mot de passe oublié : un code à 6 chiffres par e-mail (comme pour les habitants), puis la double authentification,
-// puis un nouveau mot de passe. Aucune intervention de l'équipe vigiPop, même la nuit.
+// puis un nouveau mot de passe. Aucune intervention de l'équipe VigiPop, même la nuit.
 function MotDePasseOublie({ onRetour }: { onRetour: () => void }) {
   const [email, setEmail] = useState('')
   const [code, setCode] = useState('')

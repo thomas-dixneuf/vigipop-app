@@ -1,6 +1,6 @@
-# Notifications Vigipop
+# Notifications VigiPop
 
-Vigipop prévient les habitants de trois façons :
+VigiPop prévient les habitants de trois façons :
 
 1. **Centre de notifications** (la cloche) : crise déclenchée, nouvelle consigne, fin de crise,
    suivi de la demande d'aide, demande d'hébergement, hébergement trouvé, mission proposée.
@@ -9,7 +9,7 @@ Vigipop prévient les habitants de trois façons :
    alertes activées par l'habitant (cloche → « Activer les alertes »).
 3. **Alerte app fermée (push)** : demande la configuration ci-dessous, une seule fois.
 
-Vigipop complète l'alerte officielle FR-Alert, il ne la remplace jamais.
+VigiPop complète l'alerte officielle FR-Alert, il ne la remplace jamais.
 
 Applications Android et iOS : le push web ci-dessous ne fonctionne pas dans les applications, elles
 utilisent le push natif avec un message anonyme. Réglages : `docs/APPLIS-NATIVES.md`.
@@ -65,7 +65,7 @@ Recharge l'espace mairie : le panneau **Alertes sur les téléphones** affiche �
 
 ## Tester
 1. Sur le téléphone, ouvre l'app → cloche → **Activer les alertes** → autorise.
-   **iPhone** : ajoute d'abord Vigipop à l'écran d'accueil (Partager → Sur l'écran d'accueil),
+   **iPhone** : ajoute d'abord VigiPop à l'écran d'accueil (Partager → Sur l'écran d'accueil),
    puis ouvre-le depuis l'icône ; Safari seul ne reçoit pas de push.
 2. Ferme l'app.
 3. Dans l'espace mairie, déclenche la crise : l'alerte arrive sur le téléphone en quelques

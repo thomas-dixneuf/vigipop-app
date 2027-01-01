@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { serveur, type MessagePreparation } from '../services/serveur.ts'
 import { avecReseau, useReseau } from './horsLigne.ts'
 
-const MODELE = 'Fortes intempéries possibles dans les prochaines heures. Chargez votre téléphone, ouvrez vigiPop et laissez l’app ouverte.'
+const MODELE = 'Fortes intempéries possibles dans les prochaines heures. Chargez votre téléphone, ouvrez VigiPop et laissez l’app ouverte.'
 
 // Hors crise : prévenir tous les habitants tant qu'Internet marche (migration 0029)
 export default function PrevenirHabitants({ message, communeId, onChange }: { message: MessagePreparation | null | undefined; communeId: string; onChange: () => void }) {
@@ -36,7 +36,7 @@ export default function PrevenirHabitants({ message, communeId, onChange }: { me
       ) : (
         <>
           <p className="texte-doux" style={{ fontSize: 15, lineHeight: 1.5 }}>
-            Tempête ou crue annoncée : écrivez à tous les habitants tant qu’Internet marche. Sur Android, vigiPop leur propose aussi d’activer le relais sans réseau.
+            Tempête ou crue annoncée : écrivez à tous les habitants tant qu’Internet marche. Sur Android, VigiPop leur propose aussi d’activer le relais sans réseau.
             Ce message ne déclenche pas le mode crise et ne remplace pas FR-Alert.
           </p>
           {message && (

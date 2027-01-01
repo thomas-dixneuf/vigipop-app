@@ -126,7 +126,7 @@ export default function Notifieur() {
             annoncer.current({
               cle: `heb-proposee:${p.id}`,
               titre: "Demande d'hébergement",
-              texte: `Pouvez-vous accueillir ${p.personnes} personne${p.personnes > 1 ? 's' : ''} sinistrée${p.personnes > 1 ? 's' : ''} ? Répondez dans vigiPop.`,
+              texte: `Pouvez-vous accueillir ${p.personnes} personne${p.personnes > 1 ? 's' : ''} sinistrée${p.personnes > 1 ? 's' : ''} ? Répondez dans VigiPop.`,
               lien: '/accueil',
               urgente: true,
             })
@@ -139,7 +139,7 @@ export default function Notifieur() {
           annoncer.current({
             cle: `heb-trouve:${demandeHeb}`,
             titre: 'Hébergement trouvé',
-            texte: `${h.prenom || 'Un habitant'} accepte de vous accueillir : adresse et itinéraire dans vigiPop.`,
+            texte: `${h.prenom || 'Un habitant'} accepte de vous accueillir : adresse et itinéraire dans VigiPop.`,
             lien: '/demande',
             urgente: true,
           })
@@ -172,7 +172,7 @@ export default function Notifieur() {
             annoncer.current({
               cle: `entraide-proposee:${s.id}`,
               titre: s.besoin === 'transport' ? "Un habitant a besoin d'être transporté" : 'Un habitant a besoin de matériel',
-              texte: 'Pouvez-vous aider ? Répondez dans vigiPop.',
+              texte: 'Pouvez-vous aider ? Répondez dans VigiPop.',
               lien: '/accueil',
               urgente: true,
             })
@@ -185,7 +185,7 @@ export default function Notifieur() {
             annoncer.current({
               cle: `entraide-trouvee:${demandeEntraide}:${a.besoin}`,
               titre: a.besoin === 'transport' ? 'Un volontaire vient vous chercher' : 'Un volontaire apporte du matériel',
-              texte: `${a.prenom || 'Un volontaire'} a accepté : son numéro est dans vigiPop.`,
+              texte: `${a.prenom || 'Un volontaire'} a accepté : son numéro est dans VigiPop.`,
               lien: '/demande',
               urgente: true,
             })

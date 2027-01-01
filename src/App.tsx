@@ -28,7 +28,7 @@ import { relaisDisponible } from './relais/transport.ts'
 // dansPresentation : la vue côte à côte affiche déjà le bandeau « Démonstration » dans son en-tête
 export default function App({ dansPresentation = false }: { dansPresentation?: boolean }) {
   const navigate = useNavigate()
-  // SMS partagé vers vigiPop par un agent de la mairie : l'écran du relais le montre avant de le transmettre
+  // SMS partagé vers VigiPop par un agent de la mairie : l'écran du relais le montre avant de le transmettre
   useEffect(() => {
     if (!relaisDisponible) return
     reprendreMairie()

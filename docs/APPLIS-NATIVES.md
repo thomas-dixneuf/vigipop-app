@@ -32,7 +32,7 @@ directement sur TestFlight (test sur iPad/iPhone) puis l'App Store.
 2. GitHub → **Settings** → **Secrets and variables** → **Actions** → **New repository secret**,
    quatre secrets : `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`,
    `ANDROID_KEY_PASSWORD` (valeurs données par Claude avec la clé).
-3. Play Console → **Créer une application** (nom Vigipop, français, application gratuite).
+3. Play Console → **Créer une application** (nom VigiPop, français, application gratuite).
 4. Envoie à la main le premier fichier `.aab` (test interne, puis test fermé si compte personnel :
    12 testeurs pendant 14 jours avant de pouvoir publier).
 
@@ -40,7 +40,7 @@ directement sur TestFlight (test sur iPad/iPhone) puis l'App Store.
 1. Developer (developer.apple.com) → **Membership** : note le **Team ID** (10 caractères).
 2. Developer → **Certificates, Identifiers & Profiles** → **Identifiers** → **+** → **App IDs** → **App**,
    identifiant explicite `fr.vigipop.app`, coche **Push Notifications** → **Register**.
-3. App Store Connect → **Apps** → **+** → nouvelle app iOS, nom vigiPop, langue français,
+3. App Store Connect → **Apps** → **+** → nouvelle app iOS, nom VigiPop, langue français,
    identifiant `fr.vigipop.app` (choisi dans la liste), référence (SKU) libre, par exemple `vigipop-ios`.
 4. App Store Connect → **Utilisateurs et accès** → **Intégrations** → **Clés API App Store Connect**
    → clé d'équipe, accès **Admin**. Le rôle « Gestionnaire d'apps » ne suffit pas : la construction crée
@@ -69,7 +69,7 @@ de `assets/` puis `npx @capacitor/assets generate --android --ios`.
 
 Le push web (VAPID) ne fonctionne pas dans les applications. Elles utilisent le push natif :
 Firebase (Google) pour Android, le service d'Apple pour iOS. **Choix de Thomas (19/11/2026) : messages
-anonymes.** Le téléphone affiche seulement « Nouvelle alerte de votre commune. Ouvrez Vigipop pour la
+anonymes.** Le téléphone affiche seulement « Nouvelle alerte de votre commune. Ouvrez VigiPop pour la
 voir. » ; le détail est dans la cloche, à l'ouverture. Google et Apple ne voient donc ni la consigne,
 ni la demande, ni le nom de la personne. La version web garde son push (chiffré de bout en bout).
 
@@ -81,8 +81,8 @@ Puis **Edge Functions** → `envoyer-push` → remplace le code par celui de
 `supabase/functions/envoyer-push/index.ts` → **Deploy**.
 
 ### 2. Android : projet Firebase (gratuit, ≈ 10 minutes, possible dès maintenant)
-1. https://console.firebase.google.com avec le Gmail dédié Vigipop → **Créer un projet** → nom
-   `Vigipop` → désactive Google Analytics (inutile) → **Créer**.
+1. https://console.firebase.google.com avec le Gmail dédié VigiPop → **Créer un projet** → nom
+   `VigiPop` → désactive Google Analytics (inutile) → **Créer**.
 2. Dans le projet : icône Android → nom du package `fr.vigipop.app` → **Enregistrer l'application**
    → télécharge `google-services.json`. Ignore les étapes suivantes (déjà faites dans le code).
 3. GitHub → **Settings** → **Secrets and variables** → **Actions** → **New repository secret** :

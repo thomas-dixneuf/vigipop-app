@@ -149,7 +149,7 @@ export default function Aider() {
             onAjouter={(saisie) => ajouterPrecision(t, saisie)}
             aide={
               t === 'materiel'
-                ? 'Touchez tout ce que vous êtes prêt(e) à prêter. En crise, vigiPop s’en sert pour vous solliciter à bon escient.'
+                ? 'Touchez tout ce que vous êtes prêt(e) à prêter. En crise, VigiPop s’en sert pour vous solliciter à bon escient.'
                 : 'Touchez tout ce que vous savez faire. Votre mairie verra que c’est vous qui le déclarez : elle peut vous demander un justificatif.'
             }
           />

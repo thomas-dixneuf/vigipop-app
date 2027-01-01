@@ -16,20 +16,20 @@ Choix de Thomas (20/11/2026) : l'e-mail est gratuit, le SMS coûte quelques cent
 Supabase n'envoie lui-même que quelques e-mails par heure, et seulement aux membres du projet :
 il faut brancher un service d'envoi. Conseil : **Brevo** (société française, 300 e-mails par jour
 gratuits).
-1. Crée un compte sur brevo.com avec l'adresse Vigipop.
+1. Crée un compte sur brevo.com avec l'adresse VigiPop.
 2. **Expéditeurs, domaines** : ajoute l'adresse qui enverra les codes (par exemple
-   `connexion@vigipop.fr`, ou ton Gmail Vigipop en attendant) et valide-la.
+   `connexion@vigipop.fr`, ou ton Gmail VigiPop en attendant) et valide-la.
 3. **SMTP et API** → onglet **SMTP** → **Générer une nouvelle clé SMTP**. Note le serveur
    (`smtp-relay.brevo.com`), le port (`587`), l'identifiant et la clé. **La clé est secrète : ne
    l'envoie à personne.**
 
 ### 2. Brancher Brevo dans Supabase
 **Authentication** → **Emails** (ou **Settings**) → **SMTP Settings** → **Enable custom SMTP** :
-- Sender email : l'adresse validée à l'étape 1 ; Sender name : `Vigipop`
+- Sender email : l'adresse validée à l'étape 1 ; Sender name : `VigiPop`
 - Host `smtp-relay.brevo.com`, port `587`, username et password : ceux de Brevo
 - **Save**
 
-**Si les codes ne partent plus** (« L'envoi des e-mails vigiPop est en panne ») : dans Supabase, **Logs** → **Auth**.
+**Si les codes ne partent plus** (« L'envoi des e-mails VigiPop est en panne ») : dans Supabase, **Logs** → **Auth**.
 L'erreur `535 Authentication failed` veut dire que Brevo refuse l'identifiant ou la clé : génère une nouvelle clé SMTP
 dans Brevo et recolle-la ici. Cette panne bloque aussi la connexion des habitants, jamais les demandes d'aide.
 
@@ -37,16 +37,16 @@ dans Brevo et recolle-la ici. Cette panne bloque aussi la connexion des habitant
 **Authentication** → **Emails** → **Templates**. Dans les deux modèles ci-dessous, remplace le
 texte par celui-ci (le code s'affiche à la place de `{{ .Token }}`), puis **Save** :
 
-- **Magic Link** (connexion), sujet `Votre code de connexion Vigipop` :
+- **Magic Link** (connexion), sujet `Votre code de connexion VigiPop` :
   ```html
   <p>Bonjour,</p>
-  <p>Votre code de connexion Vigipop : <strong style="font-size:24px">{{ .Token }}</strong></p>
+  <p>Votre code de connexion VigiPop : <strong style="font-size:24px">{{ .Token }}</strong></p>
   <p>Il expire dans 1 heure. Si vous n'avez rien demandé, ignorez cet e-mail.</p>
   ```
-- **Change Email Address** (création du compte), sujet `Votre code Vigipop` :
+- **Change Email Address** (création du compte), sujet `Votre code VigiPop` :
   ```html
   <p>Bonjour,</p>
-  <p>Votre code pour créer votre compte Vigipop : <strong style="font-size:24px">{{ .Token }}</strong></p>
+  <p>Votre code pour créer votre compte VigiPop : <strong style="font-size:24px">{{ .Token }}</strong></p>
   <p>Si vous n'avez rien demandé, ignorez cet e-mail.</p>
   ```
 

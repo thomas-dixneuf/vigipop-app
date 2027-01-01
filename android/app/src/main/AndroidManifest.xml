@@ -32,7 +32,7 @@
         <activity-alias
             android:name="fr.vigipop.app.PartageSms"
             android:targetActivity=".MainActivity"
-            android:label="vigiPop, SMS pour la mairie"
+            android:label="VigiPop, SMS pour la mairie"
             android:enabled="false"
             android:exported="true">
             <intent-filter>

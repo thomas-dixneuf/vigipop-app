@@ -1,4 +1,4 @@
-// Vigipop — fonction serveur « envoyer-push » (Supabase Edge Function, Deno)
+// VigiPop — fonction serveur « envoyer-push » (Supabase Edge Function, Deno)
 // Appelée par le webhook de la table notifications_push : envoie l'alerte aux téléphones abonnés.
 // GET renvoie la clé publique VAPID dont l'app a besoin pour s'abonner.
 //
@@ -39,7 +39,7 @@ const entetes = {
 const repondre = (corps: unknown, status = 200) => new Response(JSON.stringify(corps), { status, headers: entetes })
 
 // Texte unique des alertes natives : rien sur la personne ni sur la situation
-const ANONYME = { titre: 'vigiPop', texte: 'Nouvelle alerte de votre commune. Ouvrez vigiPop pour la voir.' }
+const ANONYME = { titre: 'VigiPop', texte: 'Nouvelle alerte de votre commune. Ouvrez VigiPop pour la voir.' }
 
 // Android : Firebase Cloud Messaging (API v1), jeton d'accès obtenu avec le compte de service
 let accesFirebase: { jeton: string; expire: number; projet: string } | null = null

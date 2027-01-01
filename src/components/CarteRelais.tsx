@@ -19,10 +19,10 @@ export default function CarteRelais({ pourMaDemande = false }: { pourMaDemande?:
         {!actif
           ? pourMaDemande
             ? 'Sans Internet, votre demande peut passer de téléphone en téléphone jusqu’à la mairie. Elle est chiffrée : vos voisins ne peuvent pas la lire.'
-            : 'Votre téléphone transportera les demandes d’aide de vos voisins jusqu’à la mairie. Elles sont chiffrées : vous ne les voyez pas. Laissez vigiPop ouvert, même écran éteint.'
+            : 'Votre téléphone transportera les demandes d’aide de vos voisins jusqu’à la mairie. Elles sont chiffrées : vous ne les voyez pas. Laissez VigiPop ouvert, même écran éteint.'
           : voisins.length === 0
-            ? 'Aucun téléphone vigiPop à portée pour l’instant. La recherche continue, même en vous déplaçant.'
-            : `${pluriel(voisins.length, 'téléphone vigiPop relié', 'téléphones vigiPop reliés')}.${
+            ? 'Aucun téléphone VigiPop à portée pour l’instant. La recherche continue, même en vous déplaçant.'
+            : `${pluriel(voisins.length, 'téléphone VigiPop relié', 'téléphones VigiPop reliés')}.${
                 pourMaDemande && mienne?.confiee ? ' Votre demande leur est confiée, sans garantie qu’elle arrive : essayez aussi le SMS.' : ''
               }`}
       </span>

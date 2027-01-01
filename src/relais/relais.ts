@@ -16,7 +16,7 @@ import { demandeDepuisSms } from './sms.ts'
 import { relaisDisponible, transport, type EvenementVoisin } from './transport.ts'
 
 // Relais entre téléphones, sans Internet (docs/RELAIS-BLUETOOTH.md). Ce téléphone :
-// 1. confie sa propre demande, chiffrée, aux téléphones vigiPop à portée ;
+// 1. confie sa propre demande, chiffrée, aux téléphones VigiPop à portée ;
 // 2. garde celles de ses voisins et les passe à son tour, une seule fois à chacun ;
 // 3. dès qu'il a Internet, les dépose sur le serveur de la mairie ;
 // 4. relaie la dernière annonce signée de la mairie (consigne, accusés de réception).
@@ -61,7 +61,7 @@ function lire(): Garde {
 type Etat = Garde & {
   enMarche: boolean
   erreur: string
-  // Téléphones vigiPop reliés en ce moment
+  // Téléphones VigiPop reliés en ce moment
   voisins: string[]
   // Ordinateur de la mairie : fermé, visible (en attente), relié
   mairie: 'ferme' | 'attente' | 'relie'
@@ -203,13 +203,13 @@ export async function transmettreSms(texte: string, telephone: string, commune: 
   return true
 }
 
-// Version « passerelle » : le SMS écrit par vigiPop part vers l'ordinateur sans que personne ne touche au téléphone
+// Version « passerelle » : le SMS écrit par VigiPop part vers l'ordinateur sans que personne ne touche au téléphone
 let lecture: Promise<void> = Promise.resolve()
 function smsRecu(texte: string, de: string) {
   lecture = lecture.then(async () => {
     const cle = etat.cles[COMMUNE_ID]
     // Clé pas encore reçue : montré à l'agent plutôt que perdu
-    if (!cle) return changer({ sms: texte, erreur: 'Ce téléphone n’a pas la clé de la commune : ouvrez vigiPop une fois avec Internet.' })
+    if (!cle) return changer({ sms: texte, erreur: 'Ce téléphone n’a pas la clé de la commune : ouvrez VigiPop une fois avec Internet.' })
     recevoir(JSON.stringify(await chiffrerDemande(demandeDepuisSms(texte, de), COMMUNE_ID, cle.chiffre)))
     changer({ smsTransmis: etat.smsTransmis + 1 })
   }).catch(() => changer({ sms: texte }))

@@ -26,7 +26,7 @@ export default function Confirmation() {
   const listeBesoins = besoins.filter((b) => demande.besoins.includes(b.id)).map((b) => b.label)
 
   // Repli SMS : un SMS passe souvent quand Internet ne passe plus. Téléphone de la mairie si elle
-  // en a un (espace mairie, « Sans réseau »), sinon numéro commun de vigiPop (VITE_SMS_CELLULE) ; sans numéro, l'habitant choisit.
+  // en a un (espace mairie, « Sans réseau »), sinon numéro commun de VigiPop (VITE_SMS_CELLULE) ; sans numéro, l'habitant choisit.
   const numeroSms = numeroCommune || (import.meta.env.VITE_SMS_CELLULE as string | undefined) || (serveur ? '' : numeroSmsDemo)
   const texteSms = [
     // Le code dit au numéro commun à quelle mairie remettre la demande (migration 0030)
@@ -45,9 +45,9 @@ export default function Confirmation() {
   const lienSms = `sms:${numeroSms.replace(/\s/g, '')}?&body=${encodeURIComponent(texteSms)}`
 
   const partager = async () => {
-    const texte = `Je suis en contact avec la cellule de crise de ${commune} via vigiPop (réf. ${demande.reference}). Situation : ${situation}.`
+    const texte = `Je suis en contact avec la cellule de crise de ${commune} via VigiPop (réf. ${demande.reference}). Situation : ${situation}.`
     try {
-      if (navigator.share) await navigator.share({ title: 'vigiPop', text: texte })
+      if (navigator.share) await navigator.share({ title: 'VigiPop', text: texte })
       else window.location.href = `sms:?&body=${encodeURIComponent(texte)}`
     } catch {
       // Partage annulé par l'utilisateur

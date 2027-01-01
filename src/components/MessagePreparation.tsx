@@ -22,7 +22,7 @@ export default function MessagePreparation() {
       {relaisPret &&
         (actif ? (
           <span className="texte-doux" style={{ lineHeight: 1.4 }}>
-            Votre relais sans réseau est activé. Laissez vigiPop ouvert, même écran éteint.
+            Votre relais sans réseau est activé. Laissez VigiPop ouvert, même écran éteint.
           </span>
         ) : (
           <>

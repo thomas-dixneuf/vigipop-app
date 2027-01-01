@@ -1,4 +1,4 @@
-// vigiPop — fonction serveur « recevoir-relais » (Supabase Edge Function, Deno)
+// VigiPop — fonction serveur « recevoir-relais » (Supabase Edge Function, Deno)
 // Un téléphone qui retrouve Internet dépose ici les demandes chiffrées qu'il transportait pour ses voisins
 // (docs/RELAIS-BLUETOOTH.md). Elles sont déchiffrées avec la clé de la commune, puis enregistrées sans doublon.
 // À garder avec « Verify JWT » activé : seule une session de l'app (même anonyme) peut déposer.

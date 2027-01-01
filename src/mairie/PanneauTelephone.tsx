@@ -37,8 +37,8 @@ export default function PanneauTelephone({
       )}
       <h3 className="mairie-intertitre">Par un téléphone de la mairie (facultatif)</h3>
       <p className="texte-doux" style={{ fontSize: 15, lineHeight: 1.5 }}>
-        Utile si la mairie perd Internet. Posé près de l’ordinateur, il apporte seul les demandes passées de téléphone en téléphone et les SMS d’aide écrits par vigiPop. Sur ce téléphone Android,
-        installez vigiPop version « passerelle », puis : Mon profil, « Relais sans réseau », « Relier à l’ordinateur de la mairie ».
+        Utile si la mairie perd Internet. Posé près de l’ordinateur, il apporte seul les demandes passées de téléphone en téléphone et les SMS d’aide écrits par VigiPop. Sur ce téléphone Android,
+        installez VigiPop version « passerelle », puis : Mon profil, « Relais sans réseau », « Relier à l’ordinateur de la mairie ».
       </p>
       {!bluetoothPossible ? (
         <p style={{ fontSize: 15 }}>Ce navigateur ne sait pas se relier à un téléphone. Ouvrez l’espace mairie avec Chrome ou Edge.</p>
@@ -73,7 +73,7 @@ export default function PanneauTelephone({
             </span>
             <span className="texte-doux" style={{ fontSize: 14 }}>
               Avec {aDiffuser.ouverts.length} lieu{aDiffuser.ouverts.length > 1 ? 'x' : ''} ouvert{aDiffuser.ouverts.length > 1 ? 's' : ''}. Tous les habitants ne la
-              recevront pas : seulement ceux qu’un téléphone vigiPop croise.
+              recevront pas : seulement ceux qu’un téléphone VigiPop croise.
             </span>
           </div>
           <button type="button" className="mairie-bouton" disabled={diffusee} onClick={onDiffuser}>
@@ -87,7 +87,7 @@ export default function PanneauTelephone({
   )
 }
 
-// Numéro commun de vigiPop, réglé à la construction de l'app (docs/SMS.md)
+// Numéro commun de VigiPop, réglé à la construction de l'app (docs/SMS.md)
 const numeroCommun = !!import.meta.env.VITE_SMS_CELLULE
 
 // Facultatif : sans ce numéro, les SMS passent par le numéro commun, s'il existe
@@ -110,7 +110,7 @@ function NumeroSms({ numero, communeId }: { numero: string; communeId: string })
         <input className="mairie-champ" type="tel" maxLength={20} value={valeur} onChange={(e) => setValeur(e.target.value)} />
         <span className="texte-doux" style={{ fontSize: 14, lineHeight: 1.45 }}>
           {numeroCommun
-            ? 'Sans numéro ici, les SMS passent par le numéro commun de vigiPop et s’affichent quand cet ordinateur a Internet.'
+            ? 'Sans numéro ici, les SMS passent par le numéro commun de VigiPop et s’affichent quand cet ordinateur a Internet.'
             : 'Sans numéro ici, l’habitant choisit lui-même à qui envoyer son SMS.'}
         </span>
       </label>
