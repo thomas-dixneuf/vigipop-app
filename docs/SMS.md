@@ -13,8 +13,8 @@ téléphone de la cellule de crise), et la connexion reste en mode démo.
 
 ## 1. Recevoir les SMS de secours dans le tableau de bord
 
-**Un numéro unique vigiPop pour toutes les communes** (choix de Thomas, 22/12/2026). Le SMS écrit par l'app contient le nom de la
-commune et un code (fin de son identifiant) : vigiPop remet la demande à la bonne mairie, qui n'a rien à installer.
+**Un numéro unique VigiPop pour toutes les communes** (choix de Thomas, 22/12/2026). Le SMS écrit par l'app contient le nom de la
+commune et un code (fin de son identifiant) : VigiPop remet la demande à la bonne mairie, qui n'a rien à installer.
 En option, une mairie qui veut tenir sans Internet ajoute son propre téléphone : son numéro passe alors avant le numéro commun.
 
 ### Choisir la passerelle
@@ -46,7 +46,7 @@ par SMS reçu (à vérifier sur le devis de la passerelle choisie).
 - SMS pré-rédigé par l'app : référence, situation, besoins, nombre de personnes, lieu et prénom
   sont relus automatiquement.
 - Commune non reconnue (SMS écrit à la main, sans code) : le SMS n'est remis à aucune mairie. Il est gardé 30 jours dans la table
-  `sms_non_attribues`, que l'équipe vigiPop doit surveiller pendant une crise. **Personne n'est prévenu automatiquement.**
+  `sms_non_attribues`, que l'équipe VigiPop doit surveiller pendant une crise. **Personne n'est prévenu automatiquement.**
 - SMS libre reçu sur un numéro réservé à une commune : la demande est créée avec le texte complet, une référence
   `SMS-xxxx` et le numéro de l'expéditeur. La mairie lit le message et rappelle.
 - Si le numéro commun tombe en panne, toutes les communes sont touchées : à prévoir avec l'opérateur choisi.
@@ -56,9 +56,9 @@ par SMS reçu (à vérifier sur le devis de la passerelle choisie).
 
 ### Si l'ordinateur de la mairie n'a pas Internet
 La passerelle ci-dessus a besoin d'Internet des deux côtés. Sans Internet, l'habitant envoie son SMS à un vrai mobile de la
-mairie (numéro réglé dans l'espace mairie, page « Sans réseau », ou `VITE_SMS_CELLULE`). vigiPop le traite seul :
+mairie (numéro réglé dans l'espace mairie, page « Sans réseau », ou `VITE_SMS_CELLULE`). VigiPop le traite seul :
 - téléphone Android de la mairie avec la version « passerelle », relié en Bluetooth : le SMS devient une fiche sans aucun geste ;
-- avec l'app normale : « Partager » le SMS, choisir vigiPop, « Transmettre » ;
+- avec l'app normale : « Partager » le SMS, choisir VigiPop, « Transmettre » ;
 - sinon : page « Sans réseau », « En collant un SMS reçu ».
 La demande part sur le serveur au retour d'Internet, sans doublon. Détails : `docs/RELAIS-BLUETOOTH.md`.
 Le SMS a besoin d'une antenne qui fonctionne : il ne remplace ni le 112, ni le relais entre téléphones.
@@ -76,7 +76,7 @@ Supabase envoie lui-même le code (« OTP ») par la passerelle choisie.
    (Twilio, MessageBird, Vonage, Textlocal…) et renseigner ses identifiants **dans Supabase
    seulement**.
 2. Dans **SMS message**, garder `{{ .Code }}` dans le texte, par exemple :
-   `Vigipop : votre code de connexion est {{ .Code }}. Il expire dans 10 minutes.`
+   `VigiPop : votre code de connexion est {{ .Code }}. Il expire dans 10 minutes.`
 3. Dans `.env.production`, ajouter `VITE_CONNEXION_PAR=sms` et `VITE_CONNEXION_SMS=1`.
 
 Tant que `VITE_CONNEXION_SMS` n'est pas à `1`, l'app garde la connexion de démonstration

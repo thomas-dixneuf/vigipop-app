@@ -76,7 +76,7 @@ export async function verifierCode(valeur: string, code: string, type: TypeCode)
       ? await serveur.auth.verifyOtp({ phone: numeroInternational(valeur), token: code, type: type as 'sms' | 'phone_change' })
       : await serveur.auth.verifyOtp({ email: valeur.trim().toLowerCase(), token: code, type: type as 'email' | 'email_change' })
     const panne = panneConnexion(error)
-    if (panne) return panne === 'reseau' ? "Pas de réseau pour l'instant. Réessayez dès que possible." : 'Le serveur vigiPop a un problème, votre code est peut-être bon. Réessayez dans quelques minutes.'
+    if (panne) return panne === 'reseau' ? "Pas de réseau pour l'instant. Réessayez dès que possible." : 'Le serveur VigiPop a un problème, votre code est peut-être bon. Réessayez dans quelques minutes.'
     return error
       ? `Code incorrect ou expiré. Vérifiez ${parSms ? 'le SMS' : "l'e-mail (et les courriers indésirables)"}, ou demandez un nouveau code.`
       : null

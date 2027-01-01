@@ -20,7 +20,7 @@ iPhone : Apple arrête le Bluetooth des apps en arrière-plan et ne relie pas fa
 2. Edge Functions : déployer `recevoir-relais` (`supabase/functions/recevoir-relais/index.ts`), **Verify JWT activé**.
    Redéployer aussi `recevoir-sms` s'il est utilisé.
 3. Ouvrir l'espace mairie une fois avec Internet, sur chaque ordinateur de la cellule : la clé de la commune y est créée ou copiée.
-4. Chaque téléphone doit avoir ouvert vigiPop une fois avec Internet **après** l'étape 3 : il reçoit la clé publique.
+4. Chaque téléphone doit avoir ouvert VigiPop une fois avec Internet **après** l'étape 3 : il reçoit la clé publique.
 
 Sans ces étapes, l'app et l'espace mairie fonctionnent comme avant.
 
@@ -33,13 +33,13 @@ Un relais découvert pendant la coupure arrive trop tard. L'app le propose donc 
 
 ## Téléphone de la mairie : SMS lus automatiquement
 En option, pour une mairie qui veut recevoir les SMS même sans Internet : un téléphone Android avec sa carte SIM, posé et branché
-près de l'ordinateur. Sans lui, les SMS passent par le numéro commun de vigiPop (`docs/SMS.md`).
-1. Installer la version « passerelle » de vigiPop (hors Play Store, `vigipop-passerelle-mairie.apk` ; essai : `vigipop-passerelle-essai.apk`).
-   Android 15 et plus : Réglages → Applications → vigiPop → ⋮ → « Autoriser les paramètres restreints » si la permission SMS est grisée.
+près de l'ordinateur. Sans lui, les SMS passent par le numéro commun de VigiPop (`docs/SMS.md`).
+1. Installer la version « passerelle » de VigiPop (hors Play Store, `vigipop-passerelle-mairie.apk` ; essai : `vigipop-passerelle-essai.apk`).
+   Android 15 et plus : Réglages → Applications → VigiPop → ⋮ → « Autoriser les paramètres restreints » si la permission SMS est grisée.
 2. Mon profil → « Relais sans réseau » → « Relier à l'ordinateur de la mairie », accepter Bluetooth et SMS.
 3. Espace mairie, page « Sans réseau » : relier le téléphone et enregistrer son numéro. L'app des habitants y adresse ses SMS.
 
-Le SMS écrit par vigiPop devient une fiche sur l'ordinateur, sans aucun geste d'un agent. S'il a Internet, le téléphone dépose aussi la
+Le SMS écrit par VigiPop devient une fiche sur l'ordinateur, sans aucun geste d'un agent. S'il a Internet, le téléphone dépose aussi la
 demande sur le serveur, sans doublon. Les SMS qui ne commencent pas par « VIGIPOP » sont ignorés : ni gardés, ni transmis.
 L'app doit rester ouverte : un SMS reçu téléphone éteint ou app fermée n'est pas repris, il faut alors le partager ou le coller.
 Google interdit cette lecture sur le Play Store (réservée aux messageries) : la permission n'est que dans `android/app/src/passerelle`.
@@ -52,7 +52,7 @@ le relais la transportent. Quand la mairie l'a reçue et que la réponse revient
 « Relier un téléphone ». Garder les deux à quelques mètres. Si l'agent se déplace, il collecte les demandes des téléphones croisés
 et les apporte en revenant : la liaison reprend seule.
 
-**SMS** : lus seuls par le téléphone de la mairie (ci-dessus). En dépannage, un agent les partage vers vigiPop ou les colle sur l'ordinateur.
+**SMS** : lus seuls par le téléphone de la mairie (ci-dessus). En dépannage, un agent les partage vers VigiPop ou les colle sur l'ordinateur.
 
 **Consigne** : pendant une coupure, la cellule peut la « faire passer » au téléphone relié. Elle n'atteint que les téléphones
 croisés. Le mode crise ne peut pas être déclenché ni terminé sans Internet.
@@ -76,14 +76,14 @@ croisés. Le mode crise ne peut pas être déclenché ni terminé sans Internet.
 
 ## À mesurer sur de vrais téléphones (pas encore fait)
 Version d'essai : https://github.com/thomas-dixneuf/vigipop-app/releases/download/android-essai/vigipop-essai.apk
-1. Deux Android, relais activé, mode avion puis Bluetooth et Wi-Fi rallumés. Temps avant « 1 téléphone vigiPop relié ».
+1. Deux Android, relais activé, mode avion puis Bluetooth et Wi-Fi rallumés. Temps avant « 1 téléphone VigiPop relié ».
 2. S'éloigner : distance de perte en intérieur, puis dehors. Revenir : temps de reprise.
 3. Écrans éteints 10 minutes : la demande passe-t-elle encore ?
 4. Batterie après 1 heure de relais.
 5. Un téléphone et l'ordinateur (Chrome), Internet coupé des deux côtés : une demande et un SMS partagé arrivent-ils ?
 
 ## Limites
-- Il faut assez de téléphones vigiPop Android proches, relais activé. En zone peu dense, ou au début du projet, rien ne passera.
+- Il faut assez de téléphones VigiPop Android proches, relais activé. En zone peu dense, ou au début du projet, rien ne passera.
 - Il faut de l'électricité ou de la batterie. Google Play Services est nécessaire (pas les Huawei récents).
 - La réponse écrite de la mairie et son suivi ne reviennent pas par le relais : seulement « reçue ».
 - Si l'app Android est fermée par l'utilisateur, le relais s'arrête.

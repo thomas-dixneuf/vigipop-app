@@ -169,7 +169,7 @@ export default function Signaler() {
               onBasculer={(t) => setMateriels((liste) => (liste.includes(t) ? liste.filter((m) => m !== t) : [...liste, t]))}
               onAjouter={(saisie) => setMateriels((liste) => ajouterPrecisions('materiel', liste, saisie))}
               question="De quel matériel avez-vous besoin ?"
-              aide="vigiPop cherchera un voisin qui prête ce matériel. Vous ne savez pas ? Envoyez quand même : la mairie s’en occupe."
+              aide="VigiPop cherchera un voisin qui prête ce matériel. Vous ne savez pas ? Envoyez quand même : la mairie s’en occupe."
             />
           )}
           <div className="carte" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '6px 6px 6px 14px', marginTop: 4 }}>

@@ -110,7 +110,7 @@ public class RelaisProchePlugin extends Plugin {
         lirePartage(intent);
     }
 
-    // SMS partagé par un agent (« Partager » dans l'app Messages, puis vigiPop)
+    // SMS partagé par un agent (« Partager » dans l'app Messages, puis VigiPop)
     private void lirePartage(Intent intent) {
         if (intent == null || !Intent.ACTION_SEND.equals(intent.getAction())) return;
         String texte = intent.getStringExtra(Intent.EXTRA_TEXT);
@@ -122,7 +122,7 @@ public class RelaisProchePlugin extends Plugin {
         notifyListeners("partage", m, true);
     }
 
-    // vigiPop n'apparaît dans « Partager » que sur le téléphone d'un agent relié à l'ordinateur
+    // VigiPop n'apparaît dans « Partager » que sur le téléphone d'un agent relié à l'ordinateur
     private void accepterPartage(boolean oui) {
         getContext().getPackageManager().setComponentEnabledSetting(
             new ComponentName(getContext(), "fr.vigipop.app.PartageSms"),
@@ -131,7 +131,7 @@ public class RelaisProchePlugin extends Plugin {
         );
     }
 
-    // ─── Version « passerelle » : SMS d'aide écrits par vigiPop, lus sans intervention ───
+    // ─── Version « passerelle » : SMS d'aide écrits par VigiPop, lus sans intervention ───
 
     private boolean passerelle() {
         try {

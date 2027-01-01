@@ -5,7 +5,7 @@ const etapes: { titre: string; texte: string; illustration: ReactNode }[] = [
   {
     titre: 'En pleine crise, chaque minute compte',
     texte:
-      "Lors d'une inondation ou d'une tempête, votre mairie doit savoir vite qui a besoin d'aide, et où. Avec vigiPop, vous lui transmettez votre situation en 30 secondes.",
+      "Lors d'une inondation ou d'une tempête, votre mairie doit savoir vite qui a besoin d'aide, et où. Avec VigiPop, vous lui transmettez votre situation en 30 secondes.",
     illustration: (
       <svg width="220" height="220" viewBox="0 0 240 240" role="img" aria-label="Une horloge : chaque minute compte">
         <circle cx="120" cy="120" r="110" fill="#B0DDE6" />
@@ -20,7 +20,7 @@ const etapes: { titre: string; texte: string; illustration: ReactNode }[] = [
   {
     titre: 'Vos voisins sont la première aide',
     texte:
-      "Héberger une famille, prêter une pompe, conduire quelqu'un : la solidarité existe déjà. vigiPop aide votre commune à l'organiser, pour que l'aide arrive au bon endroit.",
+      "Héberger une famille, prêter une pompe, conduire quelqu'un : la solidarité existe déjà. VigiPop aide votre commune à l'organiser, pour que l'aide arrive au bon endroit.",
     illustration: (
       <svg width="220" height="220" viewBox="0 0 240 240" role="img" aria-label="Des voisins qui s'entraident">
         <circle cx="120" cy="120" r="110" fill="#B0DDE6" />
@@ -35,7 +35,7 @@ const etapes: { titre: string; texte: string; illustration: ReactNode }[] = [
   {
     titre: 'Préparé avant, utile pendant',
     texte:
-      "Indiquez dès aujourd'hui ce que vous pourriez offrir. Le jour où une catastrophe frappe, votre commune sait déjà sur qui compter. vigiPop ne remplace jamais les secours : en danger, appelez le 112.",
+      "Indiquez dès aujourd'hui ce que vous pourriez offrir. Le jour où une catastrophe frappe, votre commune sait déjà sur qui compter. VigiPop ne remplace jamais les secours : en danger, appelez le 112.",
     illustration: (
       <svg width="220" height="220" viewBox="0 0 240 240" role="img" aria-label="Un bouclier : préparé à l'avance">
         <circle cx="120" cy="120" r="110" fill="#B0DDE6" />

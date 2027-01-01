@@ -1,5 +1,5 @@
-// Vigipop — fonction serveur « recevoir-sms » (Supabase Edge Function, Deno)
-// La passerelle SMS de vigiPop (un numéro pour toutes les communes) appelle cette adresse à chaque SMS reçu :
+// VigiPop — fonction serveur « recevoir-sms » (Supabase Edge Function, Deno)
+// La passerelle SMS de VigiPop (un numéro pour toutes les communes) appelle cette adresse à chaque SMS reçu :
 //   https://<projet>.supabase.co/functions/v1/recevoir-sms?cle=<SMS_CLE_WEBHOOK>
 // La commune est lue dans le SMS (migration 0030). Numéro réservé à une commune : ajouter &commune=<id de la commune>.
 // Le SMS devient une demande dans le tableau de bord mairie (étiquette « Reçue par SMS »).

@@ -46,16 +46,16 @@ export default function Notifications() {
         )}
         {alertes === 'denied' && (
           <p className="carte texte-doux" style={{ lineHeight: 1.4 }}>
-            Les alertes sont bloquées pour vigiPop. Pour les recevoir, autorisez les notifications de vigiPop dans les réglages du téléphone (ou du navigateur).
+            Les alertes sont bloquées pour VigiPop. Pour les recevoir, autorisez les notifications de VigiPop dans les réglages du téléphone (ou du navigateur).
           </p>
         )}
         {alertes === 'impossible' && (
           <p className="carte texte-doux" style={{ lineHeight: 1.4 }}>
-            Ce navigateur ne permet pas les alertes. Sur iPhone, ajoutez d'abord vigiPop à l'écran d'accueil (Partager → Sur l'écran d'accueil).
+            Ce navigateur ne permet pas les alertes. Sur iPhone, ajoutez d'abord VigiPop à l'écran d'accueil (Partager → Sur l'écran d'accueil).
           </p>
         )}
         <p className="texte-doux" style={{ fontSize: 13, lineHeight: 1.4 }}>
-          vigiPop complète l'alerte officielle FR-Alert, il ne la remplace pas. En cas de danger immédiat, appelez le 112.
+          VigiPop complète l'alerte officielle FR-Alert, il ne la remplace pas. En cas de danger immédiat, appelez le 112.
         </p>
 
         {notifications.length === 0 ? (

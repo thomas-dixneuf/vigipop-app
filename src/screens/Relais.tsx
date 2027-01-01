@@ -44,13 +44,13 @@ export default function Relais() {
               <strong>Faire relais quand Internet manque</strong>
               <span className="texte-doux">
                 Pendant une crise ou une coupure, votre téléphone passe les demandes d'aide chiffrées à ceux qu'il croise, par Bluetooth et Wi-Fi, jusqu'à la mairie.
-                Vous ne pouvez pas les lire. Il utilise un peu plus de batterie. Laissez vigiPop ouvert, même écran éteint.
+                Vous ne pouvez pas les lire. Il utilise un peu plus de batterie. Laissez VigiPop ouvert, même écran éteint.
               </span>
             </span>
           </label>
           {!cles[communeActiveId] && (
             <span className="texte-doux">
-              {communeAffichee} n'a pas encore préparé le relais, ou ce téléphone n'a pas eu Internet depuis. Ouvrez vigiPop une fois avec Internet.
+              {communeAffichee} n'a pas encore préparé le relais, ou ce téléphone n'a pas eu Internet depuis. Ouvrez VigiPop une fois avec Internet.
             </span>
           )}
           {actif && enMarche && (
@@ -66,7 +66,7 @@ export default function Relais() {
             </h2>
             <ul role="status" style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 8, fontSize: 15, lineHeight: 1.4 }}>
               <li>
-                <strong>{voisins.length}</strong> {voisins.length > 1 ? 'téléphones vigiPop reliés' : 'téléphone vigiPop relié'}
+                <strong>{voisins.length}</strong> {voisins.length > 1 ? 'téléphones VigiPop reliés' : 'téléphone VigiPop relié'}
                 {!enMarche && ' (démarrage…)'}
               </li>
               <li>
@@ -99,12 +99,12 @@ export default function Relais() {
               <span style={{ fontSize: 15, lineHeight: 1.45 }}>
                 {smsAuto === 'oui' ? (
                   <>
-                    <strong>SMS d'aide lus automatiquement : {smsTransmis}.</strong> Laissez ce téléphone branché, vigiPop ouvert, près de l'ordinateur.
+                    <strong>SMS d'aide lus automatiquement : {smsTransmis}.</strong> Laissez ce téléphone branché, VigiPop ouvert, près de l'ordinateur.
                   </>
                 ) : smsAuto === 'refusee' ? (
-                  'SMS : autorisation refusée. Accordez-la dans les réglages Android de vigiPop, puis rouvrez la liaison.'
+                  'SMS : autorisation refusée. Accordez-la dans les réglages Android de VigiPop, puis rouvrez la liaison.'
                 ) : (
-                  'SMS : partagez-les vers vigiPop. Pour une lecture automatique, installez la version « passerelle » sur le téléphone de la mairie.'
+                  'SMS : partagez-les vers VigiPop. Pour une lecture automatique, installez la version « passerelle » sur le téléphone de la mairie.'
                 )}
               </span>
               <button type="button" className="bouton bouton--contour" style={{ minHeight: 48, fontSize: 16 }} onClick={() => void fermerMairie()}>
@@ -137,7 +137,7 @@ function SmsPartage({ texte, commune, relie }: { texte: string; commune: string;
         Numéro de l'expéditeur
         <input style={champ} type="tel" maxLength={20} value={telephone} onChange={(e) => setTelephone(e.target.value)} />
       </label>
-      {echec && <span role="alert">Impossible : ce téléphone n'a pas encore la clé de la commune. Ouvrez vigiPop une fois avec Internet.</span>}
+      {echec && <span role="alert">Impossible : ce téléphone n'a pas encore la clé de la commune. Ouvrez VigiPop une fois avec Internet.</span>}
       <button type="button" className="bouton bouton--principal" onClick={() => void transmettreSms(texte, telephone, commune).then((ok) => setEchec(!ok))}>
         Transmettre
       </button>

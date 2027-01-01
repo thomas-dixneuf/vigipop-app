@@ -1,6 +1,6 @@
-# Vigipop — consignes pour Claude Code
+# VigiPop — consignes pour Claude Code
 
-Vigipop est une startup à impact social : identification, localisation et assistance des
+VigiPop est une startup à impact social : identification, localisation et assistance des
 personnes sinistrées lors de catastrophes. Cette app est la partie citoyenne. Elle complète
 les secours et l'alerte officielle (FR-Alert), elle ne les remplace jamais.
 
@@ -82,10 +82,10 @@ les secours et l'alerte officielle (FR-Alert), elle ne les remplace jamais.
   demande en cours. Au retour,
   message « votre compte a été effacé » et recréation pré-remplie. La demande d'aide n'exige jamais de compte.
 - **Géolocalisation** (migration 0015) : avec l'accord de l'habitant (désactivé par défaut), l'app affiche les services
-  de la commune Vigipop où il se trouve (`commune_a_proximite`, centre et rayon réglés par la mairie). La position sert
+  de la commune VigiPop où il se trouve (`commune_a_proximite`, centre et rayon réglés par la mairie). La position sert
   au calcul et n'est **jamais enregistrée**. Une demande en cours reste suivie par sa commune (pas de bascule) ; les
   missions et l'abonnement aux alertes restent sur sa commune. Hors couverture : « cette ville n'utilise pas encore
-  Vigipop », le 112 reste affiché. Les **statistiques de passage** sont un accord séparé, facultatif, jamais coché
+  VigiPop », le 112 reste affiché. Les **statistiques de passage** sont un accord séparé, facultatif, jamais coché
   d'office : rien n'est collecté ni revendu tant que le cadre (agrégation, seuils, avis CNIL) n'est pas validé.
 - **Adresses vérifiées** : toute saisie de commune ou d'adresse passe par `ChampAdresse` (liste du géocodeur officiel
   IGN/BAN ; sans réponse, liste embarquée `src/data/adressesEmbarquees.ts`). Inscription, profil, foyer, hébergement et
@@ -101,8 +101,8 @@ les secours et l'alerte officielle (FR-Alert), elle ne les remplace jamais.
   aide à une personne, mises en relation) ; hors crise, page « Demandes » seulement s'il en reste une ouverte) ;
   Réseau d'entraide (`#/mairie/reseau`, toute l'année, onglets Habitants volontaires, Protection civile, Entreprises :
   plus de page « Renforts » séparée, choix de Thomas 18/12/2026) ; Lieux d'accueil ;
-  Journal et bilan ; tout en bas du menu, « Paramètres » (risques du DICRIM, qui deviennent les modèles d'alerte de crise, visiteurs géolocalisés ; réglage technique des notifications replié, pour l'équipe Vigipop). Hors crise, l'Accueil sert aussi à tracer ou importer les zones exposées.
-  En crise, un bandeau rouge pleine largeur « Crise en cours depuis HH:MM » sous l'en-tête, « À faire maintenant » en panneau blanc à filet Bleu Vigipop. À la première connexion, la mairie renseigne d'abord les risques de sa commune ; elle peut passer
+  Journal et bilan ; tout en bas du menu, « Paramètres » (risques du DICRIM, qui deviennent les modèles d'alerte de crise, visiteurs géolocalisés ; réglage technique des notifications replié, pour l'équipe VigiPop). Hors crise, l'Accueil sert aussi à tracer ou importer les zones exposées.
+  En crise, un bandeau rouge pleine largeur « Crise en cours depuis HH:MM » sous l'en-tête, « À faire maintenant » en panneau blanc à filet Bleu VigiPop. À la première connexion, la mairie renseigne d'abord les risques de sa commune ; elle peut passer
   l'étape (« Je ne les connais pas encore ») : rappel permanent sur l'Accueil et écran de nouveau proposé chaque semaine. **Hors crise**, seules les infos de la
   mairie s'affichent (Demandes d'aide absente du menu ; une demande reçue hors crise s'annonce sur l'Accueil). Le nom de la commune vient du compte
   (pas de renommage) ; son centre est trouvé automatiquement. Pas de sigle sans explication (TIM → « zones exposées »).
@@ -127,20 +127,20 @@ les secours et l'alerte officielle (FR-Alert), elle ne les remplace jamais.
   au téléphone d'un agent. Demandes **chiffrées** pour la commune, annonces de la mairie **signées** : ne jamais relayer en clair.
   Format des paquets en double (`src/relais/paquets.ts` et `supabase/functions/recevoir-relais`) : modifier les deux ensemble.
   **Avant la crise** (migration 0029) : relais proposé dans « Se préparer », message de la mairie à tous les habitants (« Prévenir avant une crise »).
-  **SMS traités par vigiPop, pas par les agents** (Thomas, 22/12) : **numéro unique vigiPop** pour toutes les communes
+  **SMS traités par VigiPop, pas par les agents** (Thomas, 22/12) : **numéro unique VigiPop** pour toutes les communes
   (`VITE_SMS_CELLULE`, code de la commune dans le SMS, migration 0030) ; en option, téléphone de la mairie (`communes.numero_sms`) en version « passerelle » (`android/app/src/passerelle`, jamais sur le Play Store). Permission SMS interdite dans l'app des habitants.
   Le plugin Android ne fait que transporter. Toujours dire « sans garantie d'arrivée » ; iPhone et navigateur : rien n'est affiché.
-- **Textes** : jamais « jour J » (Thomas, 22/12/2026) : « en cas de crise » ou « le moment venu ». vigiPop agit (il montre, propose, prévient) et la mairie organise. Écriture inclusive dans les questionnaires habitants (« Blessé(e) », « Sinistré(e) »). Pas de besoin
+- **Textes** : jamais « jour J » (Thomas, 22/12/2026) : « en cas de crise » ou « le moment venu ». VigiPop agit (il montre, propose, prévient) et la mairie organise. Écriture inclusive dans les questionnaires habitants (« Blessé(e) », « Sinistré(e) »). Pas de besoin
   « Animaux » dans la demande d'aide. « Je suis en sécurité » peut être annulé (avec confirmation).
 - Accessibilité : zones tactiles ≥ 44 px, vrais `<button>` et `<a>`, contrastes AA.
 
 ## Charte
-**Nom** : la marque s'écrit **vigiPop** (choix de Thomas, 13/12/2026), comme sur le site, dans tous les textes de l'app, de
+**Nom** : la marque s'écrit **VigiPop**, V et P majuscules (choix de Thomas, 01/01/2027, remplace « vigiPop » du 13/12/2026), comme sur le site, dans tous les textes de l'app, de
 l'espace mairie et des notifications (identifiants techniques inchangés : `vigipop-demo`, `vigipop_*`…).
-**Cohérence app / mairie / site** (20/12/2026) : surtitres sans capitales (13 px, gras, Bleu vigiPop) ; choix en cours
-(puce, onglet de page, filtre) en Bleu vigiPop, le noir restant au repère du menu ou de la barre ; aucune couleur hors
+**Cohérence app / mairie / site** (20/12/2026) : surtitres sans capitales (13 px, gras, Bleu VigiPop) ; choix en cours
+(puce, onglet de page, filtre) en Bleu VigiPop, le noir restant au repère du menu ou de la barre ; aucune couleur hors
 charte sur les cartes (zones exposées en bleu clair à bord pointillé Bleu profond, demandes en orange, « vous êtes ici » en noir).
-Variables dans `src/index.css`. Le **Bleu vigiPop** `#1B5B78` est la couleur dominante de la marque (choix de Thomas, 19/12/2026 :
+Variables dans `src/index.css`. Le **Bleu VigiPop** `#1B5B78` est la couleur dominante de la marque (choix de Thomas, 19/12/2026 :
 « la couleur dominante qui fait la DA ») : écran de lancement en plein bleu, en-têtes (accueil, espace mairie, site), boutons
 principaux, blocs forts (`.bloc--nuit`). **Bleu profond** `#12384A` (`--bleu-nuit`) pour le texte fort, **Bleu clair** `#B0DDE6` en accent
 (boutons secondaires, consignes, entraide), beaucoup de **blanc** et de bleus doux (`--bleu-voile`, `--bleu-doux`). Le **noir**
@@ -150,8 +150,8 @@ lisibilité »). Pas de rose ni
 d'autre couleur vive (refusés par Thomas : « on perd la DA »). L'**orange** (`--urgence`) est réservé aux
 gestes urgents ; le **rouge** (`--danger`) au 112 et au repère « Crise en cours » de l'accueil en crise ; le **bleu clair** (`--consigne`, #B0DDE6) aux consignes de crise (plus d'ambre, choix de Thomas, 04/12/2026) ; pas de violet. Polices embarquées (`@fontsource`) :
 **Outfit** 600 pour les titres (choix de Thomas 19/12/2026 : même police sur le site, l'app et l'espace mairie), **Plus Jakarta Sans** pour le texte.
-Socle commun site / app / mairie (19/12/2026) : mêmes couleurs, Bleu Vigipop dominant, même orange et même rouge, bouton principal
-Bleu Vigipop à texte blanc (blanc à texte Bleu profond sur fond bleu), bouton secondaire bleu clair, arrondis 14 px (boutons).
+Socle commun site / app / mairie (19/12/2026) : mêmes couleurs, Bleu VigiPop dominant, même orange et même rouge, bouton principal
+Bleu VigiPop à texte blanc (blanc à texte Bleu profond sur fond bleu), bouton secondaire bleu clair, arrondis 14 px (boutons).
 Chaque support garde son ambiance (photos du site, anneaux de l'app, mairie sobre).
 Motif : les **anneaux** du point du « i » (`src/components/Ondes.tsx`), animés doucement, jamais derrière un paragraphe
 ni en mode crise (seule la pulsation reste) ; animations coupées si l'utilisateur limite les animations.

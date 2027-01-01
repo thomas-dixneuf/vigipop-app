@@ -4,7 +4,7 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
-  // VITE_VUE=mairie : application « vigiPop Mairie » à installer sur l'ordinateur de la cellule de crise
+  // VITE_VUE=mairie : application « VigiPop Mairie » à installer sur l'ordinateur de la cellule de crise
   // (publiée dans le sous-dossier mairie/, avec son propre manifeste et son propre service worker)
   const env = loadEnv(mode, process.cwd(), 'VITE_')
   const mairie = env.VITE_VUE === 'mairie'
@@ -13,7 +13,7 @@ export default defineConfig(({ mode }) => {
   // APP_NATIVE=1 : version embarquée dans les applications Android et iOS (Capacitor, npm run natif:sync).
   // Les fichiers sont déjà dans l'application : pas de service worker (mise à jour par les stores).
   const natif = process.env.APP_NATIVE === '1'
-  // Politique de sécurité du contenu (docs/SECURITE.md) : la page ne charge du code que depuis vigiPop et ne parle
+  // Politique de sécurité du contenu (docs/SECURITE.md) : la page ne charge du code que depuis VigiPop et ne parle
   // qu'aux serveurs listés ici. Un texte piégé (nom, message) ne peut donc ni exécuter de script, ni envoyer
   // les données ailleurs. Pas dans les applis natives (Capacitor injecte son propre code) ni dans le fichier unique.
   const serveurSupabase = env.VITE_SUPABASE_URL ? new URL(env.VITE_SUPABASE_URL).host : ''
@@ -49,7 +49,7 @@ export default defineConfig(({ mode }) => {
         // Titre de la fenêtre de l'application installée
         name: 'titre-mairie',
         transformIndexHtml: (html: string) =>
-          mairie ? html.replace(/<title>[^<]*<\/title>/, `<title>vigiPop Mairie${demo}</title>`) : html,
+          mairie ? html.replace(/<title>[^<]*<\/title>/, `<title>VigiPop Mairie${demo}</title>`) : html,
       },
       {
         name: 'politique-securite',
@@ -86,8 +86,8 @@ export default defineConfig(({ mode }) => {
           ...(mairie
             ? {
                 id: './#/mairie',
-                name: `vigiPop Mairie${demo}`,
-                short_name: `vigiPop Mairie${demo}`,
+                name: `VigiPop Mairie${demo}`,
+                short_name: `VigiPop Mairie${demo}`,
                 description: 'Espace de la cellule de crise communale : demandes, carte, volontaires, alertes.',
                 start_url: './#/mairie',
                 orientation: 'any' as const,
@@ -95,8 +95,8 @@ export default defineConfig(({ mode }) => {
             : {
                 // Identité stable de l'app installée (Windows, Microsoft Store) : ne plus la changer
                 id: './',
-                name: 'vigiPop',
-                short_name: 'vigiPop',
+                name: 'VigiPop',
+                short_name: 'VigiPop',
                 categories: ['utilities', 'news'],
                 description: "Signaler sa situation, trouver de l'aide, aider ses voisins.",
                 start_url: './',

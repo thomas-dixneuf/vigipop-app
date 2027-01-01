@@ -30,7 +30,7 @@ public class RelaisService extends Service {
         );
         Notification notification = new NotificationCompat.Builder(this, CANAL)
             .setSmallIcon(android.R.drawable.stat_sys_data_bluetooth)
-            .setContentTitle("Relais vigiPop actif")
+            .setContentTitle("Relais VigiPop actif")
             .setContentText("Votre téléphone aide à faire passer les demandes sans Internet.")
             .setContentIntent(ouvrir)
             .setOngoing(true)

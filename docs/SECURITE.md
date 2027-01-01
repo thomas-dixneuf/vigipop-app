@@ -1,4 +1,4 @@
-# Sécurité de Vigipop
+# Sécurité de VigiPop
 
 Audit du 18/12/2026. Principe : la sécurité ne repose jamais sur l'écran. C'est le serveur (Supabase,
 règles RLS) qui décide qui lit et qui écrit. Une page cachée ou un bouton masqué ne protège rien.
@@ -25,7 +25,7 @@ règles RLS) qui décide qui lit et qui écrit. Une page cachée ou un bouton ma
   avec un mot de passe volé sans le code, puis une mairie sur une autre commune. Une seule attaque qui passe fait
   échouer la PR. **Toute nouvelle table ou fonction sensible ajoute sa ligne dans ce fichier.**
 - **Politique de sécurité du contenu** (CSP, `vite.config.ts`, 29/12/2026) : la page ne charge du code que depuis
-  vigiPop et ne parle qu'à Supabase, au géocodeur IGN/BAN et aux tuiles OpenStreetMap. Un texte piégé ne peut
+  VigiPop et ne parle qu'à Supabase, au géocodeur IGN/BAN et aux tuiles OpenStreetMap. Un texte piégé ne peut
   ni exécuter de script, ni envoyer les données ailleurs. Nouveau service extérieur : l'ajouter à `connect-src`.
 - **Dépendances** : `npm audit --omit=dev --audit-level=high` à chaque PR (ce qui est livré aux habitants).
 
@@ -37,7 +37,7 @@ tout le reste même si quelqu'un modifie l'app ou appelle la base directement av
 commune ne se fait que depuis le tableau de bord Supabase (`ajouter_commune`, fermée à l'app).
 
 ## Leçons des applis « vibecodées » (veille du 29/12/2026)
-| Cas réel | Cause | Chez vigiPop |
+| Cas réel | Cause | Chez VigiPop |
 |---|---|---|
 | Moltbook (janv. 2026), Lovable (CVE-2025-48757) | Base Supabase sans RLS, clé publique suffisante | RLS partout, vérifiée et attaquée à chaque PR |
 | Tea (juil. 2025, plaintes en nom collectif) | Stockage de fichiers ouvert (pièces d'identité) | Aucun stockage de fichiers ; aucune pièce demandée |

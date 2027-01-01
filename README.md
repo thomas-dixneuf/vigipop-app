@@ -1,8 +1,8 @@
-# Vigipop — application citoyenne (prototype)
+# VigiPop — application citoyenne (prototype)
 
 > Organiser l'imprévisible.
 
-Prototype de l'application mobile Vigipop, construit à partir des maquettes du 22/10/2026.
+Prototype de l'application mobile VigiPop, construit à partir des maquettes du 22/10/2026.
 C'est une **web app installable (PWA)** : elle s'ouvre dans le navigateur du téléphone et
 s'ajoute à l'écran d'accueil comme une application, sans passer par les stores.
 
@@ -26,9 +26,9 @@ s'ajoute à l'écran d'accueil comme une application, sans passer par les stores
   connecter ; en crise, on peut demander de l'aide et voir les consignes sans compte.
   Proposer son aide demande toujours un compte.
 - **Inscription** et **connexion** sur deux pages séparées, chacune avec un lien vers l'autre
-- Après une inscription en veille : **3 écrans « Pourquoi Vigipop »**, puis une **visite guidée** de l'accueil ; en crise, l'inscription mène directement à « Je veux aider »
+- Après une inscription en veille : **3 écrans « Pourquoi VigiPop »**, puis une **visite guidée** de l'accueil ; en crise, l'inscription mène directement à « Je veux aider »
   en 4 repères (alertes, signalement, offres, carte). La connexion mène directement à l'accueil.
-- **Mon profil** (version simple) : revoir la visite guidée, relire « Pourquoi Vigipop ? »,
+- **Mon profil** (version simple) : revoir la visite guidée, relire « Pourquoi VigiPop ? »,
   se déconnecter
 
 ### Incrément 2

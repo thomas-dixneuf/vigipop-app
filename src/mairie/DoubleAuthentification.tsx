@@ -22,7 +22,7 @@ export default function DoubleAuthentification({ serveur, onDeconnexion }: { ser
       if (verifie) return setFacteur(verifie.id)
       // Première fois : on efface une inscription commencée puis abandonnée, et on en crée une neuve
       for (const f of data.all.filter((f) => f.status === 'unverified')) await serveur.auth.mfa.unenroll({ factorId: f.id })
-      const inscription = await serveur.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'vigiPop mairie' })
+      const inscription = await serveur.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'VigiPop mairie' })
       if (annule) return
       if (inscription.error) return setErreur("Impossible de préparer la double authentification. Réessayez dans un instant.")
       setFacteur(inscription.data.id)
@@ -42,7 +42,7 @@ export default function DoubleAuthentification({ serveur, onDeconnexion }: { ser
     setEnvoi(false)
     // Réussite : la session passe au niveau « double authentification » et l'espace mairie s'ouvre tout seul
     const panne = panneConnexion(error)
-    if (panne === 'serveur') setErreur('Le serveur vigiPop a un problème, votre code n’est pas en cause. Réessayez dans quelques minutes.')
+    if (panne === 'serveur') setErreur('Le serveur VigiPop a un problème, votre code n’est pas en cause. Réessayez dans quelques minutes.')
     else if (panne) setErreur('Pas de réseau : le code ne peut pas être vérifié. Réessayez au retour du réseau.')
     else if (error) setErreur('Code incorrect ou expiré. Tapez le code affiché en ce moment dans votre application.')
   }
@@ -104,7 +104,7 @@ export default function DoubleAuthentification({ serveur, onDeconnexion }: { ser
       </form>
       <p style={{ fontSize: 13, lineHeight: 1.5 }}>
         Téléphone perdu ? Installez le code sur un autre téléphone avec la clé de secours imprimée, ou demandez le code à un
-        autre agent qui l'a sur son téléphone. Sans clé de secours : contactez l'équipe vigiPop.
+        autre agent qui l'a sur son téléphone. Sans clé de secours : contactez l'équipe VigiPop.
       </p>
       <button type="button" className="mairie-bouton" onClick={onDeconnexion}>
         Se déconnecter
@@ -118,14 +118,14 @@ function imprimerCleDeSecours({ qr, secret }: { qr: string; secret: string }) {
   const fenetre = window.open('', '_blank', 'width=700,height=800')
   if (!fenetre) return
   const echapper = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
-  fenetre.document.write(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Clé de secours vigiPop mairie</title>
+  fenetre.document.write(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Clé de secours VigiPop mairie</title>
 <style>body{font-family:system-ui,sans-serif;max-width:560px;margin:32px auto;line-height:1.5;color:#12384a}h1{font-size:22px}
 code{font-size:18px;letter-spacing:2px;word-break:break-all;display:block;padding:12px;border:2px solid #12384a;border-radius:8px}
 .alerte{border-left:4px solid #b42318;padding-left:12px}</style></head><body>
-<h1>Clé de secours · Espace mairie vigiPop</h1>
+<h1>Clé de secours · Espace mairie VigiPop</h1>
 <p>Imprimée le ${new Date().toLocaleDateString('fr-FR')}. <strong>À ranger dans le coffre de la mairie.</strong></p>
 <p class="alerte">Cette feuille donne accès au code de l'espace mairie : ne la photographiez pas, ne l'envoyez pas par e-mail.
-Si elle est perdue, demandez à l'équipe vigiPop de réinitialiser la double authentification.</p>
+Si elle est perdue, demandez à l'équipe VigiPop de réinitialiser la double authentification.</p>
 <h2>Si le téléphone est perdu</h2>
 <ol><li>Installez Google Authenticator ou Microsoft Authenticator sur un autre téléphone.</li>
 <li>Touchez « + », puis scannez ce QR code (ou saisissez la clé ci-dessous).</li>
