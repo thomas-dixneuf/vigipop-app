@@ -33,7 +33,8 @@ export function estPlace(l: LieuServeur): l is LieuServeur & Coordonnees {
   return l.lat !== null && l.lng !== null
 }
 
-export type ResultatAdresse = { libelle: string; lat: number; lng: number }
+// code : code INSEE de la commune (absent de la liste embarquée)
+export type ResultatAdresse = { libelle: string; lat: number; lng: number; code?: string }
 
 // Recherche sans accents ni majuscules : « eglise » trouve « Église »
 function normaliser(texte: string) {
@@ -64,9 +65,10 @@ export async function chercherAdresse(texte: string, type?: 'municipality'): Pro
       const reponse = await fetch(`${service}?q=${encodeURIComponent(texte)}&limit=5${filtre}`, { signal: AbortSignal.timeout(4000) })
       if (!reponse.ok) continue
       const donnees = (await reponse.json()) as {
-        features: { properties: { label: string; postcode?: string; type?: string }; geometry: { coordinates: [number, number] } }[]
+        features: { properties: { label: string; postcode?: string; type?: string; citycode?: string }; geometry: { coordinates: [number, number] } }[]
       }
       return donnees.features.map((f) => ({
+        code: f.properties.citycode,
         // Commune : code postal ajouté pour distinguer les homonymes
         libelle: type && f.properties.postcode ? `${f.properties.label} (${f.properties.postcode})` : f.properties.label,
         lng: f.geometry.coordinates[0],

@@ -13,7 +13,7 @@ export default function Lancement() {
   const urgenceSansCompte = !utilisateur && mode === 'crise'
   const propositionGeoloc = !urgenceSansCompte && !geoloc && !geolocProposee
   const compact = urgenceSansCompte || propositionGeoloc
-  const haut = compact ? 32 : 96
+  const haut = compact ? 32 : 48
   // Symbole au-dessus du nom : le symbole fait la moitié de la largeur du logo
   const tailleLogo = compact ? 96 : 140
   const largeurLogo = tailleLogo * 2
@@ -138,7 +138,11 @@ export default function Lancement() {
           </>
         ) : (
           <>
-            <Link to="/inscription" className="bouton bouton--principal" style={{ width: '100%', fontSize: 18 }}>
+            {/* Sans compte, partout en France : les risques de sa commune et le plan du foyer (choix de Thomas, 01/01/2027) */}
+            <Link to="/preparer" className="bouton bouton--principal" style={{ width: '100%', fontSize: 18 }}>
+              Me préparer, sans compte
+            </Link>
+            <Link to="/inscription" className="bouton bouton--contour" style={{ width: '100%' }}>
               Créer mon compte
             </Link>
             <Link to="/connexion" style={{ ...lienClair, marginTop: -4 }}>

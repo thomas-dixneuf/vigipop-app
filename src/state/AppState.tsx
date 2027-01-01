@@ -12,6 +12,7 @@ import {
 } from '../data/fictif'
 import { MAX_PRECISIONS, ajouterPrecisions, precisionsVides, type Precisions, type TypePrecision } from '../data/precisions.ts'
 import { distanceMetres } from '../outils/carte'
+import { effacerPreparation } from '../outils/preparation'
 import { nomDeCommune, rattacheA } from '../outils/commune'
 import { confierMaDemande, ecouterAnnonces, maDemandeRecue, noterCommune, reglerBesoin, reprendreMaDemande } from '../relais/relais.ts'
 import { relaisDisponible } from '../relais/transport.ts'
@@ -967,6 +968,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     lancerVisite: () => setEtat((e) => ({ ...e, visiteAFaire: true })),
     terminerVisite: () => setEtat((e) => ({ ...e, visiteAFaire: false, visiteFaite: true })),
     deconnecter: () => {
+      effacerPreparation()
       if (serveur) void serveur.auth.signOut().catch(() => undefined)
       setEtat((e) => ({
         ...etatPublic(e),
@@ -997,6 +999,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
           return 'Il faut du réseau pour supprimer votre compte sur le serveur. Réessayez dès que possible.'
         }
       }
+      effacerPreparation()
       setEtat((e) => ({ ...etatPublic(e), dernierUtilisateur: null }))
       return null
     },

@@ -22,7 +22,11 @@ les secours et l'alerte officielle (FR-Alert), elle ne les remplace jamais.
   `docs/CONNEXION.md`). Le numéro de mobile reste demandé pour être rappelé par la mairie (non vérifié).
   Le SMS est un réglage caché (`VITE_CONNEXION_PAR=sms`) : rien ne doit parler de connexion par SMS dans l'app tant
   qu'il n'est pas activé. Google / Apple : prévus ensuite.
-- **Sans compte, l'app n'est accessible qu'en mode crise** (`src/components/AccesProtege.tsx`) :
+- **Se préparer, sans compte et partout en France** (01/01/2027, choix de Thomas) : `#/preparer` (catastrophes naturelles déjà reconnues
+  dans la commune, `public/risques/`, refait par `scripts/risques-communes.py`) et `#/preparer/plan` (points de rendez-vous, proche à
+  prévenir, sac pour 3 jours). Tout reste sur le téléphone et s'efface à la déconnexion. Toujours citer la source et la date, ne jamais
+  écrire qu'une commune est « sans risque ». Le compte reste exigé pour proposer son aide.
+- **Le reste de l'app, sans compte, n'est accessible qu'en mode crise** (`src/components/AccesProtege.tsx`) :
   signalement, consignes, lieux ouverts. Se proposer comme volontaire exige toujours un compte.
   Le 112 reste affiché sur l'écran de lancement, avec ou sans compte. Exception : la **carte**
   (`#/carte`) est consultable sans compte à tout moment, pour repérer les secours avant une crise.
