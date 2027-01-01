@@ -56,6 +56,8 @@ les secours et l'alerte officielle (FR-Alert), elle ne les remplace jamais.
   (`src/data/precisions.ts`, propositions puis « Autre »), jamais bloquant. La mairie les lit et les cherche (« pompe », « infirmier »),
   toujours marquées « déclaré par l'habitant, non vérifié ». La demande d'aide dit aussi quel matériel
   il faut (même liste, migration 0032, jamais bloquant, aussi par SMS et relais). Dire PSC (Premiers secours citoyen), l'ancien PSC1.
+- **Offre envoyée à sa seule mairie** (01/01/2027, migration 0033) : si la commune du compte n'utilise pas VigiPop, l'offre, le nom et le
+  numéro restent sur le téléphone (`rattacheA`, `src/outils/commune.ts`) et une fiche déjà envoyée est retirée. L'app le dit à l'habitant.
 - **Qui peut aider** : une seule liste mélangée (volontaires, Protection civile, entreprises pour le matériel), étiquetée
   par sorte, les libres et les plus proches d'abord. Les entreprises ne répondent qu'au besoin « Matériel ». En crise, la page
   « Demandes et aidants » a trois onglets numérotés (18/12/2026) : 1. Demandes (pleine largeur), 2. Qui peut aider (avec

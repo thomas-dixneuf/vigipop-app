@@ -12,7 +12,7 @@ import {
 } from '../data/fictif'
 import { MAX_PRECISIONS, ajouterPrecisions, precisionsVides, type Precisions, type TypePrecision } from '../data/precisions.ts'
 import { distanceMetres } from '../outils/carte'
-import { communeFictive, memeCommune, nomDeCommune } from '../outils/commune'
+import { nomDeCommune, rattacheA } from '../outils/commune'
 import { confierMaDemande, ecouterAnnonces, maDemandeRecue, noterCommune, reglerBesoin, reprendreMaDemande } from '../relais/relais.ts'
 import { relaisDisponible } from '../relais/transport.ts'
 import { prechargerCarte } from '../outils/carteHorsLigne'
@@ -755,6 +755,20 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     const client = serveur
     ;(async () => {
       try {
+        // Seule la mairie de sa commune reçoit les coordonnées d'un volontaire. Le nom est relu sur le serveur :
+        // tant qu'il est inconnu, rien ne part (nouvel essai plus tard).
+        const { data: partenaire, error: illisible } = await client.from('communes').select('nom').eq('id', COMMUNE_ID).maybeSingle()
+        if (illisible || !partenaire) return
+        if (!rattacheA(utilisateur, partenaire.nom)) {
+          // L'offre reste sur le téléphone ; une fiche envoyée auparavant est retirée (migration 0033)
+          const { data } = await client.auth.getSession()
+          if (data.session) {
+            const { error } = await client.from('volontaires').delete().eq('auteur', data.session.user.id)
+            if (error) return
+          }
+          marquer()
+          return
+        }
         const auteur = await assurerSession(client)
         const fiche = {
           auteur,
@@ -848,7 +862,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const communeHabitant = etat.utilisateur?.commune ? nomDeCommune(etat.utilisateur.commune) : ''
   // Une demande d'aide en cours reste toujours suivie, quelle que soit la commune du compte
   const communeNonPartenaire =
-    communeHabitant && nomPartenaire && !demandeEnCours(etat) && !communeFictive(nomPartenaire) && !memeCommune(communeHabitant, nomPartenaire) ? communeHabitant : null
+    etat.utilisateur && communeHabitant && nomPartenaire && !demandeEnCours(etat) && !rattacheA(etat.utilisateur, nomPartenaire) ? communeHabitant : null
 
   // En visite, les missions de l'autre ville ne sont pas proposées : on est volontaire chez soi
   const proposables = (etat.communeVisitee || communeNonPartenaire ? [] : serveur ? etat.missions : missionsDemo).filter(
@@ -991,7 +1005,10 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         if (!e.utilisateur) return e
         const utilisateur = { ...e.utilisateur, ...modifs }
         // Volontaire disponible : la mairie reçoit aussitôt le nouveau prénom ou numéro
-        return { ...e, utilisateur, dernierUtilisateur: utilisateur, disponibiliteEnvoyee: e.disponibiliteEnvoyee && !e.disponible }
+        // Changement de commune : la fiche est envoyée à la nouvelle mairie, ou retirée si elle n'utilise pas VigiPop
+        const demenage = utilisateur.commune !== e.utilisateur.commune || utilisateur.pays !== e.utilisateur.pays
+        const aRenvoyer = e.disponible || (demenage && e.offresEnregistrees)
+        return { ...e, utilisateur, dernierUtilisateur: utilisateur, disponibiliteEnvoyee: e.disponibiliteEnvoyee && !aRenvoyer }
       }),
     basculerRessource: (id) =>
       setEtat((e) => ({

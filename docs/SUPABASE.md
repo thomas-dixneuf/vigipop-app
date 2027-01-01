@@ -33,7 +33,8 @@ fonctionne en mode démo local, avec un bouton « Démo » pour simuler la crise
    `0018_hebergement_choix.sql` (répartition automatique de l'hébergement réglable par la mairie ; la personne
    sinistrée peut décliner une offre pour qu'un autre foyer lui soit proposé), et ainsi de suite jusqu'à
    `0031_precisions_volontaires.sql` (quel matériel et quelles compétences chaque volontaire propose), puis
-   `0032_materiel_demande.sql` (quel matériel l'habitant demande, et mise en relation sur ce matériel). Chaque nouveau fichier de `supabase/migrations/` se lance
+   `0032_materiel_demande.sql` (quel matériel l'habitant demande, et mise en relation sur ce matériel), puis
+   `0033_retirer_volontaire.sql` (un volontaire peut retirer sa fiche). Chaque nouveau fichier de `supabase/migrations/` se lance
    une seule fois, dans l'ordre des numéros.
 
 ## 2. Autoriser les habitants sans mot de passe

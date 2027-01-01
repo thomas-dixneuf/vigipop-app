@@ -77,6 +77,7 @@ select essais.bloque('modifier la demande d''un autre', $q$update public.demande
 select essais.bloque('supprimer les demandes', $q$delete from public.demandes$q$);
 select essais.voit_rien('lire les volontaires', 'public.volontaires');
 select essais.bloque('modifier l''offre d''un autre', $q$update public.volontaires set ressources = '{}'$q$);
+select essais.bloque('retirer la fiche d''un autre volontaire', $q$delete from public.volontaires$q$);
 select essais.bloque('créer une clé relais pirate', $q$insert into public.cles_relais(commune_id, publique, privee) values ('00000000-0000-4000-8000-000000000001', '{}', '{}')$q$);
 select essais.voit_rien('lire la clé privée relais', 'public.cles_relais');
 select essais.bloque('envoyer une alerte à tous', $q$insert into public.notifications_push(commune_id, cle, titre, texte, lien) values ('00000000-0000-4000-8000-000000000001', 'x', 'Faux', 'Faux', '/')$q$);
@@ -107,9 +108,15 @@ insert into public.crises(commune_id, titre, consigne) values ('00000000-0000-40
 select essais.sous('33333333-3333-4333-8333-333333333333', 'aal1');
 insert into public.demandes(commune_id, reference, situation, position, auteur)
   values ('00000000-0000-4000-8000-000000000001', 'A-1', 'sinistre', 'x', '22222222-2222-4222-8222-222222222222');
+-- Un volontaire retire sa propre fiche, et elle seule (0033)
+insert into public.volontaires(auteur, commune_id, prenom) values ('33333333-3333-4333-8333-333333333333', '00000000-0000-4000-8000-000000000001', 'Test');
+delete from public.volontaires;
 reset role;
 insert into essais.resultats select 'demande de la victime intacte', position = '12 rue fictive', position from public.demandes where id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 insert into essais.resultats select 'auteur d''une demande impossible à falsifier', auteur = '33333333-3333-4333-8333-333333333333', auteur::text from public.demandes where reference = 'A-1';
+
+insert into essais.resultats select 'un volontaire retire sa fiche', count(*) = 0, count(*)::text from public.volontaires where auteur = '33333333-3333-4333-8333-333333333333';
+insert into essais.resultats select 'les fiches des autres volontaires restent', count(*) > 0, count(*)::text from public.volontaires;
 
 \o
 \pset footer off
