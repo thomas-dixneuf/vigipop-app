@@ -183,7 +183,7 @@ function aDeclenchement(crise: Ligne): Evenement[] {
     statut: 'transmise',
     reponse_mairie: '',
     created_at: maintenant(minutes),
-    updated_at: maintenant(minutes),
+    updated_at: maintenant(),
   }))
   base.demandes = [...base.demandes, ...nouvelles]
   ev.push({ table: 'demandes', type: 'INSERT', lignes: nouvelles })
@@ -312,7 +312,7 @@ class Requete implements PromiseLike<Resultat> {
       for (const n of resultat) {
         if (t === 'crises' && modif.active === false) ev.push(...aFinDeCrise(n))
         else if (t === 'crises') ev.push(journal('crise_modifiee', { titre: n.titre }))
-        if (t === 'demandes' && modif.statut) ev.push(journal('statut_demande', { reference: n.reference, statut: n.statut }))
+        if (t === 'demandes' && modif.statut) ev.push(journal('statut_demande', { demande: n.reference, vers: n.statut }))
         if (t === 'missions' && modif.active === false) ev.push(journal('mission_close', { titre: n.titre }))
         // Partenaires : chaque sollicitation ou mobilisation est tracée, comme sur le vrai serveur (migration 0017)
         if (t === 'entreprises_convention' && modif.statut) ev.push(journal(`entreprise_${n.statut}`, { titre: n.nom }))
@@ -344,6 +344,7 @@ class Requete implements PromiseLike<Resultat> {
           ev.push({ table: t, type: 'INSERT', lignes: [n] })
           if (t === 'crises') ev.push(...aDeclenchement(n))
           if (t === 'missions') ev.push(journal('mission_creee', { titre: n.titre }))
+          if (t === 'hebergements' || t === 'entraides') repondrePlusTard(t, n)
         }
       }
     }
@@ -361,6 +362,45 @@ class Requete implements PromiseLike<Resultat> {
 
   then<A = Resultat, B = never>(ok?: ((v: Resultat) => A | PromiseLike<A>) | null, ko?: ((e: unknown) => B | PromiseLike<B>) | null) {
     return new Promise<Resultat>((resoudre) => resoudre({ data: this.executer(), error: null })).then(ok, ko)
+  }
+}
+
+// Les volontaires inventés répondent tout seuls après quelques secondes, pour que l'exercice avance :
+// Hugo refuse de prêter son matériel (il faut alors penser aux entreprises), les autres acceptent.
+const DELAI_REPONSE_MS = 12000
+function repondrePlusTard(table: 'hebergements' | 'entraides', ligne: Ligne) {
+  const auteur = String(ligne.hebergeur ?? ligne.aidant)
+  if (!auteur.startsWith('volontaire-')) return
+  const refuse = table === 'entraides' && ligne.besoin === 'materiel'
+  setTimeout(() => {
+    // Entre-temps, la mairie a pu retirer sa proposition ou terminer la crise
+    if (!base[table].some((l) => l.id === ligne.id && l.statut === 'proposee') || !base.crises.some((c) => c.active)) return
+    void new Requete(table).update({ statut: refuse ? 'refusee' : 'acceptee' }).eq('id', ligne.id).then()
+    const demande = base.demandes.find((d) => d.id === ligne.demande_id)
+    if (!refuse && demande?.statut === 'transmise') void new Requete('demandes').update({ statut: 'prise_en_charge' }).eq('id', demande.id).then()
+  }, DELAI_REPONSE_MS)
+}
+
+// « Proposer au plus proche » : même règle que le serveur, en plus simple (attribuer_hebergement, attribuer_entraide)
+function proposerAuPlusProche(table: 'hebergements' | 'entraides', idDemande: unknown) {
+  const d = base.demandes.find((l) => l.id === idDemande)
+  if (!d || !base.crises.some((c) => c.active)) return
+  const [lat, lng] = String(d.position).split(',').map(Number)
+  const ecart = (v: Ligne) => Math.hypot(Number(v.lat) - lat, (Number(v.lng) - lng) * 0.68) || 0
+  const besoins = table === 'hebergements' ? ['heb'] : ['transport', 'materiel']
+  for (const besoin of besoins.filter((b) => (d.besoins as string[]).includes(b))) {
+    const lies = base[table].filter((l) => l.demande_id === d.id && (table === 'hebergements' || l.besoin === besoin))
+    if (lies.some((l) => l.statut === 'proposee' || l.statut === 'acceptee')) continue
+    const ressource = besoin === 'transport' ? 'vehicule' : besoin
+    const choisi = base.volontaires
+      .filter((v) => v.disponible && (v.ressources as string[]).includes(ressource))
+      .filter((v) => !lies.some((l) => (l.hebergeur ?? l.aidant) === v.auteur))
+      .filter((v) => besoin !== 'heb' || Number(v.places_hebergement) >= Number(d.personnes))
+      .filter((v) => besoin !== 'materiel' || ((v.materiels as string[]) ?? []).some((m) => ((d.materiels as string[]) ?? []).includes(m)))
+      .sort((a, b) => ecart(a) - ecart(b))[0]
+    if (!choisi) continue
+    const ligne = { commune_id: d.commune_id, demande_id: d.id }
+    void new Requete(table).insert(table === 'hebergements' ? { ...ligne, hebergeur: choisi.auteur, personnes: d.personnes } : { ...ligne, besoin, aidant: choisi.auteur }).then()
   }
 }
 
@@ -382,6 +422,8 @@ function rpc(nom: string, args?: Record<string, unknown>) {
       .sort((a, b) => km(a) - km(b))[0]
     return Promise.resolve({ data: proche ? [{ id: proche.id, nom: proche.nom, lat: proche.lat, lng: proche.lng }] : [], error: null })
   }
+  if (nom === 'relancer_hebergement') proposerAuPlusProche('hebergements', args?.p_demande)
+  if (nom === 'relancer_entraides') proposerAuPlusProche('entraides', args?.p_demande)
   const valeurs: Record<string, unknown> = {
     hebergements_solidaires: hebergementsSolidairesDemo,
     etat_compte: 'actif',
