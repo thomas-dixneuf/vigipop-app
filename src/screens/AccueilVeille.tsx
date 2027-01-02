@@ -7,6 +7,7 @@ import MessagePreparation from '../components/MessagePreparation.tsx'
 import MerciAidant from '../components/MerciAidant.tsx'
 import ReseauEntraide from '../components/ReseauEntraide.tsx'
 import VisiteGuidee from '../components/VisiteGuidee.tsx'
+import { etapesPlan, usePreparation } from '../outils/preparation.ts'
 import { useAppState } from '../state/AppState.tsx'
 import EnTete from '../components/EnTete.tsx'
 import Icone from '../components/Icone.tsx'
@@ -29,6 +30,7 @@ export default function AccueilVeille() {
   const risquesCommune = risques ?? (serveur ? [] : risquesDemo)
   // Ces cartes suivent la commune de l'habitant (ou la ville visitée), pas forcément l'endroit où se trouve le téléphone : on la nomme
   const nomAffiche = communeVisitee?.nom ?? nomCommune
+  const plan = etapesPlan(usePreparation().preparation)
   const [tousLesRisques, setTousLesRisques] = useState(false)
   // Jamais un bouton pour un seul risque caché
   const depliable = risquesCommune.length > RISQUES_VISIBLES + 1
@@ -37,6 +39,7 @@ export default function AccueilVeille() {
   // Préparation : chaque étape vaut autant ; la prochaine non faite est proposée
   const etapes = [
     { faite: !!utilisateur, texte: 'Créez votre compte', lien: '/inscription' },
+    { faite: plan.faites === plan.total, texte: 'Préparez votre plan en 10 minutes', lien: '/preparer' },
     { faite: offresEnregistrees && ressources.length > 0, texte: 'Dites comment vous pourriez aider vos voisins', lien: '/aider' },
     { faite: etatAlertes() === 'granted', texte: 'Activez les alertes sur ce téléphone', lien: '/notifications' },
     // Android, et seulement si la commune a préparé le relais : à activer avant une crise, les autorisations se donnent au calme
@@ -96,7 +99,7 @@ export default function AccueilVeille() {
 
         <MerciAidant />
 
-        {/* Préparation : trois ou quatre gestes, cochés au fur et à mesure */}
+        {/* Préparation : quatre ou cinq gestes, cochés au fur et à mesure */}
         <section data-visite="preparation" aria-labelledby="titre-preparation" className="bloc bloc--nuit apparait" style={{ padding: '20px 20px 12px', background: 'var(--bleu-fonce)' }}>
           {/* Aplat uni, un ton plus profond que l'en-tête : pas d'anneaux ici, ils restent à l'en-tête (sinon le bloc semble
               prolonger le même dégradé, remarque de Thomas 20/12) */}
@@ -156,6 +159,11 @@ export default function AccueilVeille() {
               )
             })}
           </ol>
+          {!prochaine && (
+            <Link to="/preparer" style={{ display: 'flex', alignItems: 'center', minHeight: 44, color: 'var(--bleu-clair)', fontWeight: 600 }}>
+              Revoir mon plan
+            </Link>
+          )}
           {!prochaine && (
             <Link to="/aider" style={{ display: 'flex', alignItems: 'center', minHeight: 44, color: 'var(--bleu-clair)', fontWeight: 600 }}>
               Modifier ce que je peux offrir

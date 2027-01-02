@@ -11,6 +11,8 @@ import MairieApp from './mairie/MairieApp.tsx'
 import Inscription from './screens/Inscription.tsx'
 import Mission from './screens/Mission.tsx'
 import Pourquoi from './screens/Pourquoi.tsx'
+import Plan from './screens/Plan.tsx'
+import Preparer from './screens/Preparer.tsx'
 import Profil from './screens/Profil.tsx'
 import MesInfos from './screens/MesInfos.tsx'
 import Carte from './screens/Carte.tsx'
@@ -51,6 +53,9 @@ export default function App({ dansPresentation = false }: { dansPresentation?: b
       <Route path="/demande" element={<AccesProtege><Confirmation /></AccesProtege>} />
       {/* La carte des secours reste consultable sans compte, avant même une crise */}
       <Route path="/carte" element={<Carte />} />
+      {/* Se préparer : ouvert à tous, sans compte ; tout reste sur le téléphone */}
+      <Route path="/preparer" element={<Preparer />} />
+      <Route path="/preparer/plan" element={<Plan />} />
       {/* Entraide : visible en crise sans compte (pour inviter à en créer un), proposer son aide exige un compte */}
       <Route path="/entraide" element={<AccesProtege><Entraide /></AccesProtege>} />
       <Route path="/profil" element={<AccesProtege><Profil /></AccesProtege>} />
