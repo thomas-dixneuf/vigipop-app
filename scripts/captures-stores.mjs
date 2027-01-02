@@ -18,7 +18,7 @@ const FORMATS = [
 const utilisateur = { prenom: 'Camille', telephone: '06 00 00 00 00', commune: 'Commune pilote' }
 const alerte = {
   id: 'demo',
-  titre: 'Crue de [RIVIÈRE] — vigilance rouge',
+  titre: 'Crue de la Rive — vigilance rouge',
   consigne: "montez à l'étage, ne prenez pas votre voiture.",
   heure: '14:05',
 }

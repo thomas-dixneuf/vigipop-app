@@ -1,4 +1,5 @@
 import type { LieuServeur } from '../services/serveur.ts'
+import { dansRivebelle, lieuRivebelle } from '../data/rivebelle.ts'
 
 export type Coordonnees = { lat: number; lng: number }
 
@@ -83,6 +84,7 @@ export async function chercherAdresse(texte: string, type?: 'municipality'): Pro
 // Sans réponse (pas de réseau, hors de France) : null, la position reste affichée en coordonnées.
 const adressesTrouvees = new Map<string, Promise<string | null>>()
 export function adresseProche(lat: number, lng: number): Promise<string | null> {
+  if (dansRivebelle(lat, lng)) return Promise.resolve(lieuRivebelle(lat, lng))
   const cle = `${lat.toFixed(5)},${lng.toFixed(5)}`
   let trouvee = adressesTrouvees.get(cle)
   if (!trouvee) {

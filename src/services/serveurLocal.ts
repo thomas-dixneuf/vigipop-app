@@ -9,7 +9,7 @@ type Ligne = Record<string, unknown>
 type Base = Record<string, Ligne[]>
 type Evenement = { table: string; type: 'INSERT' | 'UPDATE' | 'DELETE'; lignes: Ligne[] }
 
-const CLE = 'vigipop-serveur-local'
+const CLE = 'vigipop-serveur-local-2'
 export const COMMUNE_LOCALE = '00000000-0000-4000-8000-000000000001'
 const COORDINATEUR = 'coordinateur-demo'
 // Compte de démonstration : l'espace mairie passe par la connexion, avec cet identifiant et ce mot de passe
@@ -50,17 +50,17 @@ const demandesFictives = [
 
 // Partenaires fictifs de la commune (migration 0017) : entreprises sous convention et bénévoles d'association
 const entreprisesFictives = [
-  { nom: 'Travaux Publics [NOM]', siret: '00000000000011', contact: 'Responsable d’astreinte', telephone: '02 00 00 00 11', materiel: ['Engins de chantier', 'Camions et transport', 'Outillage et déblaiement'], precisions: '2 pelleteuses, 1 camion benne, intervention sous 2 h', convention_fin: '2027-12-31' },
-  { nom: 'Location Matériel [NOM]', siret: '00000000000022', contact: 'Chef d’agence', telephone: '02 00 00 00 22', materiel: ['Groupes électrogènes', 'Pompes et motopompes'], precisions: '6 groupes électrogènes, 4 motopompes', convention_fin: '2027-06-30' },
-  { nom: 'Supermarché [NOM]', siret: '00000000000033', contact: 'Direction du magasin', telephone: '02 00 00 00 33', materiel: ['Eau et vivres', 'Lits et couvertures'], precisions: 'Eau en bouteille et repas pour 200 personnes', convention_fin: '2026-09-30' },
+  { nom: 'Travaux publics Morel', siret: '00000000000011', contact: 'Responsable d’astreinte', telephone: '02 00 00 00 11', materiel: ['Engins de chantier', 'Camions et transport', 'Outillage et déblaiement'], precisions: '2 pelleteuses, 1 camion benne, intervention sous 2 h', convention_fin: '2027-12-31' },
+  { nom: 'Rive Location', siret: '00000000000022', contact: 'Chef d’agence', telephone: '02 00 00 00 22', materiel: ['Groupes électrogènes', 'Pompes et motopompes'], precisions: '6 groupes électrogènes, 4 motopompes', convention_fin: '2027-06-30' },
+  { nom: 'Supermarché du Marché', siret: '00000000000033', contact: 'Direction du magasin', telephone: '02 00 00 00 33', materiel: ['Eau et vivres', 'Lits et couvertures'], precisions: 'Eau en bouteille et repas pour 200 personnes', convention_fin: '2028-09-30' },
 ]
 const benevolesFictifs = [
-  { nom: 'Claire [NOM]', qualifications: ['Secourisme (PSE1 / PSE2)', 'Accueil et hébergement'] },
-  { nom: 'Mathieu [NOM]', qualifications: ['Logistique', 'Conduite poids lourd'] },
-  { nom: 'Fatou [NOM]', qualifications: ['Soutien psychologique', 'Accueil et hébergement'] },
-  { nom: 'Yves [NOM]', qualifications: ['Transmissions radio', 'Logistique'] },
-  { nom: 'Inès [NOM]', qualifications: ['Secourisme (PSE1 / PSE2)'] },
-  { nom: 'Gérard [NOM]', qualifications: ['Déblaiement et bricolage', 'Conduite poids lourd'] },
+  { nom: 'Claire Aubert', qualifications: ['Secourisme (PSE1 / PSE2)', 'Accueil et hébergement'] },
+  { nom: 'Mathieu Roche', qualifications: ['Logistique', 'Conduite poids lourd'] },
+  { nom: 'Fatou Camara', qualifications: ['Soutien psychologique', 'Accueil et hébergement'] },
+  { nom: 'Yves Lemoine', qualifications: ['Transmissions radio', 'Logistique'] },
+  { nom: 'Inès Garcia', qualifications: ['Secourisme (PSE1 / PSE2)'] },
+  { nom: 'Gérard Petit', qualifications: ['Déblaiement et bricolage', 'Conduite poids lourd'] },
 ]
 
 function baseInitiale(): Base {

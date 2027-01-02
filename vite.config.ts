@@ -59,7 +59,7 @@ export default defineConfig(({ mode }) => {
       VitePWA({
         disable: natif,
         registerType: 'autoUpdate',
-        includeAssets: ['favicon.png', 'apple-touch-icon.png', 'logo-*.svg'],
+        includeAssets: ['favicon.png', 'apple-touch-icon.png', 'logo-*.svg', ...(demo ? ['carte-rivebelle.svg'] : [])],
         workbox: {
           // Polices comprises : l'écran garde son apparence sans Internet
           globPatterns: ['**/*.{js,css,html,woff2}'],

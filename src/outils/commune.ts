@@ -15,8 +15,8 @@ export function memeCommune(a: string, b: string): boolean {
   return cle(a) !== '' && cle(a) === cle(b)
 }
 
-// Nom fictif de démonstration (« [VOTRE COMMUNE] ») : toute commune choisie y est rattachée
-export const communeFictive = (nom: string) => nom.trim().startsWith('[')
+// Commune inventée de la démonstration (ou nom entre crochets) : toute commune choisie y est rattachée
+export const communeFictive = (nom: string) => nom.trim().startsWith('[') || memeCommune(nom, 'Rivebelle')
 
 // La mairie qui utilise VigiPop est-elle celle de l'habitant ? Commune non renseignée (ancien compte) : oui, comme avant.
 export function rattacheA(habitant: { commune: string; pays?: string }, nomPartenaire: string): boolean {

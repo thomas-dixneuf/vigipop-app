@@ -177,6 +177,8 @@ empilé (`logo.png`, `logo-slogan.png`) n'est plus affiché nulle part. `Logo.ts
 - Démonstration hors ligne avec l'espace mairie : `VITE_SERVEUR_LOCAL=1` (faux serveur dans le navigateur,
   `src/services/serveurLocal.ts`, données fictives). Sans `VITE_VUE` : habitant et mairie côte à côte
   (`src/presentation/`) ; `VITE_VUE=mairie` : espace mairie seul (compte `mairie@demo.vigipop.fr` / `demo`).
+- Commune de démonstration **inventée** : Rivebelle (`src/data/fictif.ts`), avec son propre plan dessiné (`src/data/rivebelle.ts`,
+  `npm run carte:rivebelle`) : jamais les rues d'une vraie ville dans la démo, et la carte marche sans Internet.
 - Espace mairie : `src/mairie/` (route `#/mairie`). Application installable sur ordinateur (`npm run build:mairie`,
   publiée avec l'app) : `mairie/` (serveur réel) et `demo-mairie/` (données fictives, hors ligne). Fichier à
   double-cliquer sans Internet : `npm run fichier:mairie` → `vigipop-mairie-hors-ligne.html`.

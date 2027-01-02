@@ -16,6 +16,7 @@ import { nomDeCommune, rattacheA } from '../outils/commune'
 import { confierMaDemande, ecouterAnnonces, maDemandeRecue, noterCommune, reglerBesoin, reprendreMaDemande } from '../relais/relais.ts'
 import { relaisDisponible } from '../relais/transport.ts'
 import { prechargerCarte } from '../outils/carteHorsLigne'
+import { dansRivebelle } from '../data/rivebelle.ts'
 import {
   assurerSession,
   messageDeCommune,
@@ -352,7 +353,7 @@ function communeDemoA(lat: number, lng: number): CommuneProche | null {
 // Mode démo local : alerte fictive affichée quand on simule la crise
 const alerteDemo: Alerte = {
   id: 'demo',
-  titre: 'Crue de [RIVIÈRE] — vigilance rouge',
+  titre: 'Crue de la Rive — vigilance rouge',
   consigne: "montez à l'étage, ne prenez pas votre voiture.",
   heure: '14:05',
 }
@@ -441,7 +442,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const centreActif = etat.communeVisitee?.centre ?? centreCommune
   const [latActive, lngActive] = centreActif
   useEffect(() => {
-    if (enLigne) void prechargerCarte([latActive, lngActive])
+    if (enLigne && !dansRivebelle(latActive, lngActive)) void prechargerCarte([latActive, lngActive])
   }, [enLigne, latActive, lngActive])
 
   // ─── Géolocalisation : services de la ville où l'on se trouve ───
