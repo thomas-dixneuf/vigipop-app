@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
+import { dansRivebelle, limitesRivebelle, planRivebelle } from '../data/rivebelle.ts'
 import type { Coordonnees } from '../outils/carte.ts'
 import type { ZoneRisqueServeur, ZoneServeur } from '../services/serveur.ts'
 
@@ -47,10 +48,16 @@ export default function CarteInteractive({ reperes, centre, position, selection,
   useEffect(() => {
     if (!conteneur.current) return
     const instance = L.map(conteneur.current, { zoomControl: true, attributionControl: true }).setView(centre, 14)
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-    }).addTo(instance)
+    // Démonstration : plan de la commune inventée, jamais les rues d'une vraie ville
+    if (dansRivebelle(...centre)) {
+      L.imageOverlay(planRivebelle, limitesRivebelle, { attribution: 'Plan fictif de Rivebelle' }).addTo(instance)
+      instance.setMaxBounds(limitesRivebelle).setMinZoom(13).setMaxZoom(18)
+    } else {
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+      }).addTo(instance)
+    }
     calque.current = L.layerGroup().addTo(instance)
     instance.on('click', (e: L.LeafletMouseEvent) => clic.current?.([e.latlng.lat, e.latlng.lng]))
     carte.current = instance

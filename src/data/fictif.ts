@@ -1,11 +1,11 @@
 import type { LieuServeur, MissionServeur, ZoneRisqueServeur, ZoneServeur } from '../services/serveur'
 
-// Données de démonstration : tout est fictif tant que la phase RGPD n'est pas validée.
+// Données de démonstration, commune inventée « Rivebelle » : tout est fictif tant que la phase RGPD n'est pas validée.
 // Ne jamais remplacer par de vraies données d'habitants dans ce prototype.
 
-export const commune = '[VOTRE COMMUNE]'
+export const commune = 'Rivebelle'
 
-export const risques = ['Inondation', 'Tempête', '[AUTRE RISQUE]']
+export const risques = ['Inondation', 'Tempête', 'Feu de forêt']
 
 // Lieux de démonstration, au même format que ceux du serveur
 // Numéro SMS de la cellule de crise en mode démo : tranche réservée aux œuvres de fiction (ARCEP)
@@ -15,17 +15,17 @@ export const numeroSmsDemo = '0639980000'
 export const centreCommune: [number, number] = [47.0585, -0.88]
 
 export const lieuxDemo: LieuServeur[] = [
-  { id: 'gymnase', type: 'accueil', nom: '[NOM DU GYMNASE]', details: 'ouvert 24 h/24 · repas chauds', distance: '1,2 km', places: 80, ouvert: true, adresse: '[ADRESSE DU GYMNASE]', lat: 47.0612, lng: -0.8745 },
-  { id: 'salle', type: 'accueil', nom: '[SALLE DES FÊTES]', details: 'lits de camp', distance: '2,4 km', places: 40, ouvert: false, adresse: '[ADRESSE DE LA SALLE]', lat: 47.0538, lng: -0.8871 },
-  { id: 'eau', type: 'eau', nom: '[NOM DU LIEU]', details: 'eau potable en bouteilles', distance: '800 m', places: null, ouvert: true, adresse: "[ADRESSE DU POINT D'EAU]", lat: 47.0581, lng: -0.8802 },
-  { id: 'soins', type: 'soins', nom: '[POSTE DE SECOURS]', details: 'Croix-Rouge · premiers soins', distance: '1,5 km', places: null, ouvert: true, adresse: '[ADRESSE DU POSTE]', lat: 47.0634, lng: -0.8856 },
+  { id: 'gymnase', type: 'accueil', nom: 'Gymnase des Prés', details: 'ouvert 24 h/24 · repas chauds', distance: '1,2 km', places: 80, ouvert: true, adresse: '4 rue des Prés, Rivebelle', lat: 47.0612, lng: -0.8745 },
+  { id: 'salle', type: 'accueil', nom: 'Salle des fêtes', details: 'lits de camp', distance: '2,4 km', places: 40, ouvert: false, adresse: '12 rue Saint-Jean, Rivebelle', lat: 47.0538, lng: -0.8871 },
+  { id: 'eau', type: 'eau', nom: 'Place du Marché', details: 'eau potable en bouteilles', distance: '800 m', places: null, ouvert: true, adresse: 'Place du Marché, Rivebelle', lat: 47.0605, lng: -0.8815 },
+  { id: 'soins', type: 'soins', nom: 'Poste de secours', details: 'Croix-Rouge · premiers soins', distance: '1,5 km', places: null, ouvert: true, adresse: '8 rue de la Gare, Rivebelle', lat: 47.0634, lng: -0.8856 },
 ]
 
 // Zone à éviter fictive (bord de rivière inondé), affichée en mode crise de démo
 export const zonesDemo: ZoneServeur[] = [
   {
     id: 'zone-demo',
-    nom: 'Quartier [BORD DE RIVIÈRE] inondé',
+    nom: 'Quartier Bord de Rive inondé',
     consigne: 'Ne pas circuler, même à pied : courant fort.',
     points: [
       [47.0569, -0.8838],
@@ -42,9 +42,9 @@ export const zonesRisqueDemo: ZoneRisqueServeur[] = [
   {
     id: 'risque-demo',
     risque: 'Inondation',
-    nom: 'Zone inondable de [RIVIÈRE]',
+    nom: 'Zone inondable de la Rive',
     consigne: "En cas d'alerte crue, montez à l'étage et ne prenez pas votre voiture.",
-    source: 'TIM [ANNÉE] (fictif)',
+    source: 'Document des risques de la commune (fictif)',
     points: [
       [47.0552, -0.8862],
       [47.0590, -0.8851],
@@ -72,13 +72,13 @@ export type CommuneDemo = {
 export const communesDemo: CommuneDemo[] = [
   {
     id: 'demo-voisine',
-    nom: '[VILLE VOISINE]',
+    nom: 'Hautepierre',
     centre: [47.4736, -0.5541],
     rayonKm: 8,
     risques: ['Crue', 'Tempête'],
     lieux: [
-      { id: 'voisine-accueil', type: 'accueil', nom: '[PALAIS DES SPORTS]', details: 'ouvert 24 h/24', distance: '900 m', places: 120, ouvert: true, adresse: '[ADRESSE DU PALAIS DES SPORTS]', lat: 47.4762, lng: -0.5498 },
-      { id: 'voisine-soins', type: 'soins', nom: '[POSTE DE SECOURS DU CENTRE]', details: 'premiers soins', distance: '1,1 km', places: null, ouvert: true, adresse: '[ADRESSE DU POSTE]', lat: 47.4711, lng: -0.5587 },
+      { id: 'voisine-accueil', type: 'accueil', nom: 'Palais des sports', details: 'ouvert 24 h/24', distance: '900 m', places: 120, ouvert: true, adresse: '1 avenue du Stade, Hautepierre', lat: 47.4762, lng: -0.5498 },
+      { id: 'voisine-soins', type: 'soins', nom: 'Poste de secours du centre', details: 'premiers soins', distance: '1,1 km', places: null, ouvert: true, adresse: '3 place de la Mairie, Hautepierre', lat: 47.4711, lng: -0.5587 },
     ],
   },
 ]
@@ -86,7 +86,7 @@ export const communesDemo: CommuneDemo[] = [
 // Étapes du bouton « Simuler un déplacement » : chez soi, ville voisine abonnée, zone sans VigiPop
 export const positionsDemo: { libelle: string; position: [number, number] }[] = [
   { libelle: 'chez moi', position: centreCommune },
-  { libelle: '[VILLE VOISINE]', position: communesDemo[0].centre },
+  { libelle: 'Hautepierre', position: communesDemo[0].centre },
   { libelle: 'une ville sans VigiPop', position: [46.58, 0.34] },
 ]
 
@@ -95,7 +95,7 @@ export const hebergementsSolidairesDemo = 3
 
 // Entraide de la commune (démo) : nombres agrégés, jamais de nom
 export const voisinsPretsDemo = 142
-export const bilanCriseDemo = { titre: 'Crue de la rivière [NOM]', demandes_aidees: 58, aidants: 34 }
+export const bilanCriseDemo = { titre: 'Crue de la Rive', demandes_aidees: 58, aidants: 34 }
 
 export const libelleLieu: Record<LieuServeur['type'], string> = {
   accueil: "Centre d'accueil",
@@ -141,8 +141,8 @@ export const ressourcesParDefaut: RessourceId[] = []
 export const missionsDemo: MissionServeur[] = [
   {
     id: 'demo-vehicule',
-    titre: "Distribution d'eau aux habitants du quartier [NOM]",
-    coordinateur: '[PRÉNOM]',
+    titre: "Distribution d'eau aux habitants du quartier Bord de Rive",
+    coordinateur: 'Nicolas',
     rendez_vous: '15:00',
     duree: '2 h',
     equipe: '4 volontaires',
@@ -150,13 +150,13 @@ export const missionsDemo: MissionServeur[] = [
     places: 4,
     ressource: 'Véhicule',
     categorie: 'vehicule',
-    lieu: '[SALLE DES FÊTES]',
+    lieu: 'Salle des fêtes',
     consignes: "N'entrez jamais dans une zone inondée. Gilet fourni sur place. Suivez uniquement les consignes du coordinateur.",
   },
   {
     id: 'demo-mainoeuvre',
-    titre: 'Déblayer la cour de l’école [NOM]',
-    coordinateur: '[PRÉNOM]',
+    titre: 'Déblayer la cour de l’école des Prés',
+    coordinateur: 'Nicolas',
     rendez_vous: '16:30',
     duree: '3 h',
     equipe: '6 volontaires',
@@ -164,7 +164,7 @@ export const missionsDemo: MissionServeur[] = [
     places: 6,
     ressource: "Main-d'œuvre",
     categorie: 'mainoeuvre',
-    lieu: '[ÉCOLE]',
+    lieu: 'École des Prés',
     consignes: 'Gants et bottes obligatoires. Ne touchez à aucun câble électrique.',
   },
 ]

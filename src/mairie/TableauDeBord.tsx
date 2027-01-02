@@ -47,6 +47,7 @@ import {
 import { BandeauReseau, EnAttente, PageSansReseau } from './SansReseau.tsx'
 import { prechargerCarte } from '../outils/carteHorsLigne.ts'
 import { materielsCommuns } from '../data/precisions.ts'
+import { dansRivebelle } from '../data/rivebelle.ts'
 import { besoins as listeBesoins, centreCommune, libelleLieu, ressources as listeRessources, situations } from '../data/fictif.ts'
 import {
   heure,
@@ -1290,7 +1291,7 @@ function AdresseProche({ lat, lng }: { lat: number; lng: number }) {
       ) : (
         <>Position GPS : {adresse === undefined ? 'recherche de l’adresse…' : `${lat}, ${lng}`} · </>
       )}
-      {horsLigne ? (
+      {horsLigne || dansRivebelle(lat, lng) ? (
         <Link to="/mairie">repère sur la carte de l’Accueil</Link>
       ) : (
         <a href={carte} target="_blank" rel="noreferrer">
