@@ -17,6 +17,9 @@ Choix de Thomas (19/12/2026) : **un seul logo partout**, le symbole « Deux vois
 - **« o » aligné** (choix de Thomas, 02/01/2027) : dans le nom, le haut du « o » de « Pop » s'aligne sur les autres
   minuscules, avec le même écart autour du « o » pour ne pas déformer le « P » et le « p ». Symbole et icônes inchangés.
   Fichiers d'avant : dossier « logos/ancien-logo-avant-2027-01-02 » des fichiers du projet.
+- **Marge dans les icônes** (02/01/2027, remarque de Thomas sur Android) : le symbole occupe 66 % de la largeur visible
+  de l'icône (62 % dans l'icône ronde), comme les autres applis. Icônes Android, iOS, web et sources Capacitor. Favicon et
+  icône « maskable » inchangés. Avant / après : dossier « logos/icone-marge-2027-01-02 » des fichiers du projet.
 
 ## Revenir à l'ancien logo
 
