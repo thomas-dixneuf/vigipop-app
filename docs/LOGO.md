@@ -14,6 +14,9 @@ Choix de Thomas (19/12/2026) : **un seul logo partout**, le symbole « Deux vois
   (`favicon.png`, `apple-touch-icon.png`, `icon-192/512.png`, `icon-maskable-512.png`), Android (`android/.../mipmap-*`),
   iOS (`AppIcon-512@2x.png`), sources Capacitor (`assets/icon-*.png`). Kit complet (SVG, variantes une couleur,
   version horizontale, règles d'usage) : dossier « logos/symbole-vigipop » des fichiers du projet.
+- **« o » aligné** (choix de Thomas, 02/01/2027) : dans le nom, le haut du « o » de « Pop » s'aligne sur les autres
+  minuscules, avec le même écart autour du « o » pour ne pas déformer le « P » et le « p ». Symbole et icônes inchangés.
+  Fichiers d'avant : dossier « logos/ancien-logo-avant-2027-01-02 » des fichiers du projet.
 
 ## Revenir à l'ancien logo
 
